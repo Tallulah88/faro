@@ -3026,17 +3026,9 @@
   "label": "PAe · Nodo eIDAS",
   "url": "https://administracionelectronica.gob.es/ctt/eidas/infoadicional"
  },
- "FLYNN": {
-  "label": "LLNL · Computación paralela y clasificación de Flynn",
-  "url": "https://hpc-tutorials.llnl.gov/parallel_comp/"
- },
  "M2SYS": {
   "label": "Kingston · SSD y formatos M.2",
   "url": "https://www.kingston.com/es/ssd/ssd-faq"
- },
- "TREE234": {
-  "label": "Dartmouth · Árboles 2-3-4",
-  "url": "https://www.cs.dartmouth.edu/~albertoq/cs10/slides/Day10.pdf#page=13"
  },
  "NDK": {
   "label": "Android · Native Development Kit",
@@ -3221,5 +3213,81 @@
  "CSSVAL": {
   "label": "W3C · Valores y unidades CSS",
   "url": "https://www.w3.org/TR/css-values-3/"
+ },
+ "FLYNN": {
+  "label": "Clasificación de Flynn · Biblioteca LLNL",
+  "url": "https://hpc.llnl.gov/sites/default/files/parallelClassifications_0.pdf#page=4"
+ },
+ "TREE234": {
+  "label": "Stanford · Árboles 2-3-4",
+  "url": "https://web.stanford.edu/class/archive/cs/cs166/cs166.1206/lectures/05/Slides05.pdf#page=172"
+ },
+ "OQL": {
+  "label": "UC San Diego · Consultas de objetos OQL",
+  "url": "https://cseweb.ucsd.edu/classes/fa00/cse232/oql.htm"
+ },
+ "CSREF": {
+  "label": "Microsoft · Métodos y parámetros en C#",
+  "url": "https://learn.microsoft.com/es-es/dotnet/csharp/methods"
+ },
+ "HEXNUM": {
+  "label": "MDN · Literales enteros hexadecimales",
+  "url": "https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Grammar_and_types"
+ },
+ "MODEL": {
+  "label": "ISO · Modelo de referencia OSI, 7498-1",
+  "url": "https://www.iso.org/standard/20269.html"
+ },
+ "JUMBO": {
+  "label": "Dell · MTU y tramas jumbo",
+  "url": "https://www.dell.com/en-us/infohub/articles/dell-powerscale-network-design-considerations"
+ },
+ "SCALING": {
+  "label": "Microsoft · Escalado horizontal y vertical",
+  "url": "https://learn.microsoft.com/es-es/azure/architecture/best-practices/auto-scaling"
+ },
+ "STARLAN": {
+  "label": "IBM · Topologías de red",
+  "url": "https://www.ibm.com/es-es/think/topics/network-topology"
+ },
+ "VSH": {
+  "label": "INCIBE · Vishing",
+  "url": "https://www.incibe.es/sites/default/files/docs/poster-vishing.pdf#page=1"
+ },
+ "FSCHK": {
+  "label": "Linux man-pages · Comprobación del sistema de archivos",
+  "url": "https://man7.org/linux/man-pages/man8/e2fsck.8.html"
+ },
+ "RESTSOA": {
+  "label": "IBM · Proveedor, solicitante y registro de servicios",
+  "url": "https://www.ibm.com/docs/en/ztpf/1.1.2024?topic=services-web-key-roles"
+ },
+ "ALIVE": {
+  "label": "MDN · Regiones vivas de ARIA",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions"
+ },
+ "INTE": {
+  "label": "Microsoft · Inscripción de dispositivos Android",
+  "url": "https://learn.microsoft.com/es-es/intune/device-enrollment/android/guide"
+ },
+ "LED": {
+  "label": "Dell · Indicadores de tarjeta de red, ejemplo de fabricante",
+  "url": "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/PowerEdge-R310-Tech-Guide-rev1.pdf#page=20"
+ },
+ "SHOP": {
+  "label": "CCN-CERT · BP/07, implementación de HTTPS",
+  "url": "https://www.ccn-cert.cni.es/es/informes/informes-de-buenas-practicas-bp/2109-ccn-cert-bp-07-recomendaciones-implementacion-https-1/file.html#page=13"
+ },
+ "HASH": {
+  "label": "NIST · Funciones hash",
+  "url": "https://csrc.nist.gov/projects/hash-functions"
+ },
+ "GATW": {
+  "label": "NIST · Concepto de pasarela",
+  "url": "https://csrc.nist.gov/glossary/term/gateway"
+ },
+ "POSTD": {
+  "label": "Debian · Manual de los parámetros de Postfix",
+  "url": "https://manpages.debian.org/trixie/postfix/postconf.5.en.html"
  }
 }

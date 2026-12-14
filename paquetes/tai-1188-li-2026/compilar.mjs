@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {notices} from './vigencia.mjs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -84,6 +85,13 @@ export function compile(){
      group[ix]={src,why}
    })
    assert.equal(Object.keys(group).length,h.key.replaceAll('X','').length,'Comentarios incompletos '+file)
+ }
+ for(const [id,rows] of Object.entries(json('avisos'))){
+   for(const [pos,kind] of Object.entries(rows)){
+     const n=notes[id]?.[Number(pos)-1]
+     assert(n&&Object.hasOwn(notices,kind),'Aviso sin explicación válida '+id+' '+pos)
+     n.notice=kind
+   }
  }
  cfg.programURL=sources.anexo
  const watched=Object.keys(json('monitor'))

@@ -1,3 +1,4 @@
+import {omitReview} from './vigencia.mjs'
 // Calcular cada parte por separado. La unidad entera equivale a 1/penalty de acierto.
 export function partCosts(data,e,parts){
  const map=new Map(data.bank.map(q=>[q.id,q.t]))
@@ -7,9 +8,11 @@ export function partCosts(data,e,parts){
    part.rows.forEach((v,i)=>{
     if(!v.scored)return
     const t=h?h.topics[part.offset+i]:map.get(e.parts[k][i].id)
-    const b=counts[t]??={t,n:0,right:0,wrong:0,blank:0,cost:0}
+    const b=counts[t]??={t,n:0,right:0,wrong:0,blank:0,cost:0,practice:0}
     b.n++;b[v.state]++
-    b.cost+=v.state==='wrong'?pen+1:v.state==='blank'?pen:0
+    const lost=v.state==='wrong'?pen+1:v.state==='blank'?pen:0
+    b.cost+=lost
+    if(!h||!omitReview(data,h,part.offset+i))b.practice+=lost
    })
    const rows=Object.values(counts).map(b=>({...b,lost:b.cost/pen,net:(b.right*pen-b.wrong)/pen}))
    rows.sort((a,b)=>b.cost-a.cost||b.wrong-a.wrong||a.t.localeCompare(b.t))
@@ -34,7 +37,7 @@ export function trainingFocus(data,p,e,parts){
  if(e.paper||!parts.T||!below('T'))order.sort((a,b)=>deficit(b)-deficit(a))
  const found=[]
  for(const k of order){
-  const best=costs[k].filter(row=>row.cost>0&&data.topics[row.t])
+  const best=costs[k].filter(row=>row.practice>0&&data.topics[row.t]).sort((a,b)=>b.practice-a.practice)
   if(best[0])found.push({k,...best[0]})
  }
  return {costs,found}

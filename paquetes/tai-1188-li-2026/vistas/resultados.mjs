@@ -1,3 +1,4 @@
+import {paperComment} from '../vigencia.mjs'
 import {trainingFocus} from '../balance.mjs'
 import {atExam,gradeExam,paperItem} from '../examen.mjs'
 import {dayOf} from '../../../src/motor.mjs'
@@ -86,14 +87,17 @@ export function resultados(ctx){
   const h=historical(e.paper),parts=gradeExam(D,e)
   const list=Object.keys(parts).sort((a,b)=>a==='T'?-1:b==='T'?1:0)
   const filter=ctx.filters.score||'errors',rows=[]
+  let flagged=0
   for(const k of list){
    const part=parts[k]
    part.rows.forEach((v,i)=>{
+    const notice=h&&paperComment(D,h,part.offset+i)?.notice
+    if(notice)flagged++
     if(ctx.filters.only){
       const key=h?h.topics[part.offset+i]:ctx.qBy[e.parts[k][i].id].t
       if(ctx.filters.only.topic!==key||ctx.filters.only.side!==k)return
     }
-    if(filter==='all'||filter==='errors'&&v.scored&&v.state!=='right'||filter==='flags'&&e.flags[k][i]||filter==='res'&&(v.reserve||v.state==='void')||filter===k)rows.push(reviewExamRow(e,k,v,i,part))
+    if(filter==='all'||filter==='notices'&&notice||filter==='errors'&&v.scored&&v.state!=='right'||filter==='flags'&&e.flags[k][i]||filter==='res'&&(v.reserve||v.state==='void')||filter===k)rows.push(reviewExamRow(e,k,v,i,part))
    })
   }
   return heading('Resultados',e.name+' · '+itime(e.spent)+' · '+prettyDay(dayOf(e.start))+(e.custom?' · entrenamiento con tiempo adaptado':''),btn('Otra prueba','go','simulacros','','RotateCcw'))+`
@@ -105,7 +109,8 @@ export function resultados(ctx){
   <div class="row mt">${h&&Object.values(ctx.p.stats).some(n=>n>0)?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
   <section class="card mt" id="exam-review"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
   ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
-  <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
+  <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...(flagged?[['notices','Cambios y matices · '+flagged]]:[]),...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
+  ${filter==='notices'?'<p class="hint mb">Lee también los matices de los aciertos y de las reservas. Se mantiene la plantilla definitiva de la convocatoria. Los avisos son una valoración editorial de Faro.</p>':''}
   ${ctx.filters.only?`<p class="note mb">Solo ${esc(topicLabel(ctx.filters.only.topic))} · ${sideName(ctx.filters.only.side)} ${link('Quitar filtro','scoreFilter','errors','X')}</p>`:''}
   ${rows.join('')||empty('Esta selección no tiene preguntas. Prueba otro filtro.')}
   </section>`

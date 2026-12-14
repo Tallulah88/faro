@@ -43,6 +43,10 @@ export function validDB(data,db){
   }
   for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
   for(const [k,t] of Object.entries(p.topics))assert((Object.hasOwn(data.topics,k)||cfg.extraTopics?.includes(k))&&object(t)&&['n','correct','delayed','hits','blanks','high','ms','pn','pc','first','fc','official','officialHits'].every(j=>integer(t[j],1e13)))
+  for(const t of Object.values(p.topics)){
+   assert(integer(t.excluded??0,t.official)&&integer(t.excludedHits??0,Math.min(t.officialHits,t.excluded??0)))
+   assert(t.officialHits-(t.excludedHits??0)<=t.official-(t.excluded??0))
+  }
   for(const [k,a] of Object.entries(p.marks))assert(all.has(k)&&object(a)&&Object.entries(a).every(([key,v])=>['star','paused'].includes(key)&&typeof v==='boolean'))
   for(const a of Object.values(p.mistakes))assert(text(a,50))
   const order=(o,q)=>Array.isArray(o)&&o.length===q.a.length&&o.every(n=>integer(n,q.a.length-1))&&new Set(o).size===o.length

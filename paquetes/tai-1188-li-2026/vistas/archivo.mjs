@@ -1,3 +1,4 @@
+import {notices,omitReview,paperComment} from '../vigencia.mjs'
 import {dayOf} from '../../../src/motor.mjs'
 import {archiveQueue,archiveReview,archiveStatus,atExam,historicalPosition} from '../examen.mjs'
 
@@ -17,8 +18,12 @@ export function archivo(ctx){
   return sideName(side)+' · '+atExam(cfg,side,pos)
  }
  function paperNote(h,ix){
-  const expl=D.notes[h.base]?.[h.map?.[ix]??ix]
-  return expl?`<div class="note mt12 faro-why"><b>Explicación didáctica de Faro</b><p class="mt8">${esc(expl.why)}</p>${citation(expl)}</div>`:''
+  const expl=paperComment(D,h,ix)
+  if(!expl)return ''
+  const warn=omitReview(D,h,ix)
+  const flag=expl.notice?tag(notices[expl.notice],'sand','CircleAlert'):''
+  return `<div class="note mt12 faro-why ${warn?'sand':''}"><div class="row"><b>Explicación didáctica de Faro</b>${flag}</div><p class="mt8">${esc(expl.why)}</p>
+  ${warn?'<p class="mt8"><strong>Solo para la corrección histórica.</strong> Esta clave queda fuera del repaso automático. Estudia la distinción con la fuente actual.</p>':''}${citation(expl)}</div>`
  }
  function retryBook(){
   const keys=archiveQueue(ctx.p),day=dayOf()
@@ -51,6 +56,7 @@ export function archivo(ctx){
   ${show.length?'':empty('No hay preguntas con estos filtros.')}
   ${concat(show.slice(0,lim),id=>{
      const v=ctx.p.archive[id],h=historical(v.paper)
+     if(omitReview(D,h,v.ix))return `<div class="reviewrow"><b>${esc(h.title)} · ${paperProblem(v)}</b>${paperNote(h,v.ix)}</div>`
      return `<div class="reviewrow"><div class="between wrap"><b>${esc(h.title)} · ${paperProblem(v)}</b>${tag(paperProgress(v))}</div>
      <p class="dim mt8">${esc(topicLabel(h.topics[v.ix]))} · ${quantity(v.tries,'reintento','reintentos')}</p>
      <div class="row mt8">${v.parked?'':btn('Resolver otra vez','retryOfficial',id,'small soft','BookOpen')}${link(v.parked?'Reactivar':'Apartar','parkOfficial',id,v.parked?'Play':'Flag')}</div></div>`
@@ -67,7 +73,7 @@ export function archivo(ctx){
  })
  actions.moreMisses=()=>{ctx.filters.misses=true;ctx.filters.retryLimit=(ctx.filters.retryLimit||8)+16;render()}
  actions.parkOfficial=id=>{
-  const m=ctx.p.archive[id];if(!m)return
+  const m=ctx.p.archive[id];if(!m||omitReview(D,D.papers[m.paper],m.ix))return
   m.parked=!m.parked
   save();ctx.filters.misses=true;render();toast(m.parked?'Pregunta apartada del repaso.':'Pregunta reactivada.')
  }

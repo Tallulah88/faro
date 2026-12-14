@@ -1,3 +1,4 @@
+import {omitReview} from './vigencia.mjs'
 import {dayOf,dayStat,topicStat,stepMemory,record,shuffled} from '../../src/motor.mjs'
 
 export function atExam(cfg,side,index){
@@ -48,11 +49,14 @@ export function archivedMisses(data,p,e,parts,day){
    if(!v.scored||v.state==='right')return
    const ix=part.offset+i,id=paperItem(h,ix),prior=archive[id]
    const {m}=stepMemory(prior,false,1,day,p.settings.date)
-   archive[id]={tries:0,letters:0,reasons:0,parked:false,...m,paper:e.paper,ix,attempt:v.chosen}
+   archive[id]={tries:0,letters:0,reasons:0,...m,parked:omitReview(data,h,ix)||!!m.parked,paper:e.paper,ix,attempt:v.chosen}
  })
 }
 export function initArchive(data,p){
- if(p.archive)return
+ if(p.archive){
+  for(const m of Object.values(p.archive))if(omitReview(data,data.papers[m.paper],m.ix))m.parked=true
+  return
+ }
  p.archive={}
  for(const e of [...p.log].reverse())if(e.paper){
    const closed=p.history.find(x=>x.stamp===e.start&&x.paper===e.paper)
@@ -62,7 +66,7 @@ export function initArchive(data,p){
 export function archiveReview(data,p,id,answer,reason,day=dayOf()){
  const prev=p.archive[id],h=data.papers[prev.paper],t=h.topics[prev.ix]
  const key='abcd'.indexOf(h.key[prev.ix])
- if(key<0||![-1,0,1,2,3].includes(answer)||prev.parked)throw Error('Esta pregunta no se puede revisar.')
+ if(key<0||![-1,0,1,2,3].includes(answer)||prev.parked||omitReview(data,h,prev.ix))throw Error('Esta pregunta no se puede revisar.')
  const hit=answer===key,reasoned=!!reason&&hit
  const {m,eligible}=stepMemory(prev,hit,reasoned?2:0,day,p.settings.date)
  m.tries++;m.letters+=+hit;m.reasons+=+reasoned
@@ -99,7 +103,10 @@ export function applyExam(data,p,e,day,spent){
        s.official++;s.officialHits+=+(row.state==='right')
        p.topics[t]=s
        d.official++
-       if(row.state!=='right'){
+       if(omitReview(data,paper,part.offset+i)){
+         s.excluded=(s.excluded||0)+1
+         if(row.state==='right')s.excludedHits=(s.excludedHits||0)+1
+       }else if(row.state!=='right'){
          const k='weak'+t;p.stats[k]=Math.min(4,(p.stats[k]||0)+1)
        }
      }else{

@@ -88,14 +88,15 @@ export function record(p,q,answer,conf,ms,day=dayOf(),mode='study'){
 export function recallScore(p,t){
  const s=topicStat(p,t)
  // Regularización para que una sola observación no domine. Mayor peso a recuperación diferida.
- return (s.correct+s.hits*2+s.officialHits+2)/(s.n+2*s.delayed+s.official+4)
+ return (s.correct+s.hits*2+s.officialHits-(s.excludedHits||0)+2)/(s.n+2*s.delayed+s.official-(s.excluded||0)+4)
 }
 export function priorityTopics(data,p,random=Math.random){
  return Object.values(data.topics).map(t=>{
    const s=topicStat(p,t.id),r=recallScore(p,t.id)
    const exposure=s.n+s.official
+   const eligible=exposure-(s.excluded||0)
    const boost=data.rules?.boost?.(t,p)??0
-   const score=1-r+0.38/Math.sqrt(1+exposure)+boost+(p.stats['weak'+t.id]||0)*0.07+random()*.045
+   const score=1-r+0.38/Math.sqrt(1+eligible)+boost+(p.stats['weak'+t.id]||0)*0.07+random()*.045
    return {id:t.id,score,exposure,r}
  }).sort((a,b)=>b.score-a.score)
 }

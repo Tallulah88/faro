@@ -450,8 +450,28 @@ async function officialReview(width){
  await close()
  console.log('✓ Cuaderno de históricos, motivo, repasos a ciegas, días y puntuación inalterada',width)
 }
+async function notices(width){
+ const {hit,loc,body,start,check,state,snap,close}=await windowTest(browser,width)
+ const id=width>500?'24A':'24B'
+ await start(id,'free')
+ assert.doesNotMatch(await body(),/Ha cambiado la norma|Cambio normativo/)
+ await hit('compare');await hit('route','4')
+ await hit('sendExam');await hit('finishExam')
+ await hit('scoreFilter','notices')
+ const h=D.papers[id]
+ const total=Array.from(h.key,(_,i)=>i).filter(i=>(i<85||i>=110)&&D.notes[h.base][h.map?.[i]??i]?.notice).length
+ assert.equal(await loc('#exam-review .reviewrow').count(),total)
+ assert.match(await body(),/Ha cambiado la norma/)
+ assert.match(await body(),/La clave requiere cautela/)
+ assert.ok((await state()).archive['24A-12'].parked)
+ assert.equal(await loc('.reviewrow').filter({hasText:'Ha cambiado la norma'}).locator('[data-do=retryOfficial]').count(),0)
+ await check('cambios históricos')
+ await snap('vigencia')
+ await close()
+ console.log('✓ Cambios y matices sin anticipar soluciones ni reprogramar una respuesta desfasada',width)
+}
 // Entrada de la suite
-const scenarios={diagnostic,library,simulation,official,commentary,planning,officialReview,labProfile,clock,collision}
+const scenarios={diagnostic,library,simulation,official,commentary,notices,planning,officialReview,labProfile,clock,collision}
 try{
  for(const [name,fn] of Object.entries(scenarios)){
    if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue

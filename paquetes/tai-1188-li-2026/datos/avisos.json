@@ -1,0 +1,35 @@
+{
+ "25A": {
+  "69": "criterio",
+  "82": "version",
+  "108": "precision"
+ },
+ "25E": {
+  "1": "version",
+  "53": "criterio",
+  "74": "version",
+  "94": "discrepancia",
+  "107": "discrepancia"
+ },
+ "24A": {
+  "13": "cambio",
+  "21": "precision",
+  "28": "precision",
+  "37": "criterio",
+  "39": "criterio",
+  "48": "version",
+  "57": "criterio",
+  "63": "precision",
+  "83": "version",
+  "99": "criterio",
+  "101": "version",
+  "112": "criterio",
+  "115": "criterio",
+  "119": "criterio",
+  "122": "precision",
+  "124": "criterio",
+  "129": "precision",
+  "131": "discrepancia",
+  "135": "version"
+ }
+}
