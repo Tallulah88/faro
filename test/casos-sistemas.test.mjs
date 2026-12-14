@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {content} from '../scripts/datos.mjs'
+const D=content()
+const getQ=id=>D.bank.find(x=>x.id===id)
+const solution=id=>getQ(id).a[0]
+const numeric=id=>Number(solution(id).split(' ')[0].replaceAll('.','').replace(',','.'))
+test('Sede · simular la asignación consecutiva de subredes desde los requisitos de capacidad',()=>{
+ const plan=D.cases['4a'].context.split('\n').filter(l=>l.startsWith('VLAN')).map(s=>+s.match(/(\d+) direcciones/)[1])
+ let start=0
+ const rows=plan.map(n=>{
+  const bits=Math.ceil(Math.log2(n+2)),len=2**bits,net=start
+  assert.equal(net%len,0)
+  start+=len
+  return {net,end:start-1,prefix:32-bits,mask:256-len}
+ })
+ assert.equal(solution('p4a-1'),'/'+rows[0].prefix)
+ assert.equal(solution('p4a-2'),'10.36.12.'+rows[1].net+'/'+rows[1].prefix)
+ assert.equal(solution('p4a-3'),'10.36.12.'+rows[2].end)
+ const gw='10.36.12.'+(rows[2].net+1)
+ assert.equal(solution('p4a-7'),gw)
+ assert.equal(solution('p4a-21'),'10.36.12.'+start+'/'+(32-Math.log2(256-start)))
+ assert.equal(getQ('p4a-4').a.filter(a=>{
+  const [addr,mask,gateway]=a.split(', ')
+  const octet=+addr.split('.').at(-1)
+  return octet>rows[2].net+1&&octet<rows[2].end&&mask.endsWith('.'+rows[2].mask)&&gateway==='puerta '+gw
+ }).length,1)
+ assert.equal(numeric('p4a-10'),Math.floor(.7*100/3))
+ assert.equal(numeric('p4a-11'),125*8/100)
+ assert.equal(numeric('p4a-13'),(6-2)*8)
+ assert.equal(numeric('p4a-18'),2*15/60)
+ assert.equal(numeric('p4a-23'),2/200000*1e6)
+})
+test('Plataforma · correo, memoria, caudal, IPv6 y sensibilidad',()=>{
+ const ctx=D.cases['4b'].context
+ const mx=[...ctx.matchAll(/^MX (\d+) (\S+)\.oficina\.example\./gm)].sort((a,b)=>a[1]-b[1])[0][2]
+ assert.ok(ctx.includes(mx+' A '+solution('p4b-1')))
+ const short=ctx.match(/api AAAA (\S+)/)[1]
+ assert.equal(new URL('http://['+solution('p4b-4')+']/').hostname,'['+short+']')
+ assert.equal(numeric('p4b-14'),4*1024*1024/64)
+ assert.equal(numeric('p4b-17'),1500*8/300)
+ assert.equal(numeric('p4b-24'),2**(64-48))
+ assert.equal(numeric('p4b-25'),72*100/120)
+})
+test('CPD · capacidad en contingencia, energía, direcciones y ventana de copia',()=>{
+ assert.equal(numeric('p4c-1'),(128-16)*2/4)
+ assert.equal(numeric('p4c-3'),8/2*6)
+ assert.equal(numeric('p4c-6'),600*8/.8/60)
+ assert.equal(numeric('p4c-7'),90*60*.8/8)
+ const network=37-(37%8)
+ assert.equal(solution('p4c-9'),'172.20.'+network+'.0')
+ assert.equal(solution('p4c-10'),`172.20.${network}.1 y 172.20.${network+7}.255`)
+ assert.equal(solution('p4c-11'),'172.20.40.0/22')
+ assert.equal(solution('p4c-15'),'10/3 kWh')
+ assert.ok(Math.abs((18/6)/.90-10/3)<1e-8)
+ assert.equal(numeric('p4c-16'),4*1024**3/(4*1024))
+ assert.equal(numeric('p4c-21'),2**11-2)
+ assert.equal(numeric('p4c-22'),1750000000*8/20/1e9*100)
+})
