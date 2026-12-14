@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {labProblem} from '../src/generador.mjs'
+import {labProblem} from '../paquetes/tai-1188-li-2026/generador.mjs'
 let seed=47
 const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32}
 function recompute(kind,i,q){

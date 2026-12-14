@@ -35,7 +35,7 @@ Comparación con el [anexo V de 2025](https://www.boe.es/diario_boe/txt.php?id=B
 
 ## Archivo y comparación
 
-Las URL completas de cada cuestionario, plantilla definitiva, criterios y mínimos, junto con sus huellas SHA-256, constan en [los datos de exámenes](../datos/papers.json). No se redistribuyen cuestionarios. Las letras son datos de corrección extraídos de la plantilla definitiva. X identifica anulaciones. Se conserva el orden original de 80 + 5, 20 + 5 y 20 + 5. Para 2025, el PDF de la plantilla usa contornos vectoriales. Se distinguieron los glifos y se contrastó el resultado con la hoja y el modelo equivalente. Para los anteriores se comprobó la secuencia de números de cada apartado. Las posiciones de página se refieren al PDF, incluida cualquier portada.
+Las URL completas de cada cuestionario, plantilla definitiva, criterios y mínimos, junto con sus huellas SHA-256, constan en [los datos de exámenes](../paquetes/tai-1188-li-2026/datos/papers.json). No se redistribuyen cuestionarios. Las letras son datos de corrección extraídos de la plantilla definitiva. X identifica anulaciones. Se conserva el orden original de 80 + 5, 20 + 5 y 20 + 5. Para 2025, el PDF de la plantilla usa contornos vectoriales. Se distinguieron los glifos y se contrastó el resultado con la hoja y el modelo equivalente. Para los anteriores se comprobó la secuencia de números de cada apartado. Las posiciones de página se refieren al PDF, incluida cualquier portada.
 
 | Convocatoria y enlace al INAP | Mínimos directos generales publicados | Lectura |
 |---|---|---|

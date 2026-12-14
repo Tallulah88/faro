@@ -1,0 +1,57 @@
+# Arquitectura de Faro
+
+Faro compila una plataforma de estudio y los programas autorizados en un HTML autónomo. La distribución actual incluye únicamente [TAI, ingreso libre 2026](../paquetes/tai-1188-li-2026/). El nombre del archivo se conserva para facilitar la continuidad del almacenamiento local.
+
+## Responsabilidades
+
+| Capa | Responsabilidad |
+|---|---|
+| [Catálogo](../paquetes/indice.json) | Identificadores permitidos, programa inicial y nombre del archivo. |
+| [Compilación](../scripts/build.mjs) | Valida el índice y los datos, crea un grafo de módulos ES, integra tipografías, créditos e iconos y calcula el hash de la política de seguridad. |
+| [Plataforma](../src/plataforma.mjs) | Selección, contexto por documento, interfaz compartida, activación de un programa y arranque de eventos. |
+| [Motor](../src/motor.mjs) | Memoria por actividad, confianza, prioridades, tiempos, composición de sesiones y agenda de siete días. |
+| [Persistencia](../src/respaldo.mjs) | Estructura común, identidades, validación de respuestas y delegación de las comprobaciones particulares. |
+| [Contenido TAI](../paquetes/tai-1188-li-2026/datos/) | Convocatoria, normativa, lecturas, guías, casos, banco de actividades, exámenes históricos y referencias del comprobador. |
+| [Reglas TAI](../paquetes/tai-1188-li-2026/reglas.mjs) | Refuerzo del bloque común y de la ruta elegida, sesiones de supuestos, requisitos para el simulacro y ajustes específicos. |
+| [Examen TAI](../paquetes/tai-1188-li-2026/examen.mjs) | Construcción, elección de parte práctica, reservas, anulaciones, penalización, hoja de resultados, equivalencias históricas y errores oficiales. |
+| [Interfaz TAI](../paquetes/tai-1188-li-2026/interfaz.mjs) | Simulacros, lector, revisión histórica, laboratorio, fuentes, detalles de la convocatoria y contribuciones a las pantallas comunes. |
+
+Las vistas comunes reciben datos normalizados. La etiqueta, la posición y el bloque de un tema se declaran de forma independiente de su identificador. La convención que convierte `40` en IV.10 reside en el compilador de TAI. El núcleo desconoce las respuestas correctas de las plantillas oficiales y la regla de dos partes.
+
+## Contrato de un paquete
+
+Un paquete es código local de confianza sujeto a revisión. Su desarrollo exige comprobar el programa, preparar materiales, implementar sus reglas y probarlos. Instalarlo requiere recompilar la aplicación. La importación de copias e informes solo admite datos. Ningún JSON de usuario selecciona código ejecutable ni indica direcciones que el comprobador deba descargar.
+
+1. Preparar una carpeta dentro de `paquetes/` y registrar su identificador estable en el índice. La clave debe distinguir convocatorias incompatibles. [La validación](../scripts/catalogo.mjs) rechaza identificadores duplicados, rutas relativas y paquetes ausentes. Los datos se seleccionan por identificador, sin explorar directorios a ciegas.
+2. En `compilar.mjs` exportar `compile()`. Su resultado contiene `cfg`, `topics`, `refs` y `bank`. El compilador propio puede leer el formato que convenga. La lógica común valida la salida. Los datos del paquete pueden incluir documentos y ejercicios específicos. Una función opcional `monitor(datos)` proporciona los testigos de vigencia. El script opcional `originales.mjs` gestiona los documentos privados consultables por separado.
+3. En `reglas.mjs` exportar `rules`. El objeto vacío permite estudiar y guardar sesiones básicas. Las extensiones de la tabla siguiente modifican ese comportamiento.
+4. En `interfaz.mjs` exportar `install(ctx)`. La plataforma monta primero la interfaz común. El programa registra sus vistas, acciones, formularios y aportaciones a otras pantallas. Los oyentes generales se activan al final. Las vistas específicas pueden implementar un ejercicio de cualquier formato con su evaluador propio.
+5. Añadir pruebas que cubran el temario, los materiales, la puntuación y los casos límite del programa. La comprobación de catálogo en `test/arquitectura.test.mjs` protege la decisión actual de distribuir una única oposición. Hay que actualizarla deliberadamente cuando se autorice otra.
+
+| Extensión opcional de `rules` | Uso |
+|---|---|
+| `defaults()` | Devuelve estado y preferencias nuevos para cada perfil. |
+| `activate(data,profile)` | Inicialización o migración idempotente después de validar la copia. |
+| `validate(data,profile,helpers)` | Comprueba estado adicional, historial y exámenes, incluidos los que quedaron sin entregar. |
+| `boost(topic,profile)` | Ajusta la prioridad de un tema. |
+| `diagnostic(question)` y `grouped(question)` | Determinan qué entra en el diagnóstico y qué ejercicios conviene reservar para sesiones agrupadas. |
+| `plan(context)` | Reserva huecos para pruebas completas y casos dentro de la agenda común. |
+| `weekPlan(data,profile,day)` y `queue(data,profile,options)` | Permiten sustituir la planificación o la selección de actividades si el programa necesita otra estrategia. |
+
+El esquema común incluye bloques ordenados a partir de uno, títulos, códigos de tema estables, referencias HTTPS, fragmentos de guía y un banco de práctica. El mecanismo de respuesta compartido admite tarjetas de recuperación y preguntas de elección única de dos a nueve opciones. El índice interno correcto es cero y la presentación se baraja. La hoja oficial de TAI respeta el orden original. Un formato diferente, como una prueba oral, precisaría su presentación y corrección en el paquete. No se presupone que todo ejercicio pueda adaptarse a una pregunta de test.
+
+Las pantallas de extensión se integran en `ctx.views` y `ctx.navItems`. Las funciones de `ctx.hooks` permiten añadir controles a la práctica y al plan, detalles a las guías, bloques de progreso o reacciones al teclado, el reloj y el renderizado. [La adaptación de TAI](../paquetes/tai-1188-li-2026/vistas/adaptacion.mjs) permite localizar esos puntos. Al pasar texto de usuario a HTML se emplea `ctx.esc`. Los enlaces solo se generan con fuentes incluidas al compilar.
+
+## Perfiles, privacidad y compatibilidad
+
+- Entre programas, la clave `faro.<id>.v1` y el campo `pack` de la copia aíslan el progreso. Dentro de cada programa hay perfiles independientes. No hay contraseñas entre perfiles del mismo navegador.
+- La selección se limita a entradas instaladas. Cambiar recarga el documento para liberar temporizadores, eventos y visores. El cambio se bloquea si queda un examen abierto o falla el guardado. El nombre de TAI y su clave anterior permanecen intactos.
+- Antes de modificar un identificador de actividad, una plantilla o una respuesta ya publicada, prever cómo conservar el historial y distinguir intentos de versiones anteriores. Mantener el identificador de una pregunta cuyo significado ha cambiado puede falsear el recuerdo diferido.
+- La copia incluye datos personales en claro. Los PDF se seleccionan desde el equipo, se cotejan por SHA-256 y permanecen fuera del repositorio. La aplicación no necesita conexión durante el estudio. Las referencias externas y el comprobador opcional sí utilizan Internet.
+
+## Verificación
+
+`npm run check` comprueba el banco, el aislamiento de módulos, la validez de copias, los cálculos, las pantallas y la accesibilidad automática. `test/montaje.mjs` monta la interfaz en Edge con datos sintéticos efímeros y sin código TAI. Comprueba identificadores alfanuméricos, distinta cantidad de alternativas, cambio de contexto y recuperación de la sesión. La prueba no registra oposiciones ni se incluye en el HTML entregado.
+
+La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
+

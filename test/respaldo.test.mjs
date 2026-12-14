@@ -1,12 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
-import {signature,inspect} from '../scripts/revisar.mjs'
-import {initDB,examSet,applyExam,record,buildRun} from '../src/motor.mjs'
+import {monitor} from '../paquetes/tai-1188-li-2026/compilar.mjs'
+import {signature,inspect,fetchSource} from '../scripts/revisar.mjs'
+import {initDB,record,buildRun} from '../src/motor.mjs'
+import {examSet,applyExam} from '../paquetes/tai-1188-li-2026/examen.mjs'
 import {parseBackup,validAudit} from '../src/respaldo.mjs'
 const D=content()
 function setup(){
- const db=initDB(D.cfg.id),p=db.users[0].state
+ const db=initDB(D),p=db.users[0].state
  const q={id:'mine12',q:'Una pregunta',t:'17',k:'f',a:['Respuesta personal']}
  p.own.push(q)
  p.run=buildRun([q])
@@ -39,7 +41,7 @@ test('Se rechazan estados inconsistentes sin sustituir el objeto activo',()=>{
  assert.equal(JSON.stringify(original),str)
  for(const s of ['{','[3]','{"constructor":true}',' '.repeat(5000001)])assert.throws(()=>parseBackup(D,s))
 })
-function source(id){return {id,url:D.sources[id]||D.refs[id].url,kind:D.refs[id]?.date?'ley':'html'}}
+function source(id){return monitor(D).find(x=>x.id===id)}
 test('Comprobador BOE · publicación inicial, actualización, cambio de fecha, respuesta incompleta y conexión fallida',async()=>{
  const src={...source('CE'),expected:'20/05/2026'}
  const mock=s=>Buffer.from('<p>BOE-A-1978-31229</p><span>'+s+'</span>')
@@ -70,8 +72,25 @@ test('El informe de fuentes debe ser completo, sin duplicados y de fecha válida
 })
 
 test('Una copia con el informe anterior sigue siendo legible y exige volver a comprobar la edición ampliada',()=>{
- const db=initDB(D.cfg.id)
+ const db=initDB(D)
  db.users[0].state.audit={when:new Date().toISOString(),items:D.previousAudits[0].map(id=>({id,result:'igual'}))}
  const copy=parseBackup(D,JSON.stringify(db))
  assert.deepEqual(copy.users[0].state.audit.items.filter(v=>v.result==='error').map(x=>x.id),['sede','cupo','L56'])
+})
+
+test('Los reintentos de una descarga incompleta quedan aislados. Un PDF inestable no es un cambio confirmado',async()=>{
+ const src={id:'doc',kind:'pdf',url:'https://example.org/a.pdf'}
+ const pdf=k=>Buffer.from('%PDF-1.6\\n'+k.repeat(6000)+'\\n%%EOF\\n')
+ src.expected=signature(src,pdf('a'))
+ let tries=0
+ const b=await fetchSource(src,()=>{
+  if(tries++===0)throw Object.assign(Error('incompleta'),{code:18,stdout:pdf('a').subarray(0,600)})
+  return pdf('a')
+ })
+ assert.equal(signature(src,b),src.expected)
+ assert.equal(tries,2)
+ assert.throws(()=>signature(src,b.subarray(0,-12)))
+ const files=[pdf('b'),pdf('c')]
+ assert.equal((await inspect(src,()=>files.shift())).result,'error')
+ assert.equal((await inspect(src,()=>pdf('b'))).result,'cambio')
 })

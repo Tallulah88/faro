@@ -7,7 +7,7 @@ const D=content(),day=isoDay('2026-12-14')
 const qBy=Object.fromEntries(D.bank.map(q=>[q.id,q]))
 test('La primera agenda respeta minutos, descansos, diagnóstico, reservas y disponibilidad local',()=>{
  for(const days of [1,2,3,4,5,6,7])for(const minutes of [5,13,25,120,180]){
-   const p=profile()
+   const p=profile(D)
    Object.assign(p.settings,{days,minutes})
    const before=JSON.stringify(p)
    const {rows}=weekPlan(D,p,day)
@@ -22,7 +22,7 @@ test('La primera agenda respeta minutos, descansos, diagnóstico, reservas y dis
  }
 })
 test('Agrupa solo repasos existentes, recupera los muy seguros y protege lo pausado o con fecha posterior',()=>{
- const p=profile(),list=D.bank.filter(q=>q.k==='q'&&!q.hold).slice(0,40)
+ const p=profile(D),list=D.bank.filter(q=>q.k==='q'&&!q.hold).slice(0,40)
  for(const q of list)record(p,q,0,1,64000,day-1)
  const urgent=list.at(-1),paused=list.at(-2),later=list.at(-3)
  record(p,urgent,3,2,80000,day-1)
@@ -38,7 +38,7 @@ test('Agrupa solo repasos existentes, recupera los muy seguros y protege lo paus
  assert.equal(plan.unplanned+plan.rows.reduce((n,r)=>n+r.due,0),plan.known)
 })
 test('El día de práctico no se aleja cada vez que se recalcula la ventana',()=>{
- const p=profile()
+ const p=profile(D)
  record(p,D.bank[0],0,1,25000,day)
  p.settings.route='4'
  const slots=weekPlan(D,p,day).rows.filter(r=>r.cs)
@@ -50,7 +50,7 @@ test('El día de práctico no se aleja cada vez que se recalcula la ventana',()=
  }
 })
 test('Los días personalizados se restauran, los corruptos se rechazan y el objetivo limita la propuesta',()=>{
- const db=initDB(D.cfg.id),p=db.users[0].state
+ const db=initDB(D),p=db.users[0].state
  Object.assign(p.settings,{weekdays:[0,3,6],days:3,date:dayISO(day+4)})
  const copy=parseBackup(D,JSON.stringify(db))
  assert.deepEqual(studyWeekdays(copy.users[0].state.settings),[0,3,6])
@@ -68,7 +68,7 @@ test('Los días personalizados se restauran, los corruptos se rechazan y el obje
  assert.equal(localWeekday(isoDay('2026-10-25')),6)
 })
 test('Un simulacro queda condicionado por experiencia, fecha, duración y la disponibilidad de los casos',()=>{
- const p=profile()
+ const p=profile(D)
  p.settings.minutes=120
  assert.ok(!weekPlan(D,p,day).rows.some(r=>r.kind==='full'))
  for(const t of Object.keys(D.topics))record(p,D.bank.find(q=>q.t===t),0,1,25000,day-7)

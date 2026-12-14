@@ -1,9 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
-import {dayISO,dayOf,isoDay,stepMemory,record,statusOf,initDB,profile,diagnostic,makeQueue,priorityTopics,getDue,expectedMs,buildRun,examSet,applyExam,gradePart,gradeExam,remaining,atExam} from '../src/motor.mjs'
+import {dayISO,dayOf,isoDay,stepMemory,record,statusOf,initDB,profile,diagnostic,makeQueue,priorityTopics,getDue,expectedMs,buildRun} from '../src/motor.mjs'
+import {examSet,applyExam,gradePart,gradeExam,remaining,atExam} from '../paquetes/tai-1188-li-2026/examen.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
-const D=content(),p0=()=>profile(),q0=D.bank.find(x=>x.id==='q11-1')
+const D=content(),p0=()=>profile(D),q0=D.bank.find(x=>x.id==='q11-1')
 const day=isoDay('2026-12-14')
 const rng=(seed=42)=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 test('Días locales incluso en cambios estacionales y medianoche',()=>{
@@ -155,7 +156,7 @@ test('Asignación de bloques, ausencia de repetidos y calificación de material 
  }
 })
 test('Aislamiento de perfiles y reanudación tras serializar',()=>{
- const db=initDB(D.cfg.id),p=db.users[0].state
+ const db=initDB(D),p=db.users[0].state
  db.users.push({id:'u2',name:'Otro',state:p0()})
  p.run=buildRun(diagnostic(D,p,day))
  record(p,q0,1,2,9000,day)

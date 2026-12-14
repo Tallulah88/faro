@@ -28,5 +28,34 @@
     16,
     21,
     21
+  ],
+  "title": "TAI · 2026",
+  "edition": "Ingreso libre 2026",
+  "subtitle": "Acceso libre · C1",
+  "issuer": "INAP",
+  "blockLabels": [
+    "I",
+    "II",
+    "III",
+    "IV"
+  ],
+  "blockIcons": [
+    "BookText",
+    "Binary",
+    "CodeXml",
+    "Server"
+  ],
+  "blockColors": [
+    "",
+    "sky",
+    "sand",
+    ""
+  ],
+  "searchHint": "Busca un tema o concepto, como OLAP, Senado o DNS…",
+  "diagnostic": 12,
+  "programLabel": "Anexo V",
+  "guide": "El detalle exigible figura en el anexo V.",
+  "extraTopics": [
+    "X0"
   ]
 }

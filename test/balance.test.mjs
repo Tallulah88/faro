@@ -1,11 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
-import {profile,examSet,gradeExam} from '../src/motor.mjs'
-import {trainingFocus,partCosts,examTime} from '../src/balance.mjs'
+import {profile} from '../src/motor.mjs'
+import {examSet,gradeExam} from '../paquetes/tai-1188-li-2026/examen.mjs'
+import {trainingFocus,partCosts,examTime} from '../paquetes/tai-1188-li-2026/balance.mjs'
 const D=content()
 test('Cambios de parte y tiempo máximo sin atribuir el tiempo descartado al supuesto corregido',()=>{
- const e=examSet(D,profile(),{now:1000,minutes:120})
+ const e=examSet(D,profile(D),{now:1000,minutes:120})
  examTime(e,6000);e.side='3';examTime(e,13000);e.side='4';examTime(e,15000)
  assert.deepEqual(e.time,{T:5000,'3':7000,'4':2000})
  assert.deepEqual(examTime(e,14000),e.time)
@@ -15,7 +16,7 @@ test('Cambios de parte y tiempo máximo sin atribuir el tiempo descartado al sup
 test('El desglose por tema suma exactamente las directas de cada parte, excluidas anulaciones y reservas sin uso',()=>{
  for(const paper of ['',...Object.keys(D.papers)]){
   for(const route of ['3','4']){
-   const p=profile(),e=examSet(D,p,{paper,route})
+   const p=profile(D),e=examSet(D,p,{paper,route})
    for(const a of Object.values(e.answers))a.forEach((v,i)=>a[i]=(i%5)-1)
    const result=gradeExam(D,e)
    const costs=partCosts(D,e,result)

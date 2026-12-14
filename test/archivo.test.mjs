@@ -1,11 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
-import {applyExam,examSet,gradeExam,initDB,isoDay,paperItem,historicalPosition,archiveQueue,archiveStatus,archiveReview,initArchive} from '../src/motor.mjs'
+import {initDB,isoDay} from '../src/motor.mjs'
+import {applyExam,examSet,gradeExam,paperItem,historicalPosition,archiveQueue,archiveStatus,archiveReview,initArchive} from '../paquetes/tai-1188-li-2026/examen.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
 const D=content(),d=isoDay('2026-12-14')
 const example=()=>{
- const db=initDB(D.cfg.id),p=db.users[0].state
+ const db=initDB(D),p=db.users[0].state
  const e=examSet(D,p,{paper:'25A',route:'3'})
  applyExam(D,p,e,d,45000)
  return {p,db,e}

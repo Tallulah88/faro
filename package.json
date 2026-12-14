@@ -2,21 +2,24 @@
   "name": "faro-tai",
   "version": "1.0.0",
   "private": true,
-  "description": "Preparación local de la oposición de Técnicos Auxiliares de Informática",
+  "description": "Faro · Plataforma de preparación de oposiciones con TAI, ingreso libre 2026",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "originales": "node scripts/originales.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:ui": "node test/pantallas.mjs",
+    "test:ui": "node test/pantallas.mjs && node test/montaje.mjs && node test/actualizacion.mjs",
     "test:a11y": "node test/accesibilidad.mjs",
     "check": "npm run build && npm test && npm run test:ui && npm run test:a11y"
   },
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@fontsource-variable/manrope": "5.3.2",
     "@fontsource-variable/source-sans-3": "5.3.2",
+    "esbuild": "0.28.2",
     "lucide": "1.91.0",
     "playwright-core": "1.66.0"
   }
