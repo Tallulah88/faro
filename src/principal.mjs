@@ -111,14 +111,18 @@ export function principal(ctx){
   const m=topicMastery(allData(),ctx.p)[t]
   const mBadge={solid:['Consolidado','tint'],progress:['En práctica','sky'],risk:['Con fallos abiertos','sand'],untouched:['Sin explorar','']}[m.state]
   const alert=ctx.changedRefs(theme.refs.concat(D.bank.filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
+  const recite=!!ctx.filters.recite
+  const drills=ctx.topicDrills?.(t)||[]
   return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
   heading(theme.title,theme.scope,tag(mBadge[0],mBadge[1]),tid(t)+' · '+cfg.blocks[+theme.block-1])+`
   ${alert}
   <div class="workgrid">
   <div class="stack">
-   <article class="card lesson"><div class="between wrap mb">${tag('Síntesis didáctica','tint','BookOpen')}${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
-   ${concat(theme.notes,([k,v])=>`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
+   <article class="card lesson"><div class="between wrap mb"><div class="row">${tag('Síntesis didáctica','tint','BookOpen')}${btn(recite?'Mostrar síntesis':'Lectura activa','toggleRecite','',recite?'small main':'small',recite?'Eye':'EyeOff')}</div>${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
+   ${recite?'<div class="note tint mb no-print small"><b>Método 3R (leer · recitar · revisar):</b> lee el título de cada apartado, explica la regla con tus palabras y despliega después para comprobar qué omitiste.</div>':''}
+   ${concat(theme.notes,([k,v])=>recite?`<details class="recite-sec"><summary class="recite-sum"><span class="recite-title">${esc(k)}</span><span class="recite-hint no-print">Comprobar ${ic('ChevronDown',16)}</span></summary><p class="pre mt8">${esc(v)}</p></details>`:`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
    <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
+   ${drills.length?`<details class="card keyfacts"><summary class="keyfacts-sum"><span><strong>Datos clave del tema</strong> <span class="dim">· ${quantity(drills.length,'dato exacto','datos exactos')}</span></span><span class="row no-print">${tag('Ver tabla','tint','TableProperties')}${ic('ChevronDown',18)}</span></summary><table class="mt12"><thead><tr><th>Dato preguntable</th><th>Respuesta exacta</th></tr></thead><tbody>${concat(drills,d=>`<tr><td>${esc(d.prompt)}</td><td><b>${esc(d.answers[0])}</b></td></tr>`)}</tbody></table><div class="between wrap mt12 no-print"><span class="dim">Intenta recuperarlos sin pistas antes de consultar esta tabla.</span>${btn('Entrenar memoria exacta','startDrill','topic:'+t,'small main','Sparkles')}</div></details>`:''}
    <div class="card">${sectionHead('Tus apuntes',link('Editar','note','t'+t,'Pencil'))}${noteAt('t'+t)||'<p class="hint">Resume la regla que olvidaste o anota un contraejemplo.</p>'}${btn('Crear tarjeta personal','newCard',t,'small mt12 no-print','Plus')}</div>
    <section class="card">${sectionHead('Lecturas de referencia')}${sourceList(theme.refs)}<p class="dim mt">Selección de apoyo. Comprueba la vigencia de las normas y la versión de cada tecnología.</p></section>
   </div>
@@ -127,13 +131,15 @@ export function principal(ctx){
   ${btn('Test del tema','start','topic','main','ListChecks',t)}
   ${btn('Recuerdo libre','start','flash','','Layers',t)}
   ${ctx.topicDuelLink?.(t)||''}
+  ${ctx.topicDrillLink?.(t)||''}
   ${due?btn('Repasar '+due+' pendientes','start','dueTopic','soft','Repeat2',t):''}
   </div><hr>
   <div class="between"><b>Afianzadas</b>${tag(m.firm+' / '+m.total,m.firm?'tint':'')}</div>${bar(m.firm,m.total)}
   <div class="between mt12"><b>Primer intento</b>${tag(pct(s.fc,s.first))}</div><p class="dim">${accurate(s.fc,s.first)}</p><div class="between mt12"><b>Recuerdo diferido</b>${tag(pct(s.hits,s.delayed),'tint')}</div><p class="dim">${accurate(s.hits,s.delayed)}</p>
-  <hr><p class="hint">Lee una sección. Cierra los apuntes y explica la idea con un caso diferente. Después intenta resolver las preguntas.</p>${slot('historyTopic',t)}</aside>
+  <hr><p class="hint">Lee una sección. Activa «Lectura activa» y recita cada apartado antes de abrirlo. Después resuelve las preguntas.</p>${slot('historyTopic',t)}</aside>
   </div>`
  }
+ actions.toggleRecite=()=>{ctx.filters.recite=!ctx.filters.recite;render()}
  actions.read=t=>{ctx.p.read[t]=!ctx.p.read[t];save();render()}
  document.addEventListener('input',e=>{
   if(e.target.id==='searchTopics'){ctx.filters.query=e.target.value;get('topics-grid').innerHTML=topicGrid()}

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "check:pack": "node scripts/verificar-paquete.mjs",
     "originales": "node scripts/originales.mjs",
     "test": "node --test test/*.test.mjs",
     "test:ui": "node test/pantallas.mjs && node test/montaje.mjs && node test/actualizacion.mjs",

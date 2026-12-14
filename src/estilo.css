@@ -310,7 +310,7 @@ main.focus{padding-top:10px;padding-bottom:35px}
 }
 @media(max-width:380px){:root{--pad:11px}.navlink{font-size:.63rem}.nav{padding-inline:4px}.four{gap:9px}.hero .art{right:-32px;width:180px;opacity:.76}.week b{width:26px;height:26px}.stat{padding-inline:4px}.choicesheet{grid-template-columns:repeat(6,1fr)}.topic-num{min-width:38px}button.ans{width:49px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.nav,.mobile,.btn,.icon,.chip,#toast,.skip,.no-print{display:none!important}main,main.focus{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}.workgrid,.grid-exam,.split{display:block}details>summary{display:none}.reviewrow,section{break-inside:avoid}aside.side{position:relative;overflow:visible;max-height:none}*{print-color-adjust:exact}}
+@media print{.nav,.mobile,.btn,.icon,.chip,#toast,.skip,.no-print{display:none!important}main,main.focus{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}.workgrid,.grid-exam,.split{display:block}details>summary{display:none}.recite-sec>summary,.keyfacts>summary{display:block;font-weight:750}.reviewrow,section{break-inside:avoid}aside.side{position:relative;overflow:visible;max-height:none}*{print-color-adjust:exact}}
 
 .plan-row{display:flex;align-items:flex-start;gap:22px;border-top:1px solid var(--line);padding:20px 2px}
 .plan-day{display:grid;min-width:94px;gap:2px}
@@ -379,3 +379,12 @@ html.dark .hcell.l4{background:#48bfa6;color:#072420}
 .trendbox{padding:14px;border-radius:14px;background:var(--light);border:1px solid var(--line)}
 .trendsvg{display:block;width:100%;height:auto}
 .hcell.today{box-shadow:0 0 0 2px var(--focus)}
+.recite-sec{padding:14px 16px;border:1px dashed var(--line);border-radius:14px;background:var(--light)}
+.recite-sec+.recite-sec{margin-top:12px}
+.recite-sec[open]{border-style:solid;background:var(--card)}
+.recite-sum,.keyfacts-sum{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0}
+.recite-sum::-webkit-details-marker,.keyfacts-sum::-webkit-details-marker{display:none}
+.recite-title{font:750 1.07rem/1.36 var(--title);letter-spacing:-.02em;color:var(--ink)}
+.recite-hint{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:650;color:var(--sea);flex-shrink:0}
+.recite-sec[open] .recite-hint svg,.keyfacts[open] .keyfacts-sum svg:last-child{transform:rotate(180deg)}
+.keyfacts-sum strong{font:800 1.13rem var(--title);letter-spacing:-.025em}

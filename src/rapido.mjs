@@ -50,6 +50,7 @@ export function rapido(ctx){
  let run=null
  const list=()=>Array.isArray(D.drills)?D.drills:[]
  const categories=()=>[...new Set(list().map(d=>d.cat))]
+ const topicDrills=t=>list().filter(d=>d.t===t)
  const dailyDone=(day=dayOf())=>!!ctx.p.drills?.daily?.[day]
 
  actions.drills=()=>{
@@ -79,6 +80,9 @@ export function rapido(ctx){
   }else if(mode.startsWith('cat:')){
    const cat=mode.slice(4)
    items=shuffled(all.filter(x=>x.cat===cat)).slice(0,10);name=cat
+  }else if(mode.startsWith('topic:')){
+   const t=mode.slice(6)
+   items=shuffled(topicDrills(t));name='Memoria exacta · '+topicLabel(t)
   }else if(mode.startsWith('one:')){
    const found=all.find(x=>x.id===mode.slice(4))
    items=found?[found]:[];name=found?.cat||'Memoria exacta'
@@ -171,6 +175,10 @@ export function rapido(ctx){
  }
  const drillCard=()=>list().length?actionCard('Memoria exacta · Reto del día',dailyDone()?'Reto de hoy superado. Repite o entrena por categoría sin pistas.':'Escribe de memoria plazos, puertos, comandos y umbrales clave sin opciones.','Sparkles','drills','','sand',dailyDone()?'Ver categorías':'Reto de hoy'):''
  const drillHomeItem=()=>list().length?item(dailyDone()?'CircleCheck':'Sparkles','Reto del día · Memoria exacta',dailyDone()?'Completado hoy · '+ctx.p.drills.daily[dayOf()]+'/8 aciertos':'8 datos exactos sin opciones para fijar plazos, puertos y comandos','startDrill','daily',dailyDone()?'':'sand'):''
+ const topicDrillLink=t=>{
+  const n=topicDrills(t).length
+  return n?btn('Memoria exacta ('+n+')','startDrill','topic:'+t,'soft','Sparkles'):''
+ }
  function drillProgress(){
   const s=ctx.p.drills
   if(!s?.n)return ''
@@ -184,6 +192,6 @@ export function rapido(ctx){
   return false
  }
  Object.assign(ctx,{
-  drillCard,drillHomeItem,drillKey,drillProgress
+  drillCard,drillHomeItem,drillKey,drillProgress,topicDrillLink,topicDrills
  })
 }
