@@ -85,3 +85,28 @@ test('Directorio activo · VLSM consecutivo, fragmentación IPv4, BDP, RAID 6, d
  assert.equal(parseInt('11111011',2)-256,-5)
  assert.equal(solution('p4e-15'),'−5')
 })
+test('Ransomware · VLSM de contingencia, RAID 10, incrementales, VPN, claves, SHA-256, Round Robin, paginación y EDR',()=>{
+ const plan=D.cases['4f'].context.split('\n').filter(l=>l.startsWith('VLAN')).map(s=>+s.match(/(\d+) direcciones/)[1])
+ const prefixes=plan.map(n=>32-Math.ceil(Math.log2(n+2)))
+ assert.deepEqual(prefixes,[25,26,27])
+ assert.equal(solution('p4f-1'),'/25 y 10.72.16.127')
+ assert.equal(solution('p4f-2'),'10.72.16.128/26')
+ assert.equal(solution('p4f-3'),'10.72.16.224/27')
+ assert.equal(numeric('p4f-4'),(10/2)*4)
+ assert.equal(numeric('p4f-5'),1+3)
+ assert.equal(numeric('p4f-6'),(900*8000)/(250*.8)/3600)
+ assert.equal(numeric('p4f-8'),8*7/2)
+ assert.equal(numeric('p4f-9'),256/4)
+ const qlist=[[0,5],[1,3],[2,4]]
+ let clk=0,done0=0
+ while(qlist.length){
+  const [id,left]=qlist.shift(),run=Math.min(2,left)
+  clk+=run
+  if(left>run)qlist.push([id,left-run])
+  else if(id===0)done0=clk
+ }
+ assert.equal(numeric('p4f-16'),done0)
+ assert.equal(solution('p4f-17'),'12 bits de desplazamiento y 20 bits de VPN')
+ assert.equal(solution('p4f-19'),`${45*100/(45+15)} % y ${45*100/50} %`)
+ assert.equal(numeric('p4f-20'),parseInt('0xA5',16))
+})

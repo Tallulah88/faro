@@ -37,7 +37,7 @@ async function scan(width){
  await hit('lab');await review('Diálogo');await hit('startLab','net')
  await review('Laboratorio')
  await nav('simulacros');await review('Simulacros')
- await hit('examIntro','full');await submit('beginExam');await review('Examen')
+ await hit('examIntro','full');await submit('beginExam');await hit('sheetFilter','blank');await review('Examen');await hit('sheetFilter','all')
  await hit('compare');await hit('route','3')
  await review('Supuesto');await hit('examPick',1)
  await hit('sendExam');await hit('finishExam');await review('Resultados')

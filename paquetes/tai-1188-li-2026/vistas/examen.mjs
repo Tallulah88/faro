@@ -105,18 +105,28 @@ export function examen(ctx){
   const e=ctx.p.exam
   examTime(e)
   if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={}}
-  e.route=k;e.side=k;e.pos=0;close();save();render(true)
+  e.route=k;e.side=k;e.pos=0;ctx.filters.sheet='all';close();save();render(true)
  }
+ actions.sheetFilter=v=>{ctx.filters.sheet=v;render()}
  function examMap(e){
-  const k=e.side,n=e.parts[k].length
-  return `<div class="between mb12"><h3>Hoja de respuestas</h3>${tag(answerCount(e,k)+' / '+n)}</div>
-  <div class="choicesheet">${concat(e.parts[k],(_,i)=>{
-  const num=atExam(cfg,k,i),v=e.answers[k][i],flag=e.flags[k][i]
+  const k=e.side,n=e.parts[k].length,ans=answerCount(e,k),blanks=n-ans,flags=flaggedCount(e,k)
+  const mode=ctx.filters.sheet||'all'
+  const shown=e.parts[k].flatMap((_,i)=>{
+   const v=e.answers[k][i],flag=!!e.flags[k][i]
+   if(mode==='blank'&&v>=0)return []
+   if(mode==='flag'&&!flag)return []
+   return [{i,v,flag}]
+  })
+  return `<div class="between mb8"><h3>Hoja de respuestas</h3>${tag(ans+' / '+n)}</div>
+  <div class="progress mb12" role="img" aria-label="${Math.round(ans*100/n)} % respondidas"><span style="width:${(ans*100/n).toFixed(1)}%"></span></div>
+  <div class="row mb12 g6">${chip('Todas','sheetFilter','all',mode==='all')}${chip('Blancos · '+blanks,'sheetFilter','blank',mode==='blank')}${chip('Dudas · '+flags,'sheetFilter','flag',mode==='flag')}</div>
+  ${shown.length?`<div class="choicesheet">${concat(shown,({i,v,flag})=>{
+  const num=atExam(cfg,k,i)
   return `<button ${act('jump',i)} aria-label="Pregunta ${num}, ${v>=0?letters[v]:'sin respuesta'}${flag?', señalada':''}" class="sq ${e.pos===i?'here':''} ${v>=0?'done':''} ${flag?'flag':''}">${num}</button>`
-  })}</div>
+  })}</div>`:`<p class="dim">No hay preguntas en «${mode==='blank'?'Blancos':'Dudas'}» en esta parte.</p>`}
   <p class="dim mt12">Casilla rellena · respondida<br>Punto naranja · revisar<br>R · reserva</p>
   ${e.end?'<p class="small mt8" id="paceInfo"></p>':''}
-  <div class="row mt12">${btn('Ver blancos','examSkip','blank','small')}${btn('Señaladas ('+flaggedCount(e,k)+')','examSkip','flag','small')}</div>`
+  <div class="row mt12">${btn('Siguiente blanco','examSkip','blank','small')}${btn('Siguiente duda','examSkip','flag','small')}</div>`
  }
  function examBlock(e){
   const k=e.side,i=e.pos,chosen=e.answers[k][i],it=e.parts[k][i],q=ctx.qBy[it.id],h=historical(e.paper),flag=e.flags[k][i],n=e.parts[k].length
@@ -152,7 +162,7 @@ export function examen(ctx){
  }
  actions.addBook=()=>dialog('PDF original',importPaper(ctx.p.exam.paper))
  actions.leaveExam=()=>confirmBox('¿Salir de la pantalla de examen?',ctx.p.exam.end?'Las respuestas se guardan y el reloj sigue corriendo. Se entregará lo marcado al vencer el plazo.':'La prueba quedará abierta para continuar.','Guardar y salir','go','hoy')
- actions.examSide=k=>{const e=ctx.p.exam;examTime(e);e.last??={};e.last[e.side]=e.pos;e.side=k;e.pos=e.last[k]||0;save();render(true)}
+ actions.examSide=k=>{const e=ctx.p.exam;examTime(e);e.last??={};e.last[e.side]=e.pos;e.side=k;e.pos=e.last[k]||0;ctx.filters.sheet='all';save();render(true)}
  actions.jump=i=>{const e=ctx.p.exam;e.pos=+i;save();render(true)}
  actions.examStep=delta=>{const e=ctx.p.exam;actions.jump(Math.max(0,Math.min(e.pos+Number(delta),e.parts[e.side].length-1)))}
  actions.emptyExam=()=>{const e=ctx.p.exam;e.answers[e.side][e.pos]=-1;save();render()}
