@@ -291,6 +291,18 @@ async function labProfile(width){
    await hit('labNext')
  }
  assert.equal((await state()).lab.mixed.n,5)
+ await nav('practica');await hit('duels')
+ await loc('[name=duelTimed]').check()
+ await hit('startDuel','c-sql-where-having')
+ for(let i=0;i<4;i++){
+  await hit('duelPick',0)
+  await check('duelo de contraste')
+  if(i===0)await snap('duelo')
+  await hit('duelNext')
+ }
+ assert.equal((await state()).duels['c-sql-where-having'].n,4)
+ assert.equal((await state()).duels['c-sql-where-having'].rounds,1)
+ await hit('go','practica')
  await nav('ajustes')
  const download=p.waitForEvent('download')
  await hit('backup')

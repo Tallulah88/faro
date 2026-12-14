@@ -94,8 +94,28 @@ export function compile(){
    }
  }
  cfg.programURL=sources.anexo
+ const contrasts=[]
+ if(fs.existsSync(path.join(dir,'contrastes.txt'))){
+  let cur=null
+  lines('contrastes.txt',p=>{
+   if(p[0].startsWith('#')){
+    assert.equal(p.length,5,'Cabecera de contraste inválida')
+    const [rawId,t,title,opts,src]=p,id=rawId.slice(1)
+    assert(topics[t],'Tema de contraste inválido '+t)
+    for(const ref of src.split(' ')[0].split(','))assert(refs[ref],'Fuente desconocida '+ref)
+    cur={id,t,title,options:opts.split(';').map(x=>x.trim()).filter(Boolean),src,items:[]}
+    contrasts.push(cur)
+    return
+   }
+   assert(cur&&p.length===3,'Caso de contraste sin cabecera')
+   const [idx,prompt,why]=p,answer=Number(idx)
+   assert(Number.isInteger(answer)&&answer>=0&&answer<cur.options.length,'Índice de contraste fuera de rango')
+   assert(why.length>=30,'Explicación insuficiente en contraste '+cur.id)
+   cur.items.push({prompt,answer,why})
+  })
+ }
  const watched=Object.keys(json('monitor'))
- return {cfg,refs,sources,papers,topics,bank,cases,notes,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
+ return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
 }
 
 export function monitor(D){

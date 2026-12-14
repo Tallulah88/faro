@@ -1,0 +1,99 @@
+// Duelos de contraste discriminativo (confundibles frecuentes en TAI 2026).
+// Cabecera: #id|tema|título|op1;op2[;op3[;op4]]|referencia
+// Caso: índice(0-based)|enunciado discriminativo|explicación del criterio diferencial
+
+#c-leyes|12|Ley Orgánica vs Decreto-ley vs Decreto legislativo|Ley Orgánica;Decreto-ley;Decreto legislativo|CE arts. 81, 82 y 86
+0|Desarrolla directamente derechos fundamentales y exige mayoría absoluta del Congreso en una votación final sobre el conjunto del proyecto.|El art. 81 CE reserva derechos fundamentales y libertades públicas a ley orgánica con mayoría absoluta del Congreso en votación final de conjunto.
+1|Disposición legislativa provisional dictada por el Gobierno en caso de extraordinaria y urgente necesidad que el Congreso debe convalidar o derogar en 30 días.|El art. 86 CE regula el decreto-ley, vetando instituciones básicas, Título I, CCAA y Derecho electoral general.
+2|Norma con rango de ley dictada por el Gobierno previa delegación expresa de las Cortes mediante ley de bases o ley ordinaria de refundición.|El art. 82 CE exige delegación previa de las Cortes para elaborar textos articulados (ley de bases) o refundidos (ley ordinaria).
+1|No puede afectar al régimen de las comunidades autónomas ni al Derecho electoral general aunque exista extraordinaria urgencia.|El límite material expreso del art. 86.1 CE caracteriza al decreto-ley.
+
+#c-plazos-ae|18|Plazos clave: LPAC vs Transparencia vs RGPD|Alzada / Reposición (LPAC);Transparencia (Ley 19/2013);RGPD (derechos / brechas)|PAC,TR,RG plazos clave
+0|Un mes para interponer contra acto expreso; tres meses para resolver en alzada y un mes en reposición.|Los arts. 122 y 124 LPAC fijan un mes de interposición contra actos expresos, separando tres meses de resolución en alzada frente a uno en reposición.
+1|Un mes desde la recepción por el órgano competente para resolver el acceso, ampliable por otro mes por volumen o complejidad.|El art. 20 de la Ley 19/2013 prevé 1 + 1 mes (y tres meses para la reclamación ante el CTBG según el art. 24).
+2|Un mes para responder al ejercicio de derechos, prorrogable otros dos meses por complejidad y número de solicitudes.|El art. 12.3 RGPD permite 1 + 2 meses comunicando la prórroga dentro del primer mes; no lo confundas con el 1 + 1 de Transparencia.
+2|Notificación a la autoridad de control sin dilación indebida y, de ser posible, a más tardar en 72 horas desde que se tiene constancia.|El art. 33 RGPD regula las 72 horas de brechas de seguridad, con excepción si es improbable el riesgo para derechos y libertades.
+
+#c-rgpd-roles|17|Responsable vs Encargado vs DPD|Responsable;Encargado;DPD|RG arts. 4, 28 y 37
+0|Determina los fines y los medios del tratamiento de datos personales y responde del principio de responsabilidad proactiva.|Según los arts. 4.7 y 5.2 RGPD, quien decide para qué y cómo se tratan los datos es el responsable del tratamiento.
+1|Trata datos personales por cuenta de otra entidad siguiendo únicamente sus instrucciones documentadas bajo contrato o acto jurídico.|El art. 28 RGPD vincula al encargado mediante contrato y le impide decidir fines propios.
+2|Asesora, supervisa el cumplimiento del RGPD con independencia y actúa como punto de contacto con la autoridad de control sin recibir instrucciones sobre sus tareas.|Los arts. 37–39 RGPD garantizan la independencia del delegado de protección de datos y obligan a designarlo en autoridades y organismos públicos.
+0|Debe notificar a la autoridad de control las brechas de seguridad que correspondan en el plazo orientativo de 72 horas.|El art. 33 RGPD impone la obligación de notificación ante la autoridad de control al responsable (el encargado notifica al responsable).
+
+#c-servicios-ae|19|SIR vs SIA vs DIR3 vs PID|SIR;SIA;DIR3;PID|PAE,SIR,SIA,DIR servicios comunes
+0|Permite el intercambio electrónico de asientos registrales y documentación adjunta entre registros de distintas Administraciones.|SIR (Sistema de Interconexión de Registros) conecta oficinas de registro conformes a SICRES.
+1|Inventaría los procedimientos administrativos y servicios de las Administraciones Públicas con su información básica y normativa.|SIA (Sistema de Información Administrativa) actúa como catálogo de procedimientos y servicios.
+2|Proporciona un inventario unificado de códigos comunes para identificar unidades orgánicas, organismos públicos y oficinas de registro.|DIR3 (Directorio Común) asigna códigos normalizados a unidades y oficinas para el intercambio electrónico.
+3|Permite consultar datos que ya obran en poder de otra Administración para evitar pedir certificados en papel al ciudadano.|La Plataforma de Intermediación de Datos (PID) canaliza consultas entre organismos con habilitación y trazabilidad (RD 203/2021 art. 62).
+
+#c-oltp-olap|26|OLTP vs OLAP|OLTP;OLAP|BI,STAR cargas analíticas y transaccionales
+0|Registra miles de altas, pagos o citas concurrentes y breves, priorizando consistencia ACID y tablas normalizadas.|OLTP (procesamiento transaccional en línea) optimiza lecturas y escrituras cortas concurrentes sobre el estado operativo actual.
+1|Explora cinco años de expedientes agregados por provincia y trimestre sobre un esquema en estrella o copo de nieve.|OLAP (procesamiento analítico en línea) prioriza consultas masivas de agregación sobre datos históricos modelados dimensionalmente.
+0|Un índice selectivo por clave primaria y un bloqueo corto de fila resultan críticos para sostener el ritmo de peticiones simultáneas.|Las cargas transaccionales sufren ante escaneos completos de tabla y bloqueos prolongados.
+1|Permite operaciones de roll-up, drill-down, slice y dice sobre cubos o tablas de hechos con dimensiones.|Estas operaciones analíticas navegan por jerarquías dimensionales sobre grandes históricos.
+
+#c-metricas-ia|26|Precisión positiva vs Sensibilidad vs Exactitud|Precisión positiva;Sensibilidad (recall);Exactitud (accuracy)|ML matriz de confusión
+0|Responde a «de todos los casos que el modelo marcó como positivos, ¿qué proporción lo era realmente?» — VP / (VP + FP).|La precisión positiva penaliza las falsas alarmas (FP) en el denominador.
+1|Responde a «de todos los positivos reales existentes, ¿qué proporción logró detectar el modelo?» — VP / (VP + FN).|La sensibilidad (recall) penaliza los positivos reales que se escapan (FN) en el denominador.
+2|Mide (VP + VN) / Total y puede dar un 99 % engañoso cuando la clase positiva apenas supone un 1 % de los casos.|En conjuntos muy desbalanceados, predecir siempre negativo dispara la exactitud global con sensibilidad cero.
+1|En el cribado de un fallo crítico donde dejar escapar un positivo real resulta muy costoso, conviene vigilar especialmente esta métrica.|Minimizar falsos negativos maximiza la sensibilidad; normalmente se equilibra con precisión mediante F1.
+
+#c-memoria-so|24|Proceso vs Hilo vs Fallo de TLB vs Fallo de página|Proceso;Hilo;Fallo de TLB;Fallo de página|ARCH,OSTEP ejecución y memoria
+0|Unidad de asignación de recursos que posee su propio espacio de direcciones virtuales independiente.|El sistema operativo aísla espacios de direcciones y descriptores a nivel de proceso.
+1|Unidad de planificación que comparte espacio virtual con sus pares del mismo proceso pero mantiene pila y registros propios.|Compartir memoria hace más barato conmutar entre hilos pero exige sincronización en secciones críticas.
+2|La traducción virtual-física no está en la caché rápida del procesador, pero la página puede residir ya en RAM.|Un fallo de TLB obliga a consultar la tabla de páginas y no implica automáticamente acceso a disco.
+3|La página virtual solicitada no está cargada en un marco físico de RAM y el núcleo debe intervenir para traerla o resolver el acceso.|El fallo de página mayor (major page fault) requiere lectura desde almacenamiento secundario, órdenes de magnitud más lenta.
+
+#c-webrtc|22|STUN vs TURN vs ICE|STUN;TURN;ICE|ICE,VIDEO conectividad WebRTC
+0|Permite a un cliente detrás de NAT descubrir su dirección IP y puerto públicos visibles desde el exterior.|STUN aporta el descubrimiento ligero de la dirección reflexiva para intentar comunicación directa.
+1|Actúa como servidor relé retransmitiendo el tráfico multimedia cuando el cortafuegos o un NAT simétrico impiden la ruta directa.|TURN garantiza conectividad como último recurso a costa de consumir ancho de banda en el servidor relé.
+2|Marco que reúne candidatos locales, reflexivos y de relé, y realiza comprobaciones de conectividad para elegir el mejor par.|ICE coordina la negociación utilizando STUN y TURN según las condiciones de red.
+1|Si dos sedes con políticas estrictas de red no logran enlace punto a punto, este componente sostiene la llamada enrutando los flujos.|Sin un relé TURN, las llamadas tras NAT simétricos restrictivos suelen fracasar.
+
+#c-sql-where-having|33|WHERE vs HAVING en SQL|WHERE;HAVING|PGS cláusulas WHERE y HAVING
+0|Filtra filas individuales de las tablas origen antes de que se formen los grupos de GROUP BY.|WHERE actúa sobre filas individuales y no admite funciones de agregado como COUNT(*) o SUM(x).
+1|Filtra grupos ya construidos evaluando condiciones sobre agregados como HAVING COUNT(*) >= 5.|HAVING se evalúa después de GROUP BY y descarta grupos enteros que no cumplen el predicado agregado.
+0|Si quieres sumar solo los pagos con importe > 0 antes de totalizar por sede, esta cláusula selecciona los pagos válidos.|Aplicar la condición de fila en WHERE evita sumar importes negativos antes de agrupar.
+1|Puede exigir que la media de resolución de una oficina supere 10 días (AVG(dias) > 10) tras agrupar por oficina.|Toda condición que depende de un resumen del grupo pertenece a HAVING.
+
+#c-sql-borrado|33|DELETE vs TRUNCATE vs DROP TABLE|DELETE;TRUNCATE;DROP TABLE|PG,PGD estructura y borrado
+0|Permite eliminar un subconjunto concreto de filas con WHERE y ejecuta disparadores FOR EACH ROW.|DELETE opera fila a fila respetando predicados WHERE y activando triggers por fila.
+1|Vacía todas las filas de la tabla rápidamente conservando su definición de columnas e índices, sin ejecutar triggers por fila.|TRUNCATE desasigna datos en bloque, mantiene la estructura vacía y solo dispara triggers FOR EACH STATEMENT si existen.
+2|Elimina por completo tanto los datos como la propia definición estructural de la tabla en el catálogo.|Tras DROP TABLE el objeto deja de existir y hay que recrearlo con CREATE TABLE para volver a usarlo.
+0|Si un disparador BEFORE DELETE por fila debe auditar cada expediente borrado individualmente, esta es la sentencia que lo dispara.|TRUNCATE no recorre las filas una a una y no dispara triggers FOR EACH ROW.
+
+#c-http-metodos|36|PUT vs PATCH vs POST en HTTP|PUT;PATCH;POST|HTTP RFC 9110 §9.3
+0|Reemplaza la representación completa del recurso en la URI indicada y es idempotente al repetirse igual.|PUT define el estado objetivo íntegro del recurso; repetir la misma petición produce el mismo estado.
+1|Aplica un conjunto de modificaciones parciales sobre un recurso existente sin necesidad de enviar toda su representación.|PATCH transporta un documento de cambio parcial y su idempotencia depende del tipo de parche aplicado.
+2|Envía datos a una colección o recurso procesador para crear nuevos recursos subordinados o lanzar procesos sin garantía general de idempotencia.|Repetir un POST /citas puede crear múltiples citas distintas salvo controles explícitos de unicidad o idempotencia.
+0|Al guardar exactamente la misma configuración completa de un perfil dos veces seguidas en /perfiles/7, su semántica garantiza el mismo estado final.|La idempotencia de PUT hace seguro reintentar ante cortes de red si se protege con precondiciones como If-Match.
+
+#c-http-codigos|36|401 vs 403 vs 405 vs 409 en HTTP|401 Unauthorized;403 Forbidden;405 Method Not Allowed;409 Conflict|HTTP RFC 9110 §15.5
+0|Faltan credenciales de autenticación válidas o el token ha caducado y se espera que el cliente se autentique.|401 significa «no autenticado» (pese al nombre histórico Unauthorized) y suele acompañarse de WWW-Authenticate.
+1|El servidor conoce la identidad autenticada del cliente pero le deniega permiso para realizar esa operación.|403 expresa falta de autorización: reintentar con las mismas credenciales no resolverá el acceso.
+2|El recurso existe, pero no admite el verbo HTTP enviado (por ejemplo DELETE en un endpoint de solo lectura) y se acompaña de Allow.|405 responde específicamente a un método HTTP no permitido sobre el recurso destino.
+3|La petición está bien formada y autorizada, pero choca con el estado actual del recurso (como reservar una cita ya ocupada).|409 Conflict indica incompatibilidad de estado que el cliente puede resolver cambiando su petición o sincronizando versión.
+
+#c-copias|42|Copia completa vs Incremental vs Diferencial|Completa;Incremental;Diferencial|DR,BCK tipos de copia
+0|Guarda íntegramente todos los datos seleccionados y sirve como punto de partida autosuficiente para restaurar.|Restaurar es más simple y rápido, pero exige mayor ventana de copia y espacio por ejecución.
+1|Copia únicamente lo modificado desde la última copia de cualquier tipo, generando archivos pequeños pero una cadena dependiente de todos los eslabones.|Si se pierde un eslabón intermedio de la semana, no se pueden recuperar los incrementales posteriores.
+2|Copia todo lo modificado desde la última copia completa; crece cada día, pero restaurar solo exige la completa y la última copia de este tipo.|Equilibra complejidad y riesgo de cadena: los días intermedios no son necesarios para restaurar el último estado.
+1|Con completa el domingo y cinco copias diarias hasta el viernes, necesitarías seis conjuntos distintos para restaurar el estado del viernes.|La cadena completa + lunes + martes + miércoles + jueves + viernes caracteriza al esquema incremental.
+
+#c-raid|42|RAID 5 vs RAID 6 vs RAID 10|RAID 5;RAID 6;RAID 10|RAIDA niveles RAID
+0|Paridad distribuida simple: pierde la capacidad equivalente a 1 disco y tolera el fallo simultáneo de exactamente 1 disco.|Con n discos de capacidad C ofrece (n − 1) × C útiles; un segundo fallo durante la reconstrucción pierde los datos.
+1|Doble paridad distribuida: pierde la capacidad equivalente a 2 discos y tolera la pérdida simultánea de 2 discos cualesquiera.|Con n discos de capacidad C ofrece (n − 2) × C útiles, muy valioso con discos grandes de reconstrucción lenta.
+2|Combina espejos y franjas (striping): aprovecha exactamente el 50 % de la capacidad bruta y soporta múltiples fallos si no caen ambos discos de la misma pareja.|Evita la penalización de cálculo de paridad en escritura y acelera reconstrucciones al copiar solo desde el espejo sano.
+1|Si dispones de 6 discos de 8 TB y necesitas 32 TB útiles protegiendo contra dos averías simultáneas en cualquier par de discos, eliges este nivel.|(6 − 2) × 8 = 32 TB útiles y garantía ante cualesquiera dos fallos simultáneos.
+
+#c-defensa-red|49|IDS vs IPS vs WAF|IDS;IPS;WAF|FW defensa perimetral y web
+0|Inspecciona una copia pasiva del tráfico de red y genera alertas de actividad sospechosa sin bloquear paquetes en línea.|Un IDS aporta visibilidad y detección sin riesgo de cortar tráfico legítimo por falsos positivos, pero no detiene el ataque solo.
+1|Se despliega en línea con el tráfico de red pudiendo descartar paquetes o reiniciar conexiones maliciosas de forma activa.|Un IPS combina detección con bloqueo preventivo en tiempo real, exigiendo baja latencia y afinado cuidadoso de reglas.
+2|Analiza tráfico HTTP/HTTPS en capa de aplicación para filtrar patrones de inyección SQL, XSS o anomalías de peticiones web.|Un WAF entiende rutas, cabeceras, cookies y cuerpos web que un cortafuegos tradicional de puertos TCP/IP no inspecciona.
+0|Si un equipo se conecta a un puerto SPAN/mirror de un switch para registrar alertas sin atravesar el camino de datos, cumple este rol.|El despliegue fuera de banda en un puerto espejo corresponde a un IDS.
+
+#c-transporte|47|TCP vs UDP vs QUIC|TCP;UDP;QUIC|TCP,UDP,H3 protocolos de transporte
+0|Orientado a conexión sobre IP, garantiza flujo ordenado y fiable con handshake de tres pasos, pero sufre bloqueo de cabeza de línea al multiplexar flujos.|Base de HTTP/1.1, HTTP/2, SSH y SMTP cuando se requiere entrega fiable y en orden.
+1|Sin conexión y con cabecera mínima de 8 bytes, entrega datagramas independientes sin retransmisiones ni control de congestión propio.|Ideal para DNS, VoIP/RTP o telemetría ligera donde la baja latencia importa más que retransmitir paquetes tardíos.
+2|Protocolo de transporte multiplexado sobre UDP con TLS 1.3 integrado que sustenta HTTP/3 y evita frenar todos los flujos ante una pérdida puntual.|Resuelve el head-of-line blocking de TCP y acelera el establecimiento de conexión manteniendo seguridad y control de congestión.
+1|Preserva las fronteras de cada datagrama enviado por la aplicación sin establecer sesión previa con SYN/SYN-ACK/ACK.|A diferencia del flujo continuo de bytes de TCP, cada envío UDP viaja como un datagrama delimitado.

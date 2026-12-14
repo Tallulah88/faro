@@ -111,7 +111,7 @@ export function adaptacion(ctx){
   const labs=Object.values(ctx.p.lab)
   return ` ${historyList()}
   <section class="card mt">${sectionHead('Retos de cálculo',link('Abrir el laboratorio','lab'))}
-  ${labs.length?concat(Object.entries(ctx.p.lab),([k,s])=>`<div class="between wrap mt8"><strong>${esc(labKinds[k])}</strong>${tag(accurate(s.w,s.n)+' aciertos')}</div>`):empty('Completa una ronda para comparar tu precisión en cálculo.')}</section>`
+  ${labs.length?concat(Object.entries(ctx.p.lab),([k,s])=>`<div class="between wrap mt8"><strong>${esc(labKinds[k])}</strong><div class="row">${tag(accurate(s.w,s.n)+' aciertos')}${s.bestMs?tag('Mejor '+itime(s.bestMs),'sky','Timer'):''}</div></div>`):empty('Completa una ronda para comparar tu precisión en cálculo.')}</section>`
  }
  hooks.extraProgress=()=>'Los históricos del INAP y los retos de cálculo se miden aparte.'
 }

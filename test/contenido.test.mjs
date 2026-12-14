@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
-const D=content(),{bank,topics,refs,papers,cases}=D
+ const D=content(),{bank,topics,refs,papers,cases,contrasts}=D
 test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
  const expected=[9,6,9,10].flatMap((n,i)=>Array.from({length:n},(_,j)=>String(i+1)+(j+1)%10))
  assert.deepEqual(Object.keys(topics).sort(),expected.sort())
@@ -88,5 +88,19 @@ test('Cuadernillos · claves, paginación, enlaces, temas y permutaciones de A/B
        for(const edge of [80,85,105,110,130])assert.equal(i<edge,j<edge)
      }
    }
+ }
+})
+test('Contrastes TAI · cubren los cuatro bloques con fuentes verificadas y sin duplicados',()=>{
+ assert.equal(contrasts.length,16)
+ for(const b of '1234')assert.ok(contrasts.filter(c=>topics[c.t].block===b).length>=4)
+ const prompts=new Set()
+ for(const c of contrasts){
+  assert.ok(c.items.length>=4,c.id)
+  assert.ok(c.src.split(' ')[0].split(',').every(k=>refs[k]))
+  for(const it of c.items){
+   const key=it.prompt.toLowerCase().replace(/\s+/g,' ')
+   assert.ok(!prompts.has(key),c.id+' duplicado')
+   prompts.add(key)
+  }
  }
 })
