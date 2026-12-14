@@ -118,7 +118,8 @@ function render(reset=false){
  if(page==='study')startMeasure()
 }
 function go(next,id=''){
- stopMeasure()
+ if(next==='study'&&p.exam)return dialog('Hay un examen en curso',continueExam())
+ if(liveSession){stopMeasure();save()}
  close();page=next;arg=id;filters={}
  render(true)
 }

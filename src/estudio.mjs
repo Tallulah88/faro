@@ -47,7 +47,7 @@ views.practica=()=>{
  </div>
  <section class="card" id="custom">${sectionHead('Práctica a medida')}
  <form id="personalizar" class="stack g16"><div class="split g16">
- ${select('scope','Contenido',{'all':'Los cuatro bloques',...Object.fromEntries(Object.entries(blocks()).map(([k,v])=>['b'+k,v])),...Object.fromEntries(Object.entries(topicsOptions()).map(([k,v])=>['t'+k,v]))},'all')}
+ ${select('scope','Contenido',{'all':'Los cuatro bloques',...Object.fromEntries(Object.entries(blocks()).map(([k,v])=>['b'+k,v])),...Object.fromEntries(topicIds.map(k=>['t'+k,topicLabel(k)]))},'all')}
  ${select('kind','Formato',{q:'Test con cuatro opciones',f:'Tarjetas de recuerdo',both:'Combinar test y tarjetas'},'q')}
  ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',due:'Solo vencidas',errors:'Solo fallos abiertos',stars:'Guardadas',recent:'Temas a reforzar tras exámenes'},'custom')}
  ${select('count','Máximo de preguntas',{5:'5 preguntas',10:'10 preguntas',15:'15 preguntas',20:'20 preguntas',30:'30 preguntas',50:'50 preguntas'},10)}</div>
@@ -76,7 +76,7 @@ function causeView(id){
 function correction(q,r,a){
  const m=p.seen[q.id],due=m.due-dayOf(),order=r.orders[r.i]
  return `<div class="feedback mt" id="feedback" tabindex="-1">
-  <h3 class="flex ${a.win?'good':'bad'}">${ic(a.win?'CircleCheck':'CircleAlert',22)}${a.win?(a.repaired?'¡Recuperado!':a.conf===0?'Acierto con dudas':'Respuesta correcta'):a.ans===-1?'En blanco':'Repasa esta idea'}${q.k!=='f'?' · '+letters[order.indexOf(0)]:''}</h3>
+  <h3 class="flex ${a.win?'good':'bad'}">${ic(a.win?'CircleCheck':'CircleAlert',22)}${a.win?(a.repaired?'¡Recuperado!':a.conf===0?'Acierto al azar':'Respuesta correcta'):a.ans===-1?'En blanco':'Repasa esta idea'}${q.k!=='f'?' · '+letters[order.indexOf(0)]:''}</h3>
   <p class="mt8 pre">${esc(q.k==='f'?q.a[0]:q.why)}</p>
   ${citation(q)}
   <p class="dim mt12">${m.open&&a.win?'Queda por comprobar en otro día. ':''}Próxima revisión ${due===1?'mañana':'el '+prettyDay(m.due)}. ${a.eligible?'Intento diferido registrado.':''}</p>
@@ -143,7 +143,7 @@ views.done=()=>{
  return `<div class="studyhead">${identity()}${btn('Volver a Hoy','go','hoy','','House')}</div>
  <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
  <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(addUp(a,x=>x.ms)),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
- <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
+ <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
  <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
  <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
  ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(qBy[v.id].q)}</summary><b>${esc(qBy[v.id].a[0])}</b><p>${esc(qBy[v.id].why)}</p>${citation(qBy[v.id])}${link('Ver tema','tema',qBy[v.id].t,'ArrowRight')}</details>`)}` :''}

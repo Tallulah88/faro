@@ -16,7 +16,7 @@ views.simulacros=()=>{
  <section class="mt32">${sectionHead('Supuestos de entrenamiento',tag('Material didáctico'))}
  <div class="row mb12">${chip('Ambas rutas','caseFilter','0',route==='0')}${concat(Object.entries(cfg.routes),([k,v])=>chip(v,'caseFilter',k,route===k))}</div>
  <div class="split">${concat(caseList().filter(c=>route==='0'||c.route===route),(c)=>{
-    const seen=D.bank.filter(q=>q.cs===c.id&&p.seen[q.id]).length
+    const seen=D.bank.filter(q=>q.cs===c.id&&(p.seen[q.id]||p.exposed?.[q.id])).length
     return `<article class="card action-card"><div class="between wrap w100">${tag(cfg.routes[c.route],c.route==='3'?'sky':'sand')}${seen?tag('Practicado'):c.hold?tag('Reservado','tint','Lock'):tag('Nuevo')}</div><h3>${esc(c.name)}</h3><p class="hint">${esc(c.intro)}</p>${link(c.hold&&!seen?'Usar caso reservado':'Resolver supuesto','examIntro',c.id,'ArrowRight')}</article>`
  })}</div>
  <p class="dim mt12">35 minutos es una propuesta para entrenar cada caso por separado. El tiempo oficial de 120 minutos corresponde al ejercicio completo. Se guarda un caso por ruta para el primer simulacro.</p></section>
@@ -52,7 +52,7 @@ actions.examIntro=id=>{
  const paper=historical(id),c=D.cases[id],minutes=c?35:cfg.minutes
  selectedExam=id
  if(localBook?.id!==id)clearLocalBook()
- const seen=c&&bank.some(q=>q.cs===id&&p.seen[q.id])
+ const seen=c&&bank.some(q=>q.cs===id&&(p.seen[q.id]||p.exposed?.[q.id]))
  dialog(c?c.name:paper?paper.title:'Simulacro completo',`<form id="beginExam" class="stack g16">
  ${paper?`<div class="note"><b>Antes de arrancar el reloj</b><p class="mt8">Abre o imprime el PDF original. En Faro registra las letras sin consultar la plantilla. Usarás las reglas históricas de esta convocatoria.</p><div class="mt12">${external('Abrir PDF del INAP',paper.q.url,'btn main')}</div>${importPaper(id)}</div>
  ${paper.buddy?empty('Los modelos A y B del mismo año reordenan las mismas preguntas. '+(seenPaper(paper)?'Ya has trabajado esta prueba o su equivalente.':'Reserva uno de los dos para una medición independiente de otros años.')):''}`:
@@ -104,7 +104,8 @@ function examMap(e){
 }
 function examBlock(e){
  const k=e.side,i=e.pos,chosen=e.answers[k][i],it=e.parts[k][i],q=qBy[it.id],h=historical(e.paper),flag=e.flags[k][i],n=e.parts[k].length
- const isR=i>=(k==='T'?80:20)
+ if(q){p.exposed??={};p.exposed[q.id]=true}
+ const isR=i>=(k==='T'?cfg.countT:cfg.countP)
  const pg=h?h.pg[i+paperOffset(k)]:0
  const url=h&&(localBook?.id===e.paper?localBook.url:h.q.url)
  return `<section class="card">
@@ -169,7 +170,7 @@ actions.finishExam=reason=>{
  const e=p.exam
  if(!e)return
  const now=Date.now(),spent=Math.max(0,Math.min(e.end||now,now)-e.start)
- if(reason==='time')e.timedOut=true
+ if(reason==='time'||remaining(e,now)===0)e.timedOut=true
  applyExam(D,p,e,dayOf(Math.min(now,e.end||now)),spent)
  save();go('result','0')
 }

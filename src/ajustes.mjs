@@ -15,11 +15,13 @@ actions.pauseAsk=id=>{
 actions.pauseItem=id=>{close();actions.mark(id,'paused');toast('Pregunta apartada para revisión.')}
 actions.note=id=>{
  const q=qBy[id]
- dialog('Nota personal',`<form id="writeNote" class="stack"><input type="hidden" name="id" value="${esc(id)}"><p class="hint">${esc(q?.q||topicLabel(id.slice(1)))}</p>${area('note','La próxima vez me fijaré en…',p.notes[id]||'','maxlength="4000" rows="5"')}<div class="row">${submit('Guardar nota','Save')}${q?btn('Crear tarjeta','newCard',q.t,'','Plus'):''}</div></form>`)
+ dialog('Nota personal',`<form id="writeNote" class="stack"><input type="hidden" name="id" value="${esc(id)}"><p class="hint">${esc(q?.q||topicLabel(id.slice(1)))}</p>${area('note','La próxima vez me fijaré en…',p.notes[id]||'','maxlength="4000" rows="5"')}<div class="row">${submit('Guardar nota','Save')}${q?btn('Guardar y crear tarjeta','newCard',q.t,'','Plus'):''}</div></form>`)
 }
 forms.writeNote=f=>{if(f.note.trim())p.notes[f.id]=f.note.trim();else delete p.notes[f.id];close();save();render();toast('Apuntes actualizados.')}
 actions.newCard=t=>{
  const note=$('#writeNote textarea')?.value
+ const noteId=$('#writeNote input[name=id]')?.value
+ if(noteId&&note?.trim()){p.notes[noteId]=note.trim();save()}
  dialog('Tarjeta personal',`<form id="createCard" class="stack g16">${select('t','Tema',topicsOptions(),t||'11')}${area('q','Pregunta','','required maxlength="650"')}${area('answer','Respuesta o regla',note?.slice(0,2400)||'','required maxlength="2400"')}<p class="dim">Solo para este perfil. Se identifica como material personal y participa en el repaso.</p>${submit('Guardar tarjeta','Plus')}</form>`)
 }
 forms.createCard=f=>{

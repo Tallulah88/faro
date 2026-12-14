@@ -15,7 +15,7 @@ export function shuffled(list,random=Math.random){
 }
 export function profile(){
  return {settings:{minutes:25,days:5,route:'0',date:'',cue:'',hide:false,scale:100,dim:false,goalT:55,goalP:14,shownDeadline:true},
-  seen:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},lab:{},audit:null}
+  seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},lab:{},audit:null}
 }
 export function initDB(p){
  return {version:1,pack:p,revision:0,active:'u1',users:[{id:'u1',name:'Mi perfil',state:profile()}]}
@@ -33,7 +33,7 @@ export function stepMemory(prev,win,conf,day,target){
  const goal=target?isoDay(target)-day:0
  m.n++
  m.correct+=+win
- if(eligible){m.delayed++;m.hits+=+win}
+ if(eligible){m.delayed++;m.hits+=+(win&&conf>0)}
  m.last=day
  m.conf=conf
  m.ok=win
@@ -78,7 +78,7 @@ export function record(p,q,answer,conf,ms,day=dayOf(),mode='study'){
  if(!old){s.first++;s.fc+=+win}
  if(q.k==='p'){s.pn++;s.pc+=+win}
  d.n++;d.ok+=+win;d.ms+=ms
- if(eligible){s.delayed++;s.hits+=+win;d.due++;d.remembered+=+win}
+ if(eligible){const remembered=+(win&&conf>0);s.delayed++;s.hits+=remembered;d.due++;d.remembered+=remembered}
  if(mode==='study'&&q.k!=='f'&&answer>=0){d.confidence[conf]++;d.right[conf]+=+win}
  p.daily[day]=d;p.topics[q.t]=s
  return {win,eligible,repaired:was&&!m.open}
@@ -113,7 +113,7 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
  for(const q of data.bank){
   const m=p.seen[q.id],mark=p.marks[q.id]
   if(mark?.paused||topic&&q.t!==topic||block&&q.t[0]!==block||kind&&q.k!==kind)continue
-  if(q.hold&&!m)continue
+  if(q.hold&&!m&&!p.exposed?.[q.id])continue
   if(type==='errors'&&!m?.open||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
   if(type==='due'&&(!m||m.due>day))continue
   if(type==='diagnostic'&&(q.k!=='q'||m))continue
@@ -157,7 +157,7 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
 export function diagnostic(data,p,day,random=Math.random){
  return makeQueue(data,p,{type:'diagnostic',count:12,day,random})
 }
-export function buildRun(queue,name,random=Math.random){
+export function buildRun(queue,name='Sesión de práctica',random=Math.random){
  return {name,ids:queue.map(q=>q.id),orders:queue.map(q=>shuffled(q.a.map((_,i)=>i),random)),i:0,answers:[],choice:null,conf:1,revealed:false,expanded:false,elapsed:0}
 }
 export function atExam(cfg,side,index){
@@ -217,7 +217,13 @@ export function applyExam(data,p,e,day,spent){
      }
    })
  }
- const summary={day,spent,paper:e.paper,mode:e.mode,name:e.name,route:e.route,first:e.first,
+ // Una hoja entregada muestra también las claves de las reservas, aunque no puntúen.
+ if(!paper){
+   p.exposed??={}
+   for(const side of Object.keys(parts))for(const it of e.parts[side])p.exposed[it.id]=true
+   e.first=Object.keys(parts).every(side=>e.unseen?.[side]??e.first)
+ }
+ const summary={day,spent,paper:e.paper,mode:e.mode,name:e.name,route:e.route,first:e.first,unseen:e.unseen,custom:!!e.custom,
   scores:Object.fromEntries(Object.entries(parts).map(([k,{right,wrong,blank,raw,n}])=>[k,{right,wrong,blank,raw,n}])),stamp:e.start}
  p.history.unshift(summary);p.history=p.history.slice(0,250)
  p.log.unshift({...e,spent});p.log=p.log.slice(0,20)
@@ -227,13 +233,14 @@ export function applyExam(data,p,e,day,spent){
 export function examSet(data,p,{paper='',full=true,route='',cs='',now=Date.now(),timed=true,minutes,random=Math.random}={}){
  const {cfg}=data
  const h=data.papers[paper]
- const e={paper,mode:h?'official':full?'full':'case',route:route||'',start:now,end:timed?now+(minutes??(full?cfg.minutes:35))*60000:null,parts:{},answers:{},flags:{},cs:{},first:true,side:full?'T':route,pos:0}
- const fresh=q=>!p.seen[q.id]&&!p.marks[q.id]?.paused
+ const e={paper,mode:h?'official':full?'full':'case',route:route||'',start:now,end:timed?now+(minutes??(full?cfg.minutes:35))*60000:null,parts:{},answers:{},flags:{},cs:{},first:true,unseen:{},side:full?'T':route,pos:0}
+ const fresh=q=>!p.seen[q.id]&&!p.exposed?.[q.id]&&!p.marks[q.id]?.paused
  const enabled=q=>!p.marks[q.id]?.paused
  const priority=q=>fresh(q)?q.hold?0:1:2
  const order=list=>shuffled(list,random).sort((a,b)=>priority(a)-priority(b))
  function fill(side,items){
-  if(!h&&items.some(q=>!fresh(q)))e.first=false
+  e.unseen[side]=h?e.first:items.every(fresh)
+  if(!e.unseen[side])e.first=false
   e.parts[side]=items.map(q=>h?{}:{id:q.id,order:shuffled([0,1,2,3],random)})
   e.answers[side]=items.map(()=>-1);e.flags[side]={}
  }

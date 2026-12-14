@@ -29,7 +29,7 @@ function notebookEntry(q,k){
 views.cuaderno=()=>{
  const tabs={errors:'Fallos abiertos',stars:'Guardadas',notes:'Notas',cards:'Mis tarjetas',paused:'Pausadas',fixed:'Recuperadas'}
  const k=filters.book||'errors',limit=filters.limit||18
- const topicNotes=Object.keys(D.topics).filter(t=>p.notes['t'+t])
+ const topicNotes=topicIds.filter(t=>p.notes['t'+t])
  const sets={errors:[],stars:[],notes:[],cards:[],paused:[],fixed:[]}
  for(const q of bank){
   const m=p.seen[q.id],mark=p.marks[q.id]
@@ -67,7 +67,7 @@ function historyList(){
  `<div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Teoría</th><th>Práctico</th><th>Tiempo</th><th>Detalle</th></tr></thead><tbody>
  ${concat(p.history.slice(0,filters.history||12),h=>{
   const ix=p.log.findIndex(e=>e.start===h.stamp)
-  return `<tr><td>${esc(h.name)}<div class="dim">${esc(dayISO(h.day))} · ${h.first?'Sin intento previo':'Con repeticiones'}</div></td><td>${h.scores.T?num(h.scores.T.raw)+' / 80':'—'}</td>
+  return `<tr><td>${esc(h.name)}<div class="dim">${esc(dayISO(h.day))} · ${h.first?'Sin intento previo':'Con repeticiones'}${h.custom?' · tiempo adaptado':''}</div></td><td>${h.scores.T?num(h.scores.T.raw)+' / 80':'—'}</td>
   <td>${h.scores[h.route]?num(h.scores[h.route].raw)+' / 20':'—'}<div class="dim">${h.route?sideName(h.route):'Sin elegir'}</div></td>
   <td>${itime(h.spent)}</td><td>${ix!==-1?link('Revisar','go','result','ChevronRight',ix):'Resumen'}</td></tr>`
  })}</tbody></table></div><p class="dim mt12">Puntuaciones directas por parte. Conservamos 250 resúmenes y las 20 últimas hojas completas. No mezcles baremos históricos ni interpretes una prueba repetida como inédita.</p>
@@ -79,12 +79,12 @@ views.progreso=()=>{
  const seen=Object.values(p.seen),active=seen.length,t=Object.values(p.topics)
  const first=addUp(t,s=>s.first),fc=addUp(t,s=>s.fc),late=addUp(all,d=>d.due),good=addUp(all,d=>d.remembered),repairs=addUp(seen,s=>s.repairs)
  const probed=by.filter(s=>s.exposure>0).length
- const practical=['3','4'].map(k=>p.history.filter(h=>h.scores[k]&&!h.paper&&h.first).slice(0,5))
+ const practical=['3','4'].map(k=>p.history.filter(h=>h.scores[k]&&!h.paper&&(h.unseen?.[k]??h.first)).slice(0,5))
  const areas=by.filter(v=>v.exposure>0).slice(0,3)
  const labs=Object.values(p.lab)
  return heading('Progreso','Cuenta qué recuerdas cuando vuelves y cómo rindes al aplicar lo aprendido.',btn('Descargar copia','backup','','','Download'))+
  `<div class="statbox mb">${plusStat('Target','',pct(fc,first),'','Primer intento · '+first)}${plusStat('Repeat2','sky',pct(good,late),'','Recuerdo diferido · '+late)}${plusStat('CheckCheck','sand',repairs,'','Recuperaciones')}</div>
- <div class="note mb">Las cifras de estudio incluyen test, autoevaluación de tarjetas y simulaciones propias. Un intento diferido se registra al volver otro día con el repaso vencido. Los históricos del INAP y los retos de cálculo se miden aparte.</div>
+ <div class="note mb">Las cifras de estudio incluyen test, autoevaluación de tarjetas y simulaciones propias. Un intento diferido se registra al volver otro día con el repaso vencido. Para contar como recuerdo debe ser un acierto sin marcar al azar. Los históricos del INAP y los retos de cálculo se miden aparte.</div>
  <div class="split">
  <section class="card">${sectionHead('Dónde insistir',link('Estudiar','start','daily'))}
  ${areas.length?`<p class="dim mb">La recomendación combina pocos datos, errores, repasos a largo plazo y tu opción práctica.</p><div class="list">${concat(areas,a=>{
@@ -99,7 +99,7 @@ views.progreso=()=>{
   return `<div class="between mb8 mt12"><b>${name}</b><span class="dim">${accurate(hits,n)} · ${pct(hits,n)}</span></div>${bar(hits,n,i===2&&hits<n?'warn':'')}`
  })}<p class="dim mt12">Solo test de práctica con respuesta marcada. Si fallas al estar seguro, revisa la regla antes de repetir.</p></section>
  <section class="card">${sectionHead('Comparar rutas')}
- ${concat(practical,(a,i)=>`<div class="between mt12"><b>${cfg.routes[i+3]}</b><span class="small">${a.length?num(addUp(a,h=>h.scores[i+3].raw)/a.length)+' / 20':'—'}</span></div><p class="dim">${a.length} pruebas inéditas registradas</p>`)}
+ ${concat(practical,(a,i)=>`<div class="between mt12"><b>${cfg.routes[i+3]}</b><span class="small">${a.length?num(addUp(a,h=>h.scores[i+3].raw)/a.length)+' / 20':'—'}</span></div><p class="dim">${a.length} ${a.length===1?'prueba inédita registrada':'pruebas inéditas registradas'}</p>`)}
  <p class="dim mt12">Media de hasta cinco prácticos didácticos sin repeticiones previas por ruta. Contrasta varias tareas con tiempos semejantes antes de especializarte.</p>${link('Probar otra ruta','go','simulacros')}</section>
  </div>
  <section class="card mt">${sectionHead('Cobertura del programa',tag(probed+' / '+by.length+' temas','tint'))}
