@@ -24,6 +24,7 @@ export function validDB(data,db){
   for(const k of ['history','log','own'])assert(Array.isArray(p[k]))
   assert(p.history.length<=250&&p.log.length<=20&&p.own.length<=4000)
   if(p.exposed)assert(object(p.exposed)&&Object.entries(p.exposed).every(([k,v])=>ids.has(k)&&typeof v==='boolean'))
+  if(p.lastBackup!==undefined)assert(integer(p.lastBackup,100000))
   if(p.duels!==undefined){
    const cids=new Set(['mixed',...(data.contrasts||[]).map(c=>c.id)])
    assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs===undefined||v.bestMs===null||integer(v.bestMs,1e10))))

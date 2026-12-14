@@ -4,8 +4,8 @@ import {parseBackup} from './respaldo.mjs'
 export function ajustes(ctx){
  const {
   $,D,actions,addUp,area,btn,cfg,close,concat,confirmBox,continueExam,deco,dialog,esc,field,forms,get,
-  go,heading,hooks,item,link,render,save,sectionHead,select,setUser,slot,startMeasure,stopMeasure,
-  submit,tick,toast,topicIds,topicLabel,topicsOptions,version,views,
+  go,heading,hooks,item,link,prettyDay,render,save,sectionHead,select,setUser,slot,startMeasure,
+  stopMeasure,submit,tag,tick,toast,topicIds,topicLabel,topicsOptions,version,views,
   warning
  }=ctx
  function changedRefs(keys){
@@ -40,6 +40,41 @@ export function ajustes(ctx){
   ctx.p.own.push({id:'mine'+Date.now(),t:f.t,q:f.q.trim(),a:[f.answer.trim()],k:'f'})
   setUser();close();save();render();toast('Tarjeta añadida al cuaderno.')
  }
+ actions.importCards=t=>dialog('Importar tarjetas en lote',`<form id="importCardsForm" class="stack g16">
+  ${select('t','Tema de destino',topicsOptions(),t||topicIds[0])}
+  ${area('bulk','Una tarjeta por línea: Pregunta | Respuesta (o separadas por tabulador)','','required rows="8" placeholder="¿Plazo de recurso de reposición? | Un mes para interponer y un mes para resolver."')}
+  <p class="dim">Hasta 200 tarjetas por tanda. Las líneas vacías o duplicadas exactas se omiten. Máximo 650 caracteres por pregunta y 2.400 por respuesta.</p>
+  <div class="row">${submit('Importar tarjetas','FileUp')}${btn('Cancelar','close')}</div>
+ </form>`,true)
+ forms.importCardsForm=f=>{
+  const lines=String(f.bulk||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+  const existing=new Set(ctx.p.own.map(c=>c.q.toLowerCase()))
+  let added=0,skipped=0,baseId=Date.now()
+  for(const line of lines.slice(0,200)){
+   const sep=line.includes('\t')?'\t':'|'
+   const at=line.indexOf(sep)
+   if(at<=0){skipped++;continue}
+   const q=line.slice(0,at).trim().slice(0,650),ans=line.slice(at+1).trim().slice(0,2400)
+   if(!q||!ans||existing.has(q.toLowerCase())||ctx.p.own.length>=4000){skipped++;continue}
+   existing.add(q.toLowerCase())
+   ctx.p.own.push({id:'mine'+(baseId+added),t:f.t,q,a:[ans],k:'f'})
+   added++
+  }
+  if(!added)return toast('No se encontraron líneas válidas con formato «Pregunta | Respuesta».')
+  setUser();close();save();render()
+  toast(added+' '+(added===1?'tarjeta importada':'tarjetas importadas')+(skipped?' · '+skipped+' omitidas.':'.'))
+ }
+ actions.exportCards=()=>{
+  if(!ctx.p.own.length)return toast('Aún no tienes tarjetas personales para exportar.')
+  const cell=s=>{
+   const clean=String(s||'').replace(/\r?\n/g,' ').replace(/\t/g,' ').trim()
+   return /^[=+\-@]/.test(clean)?"'"+clean:clean
+  }
+  const rows=ctx.p.own.map(c=>[cell(c.q),cell(c.a[0]),cell(topicLabel(c.t))].join('\t'))
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/tab-separated-values;charset=utf-8'}))
+  a.href=url;a.download='Faro-tarjetas-'+dayISO(dayOf())+'.tsv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
+  toast('Tarjetas exportadas en formato TSV (compatible con Anki).')
+ }
  actions.profiles=()=>dialog('Perfiles de estudio',`<p class="hint">Cada perfil tiene su propia planificación y progreso. Cualquiera con acceso a este navegador puede verlos.</p><div class="list mt">
   ${concat(ctx.db.users,u=>item(u.id===ctx.db.active?'CircleCheck':'UserRound',u.name,u.id===ctx.db.active?'Perfil activo':'Cambiar de perfil','switchUser',u.id))}</div>
   ${ctx.db.users.length<20?`<hr><form id="createUser" class="stack tight">${field('name','Nuevo perfil','','required maxlength="40" placeholder="Nombre o alias"')}${submit('Crear y cambiar','Plus')}</form>`:''}<div class="mt12">${link('Plan, nombre y copias','go','ajustes','SlidersHorizontal')}</div>`)
@@ -58,7 +93,10 @@ export function ajustes(ctx){
   a.href=url;a.download=name+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
  }
  actions.backup=()=>{
-  stopMeasure();downloadJSON(ctx.db,'Faro-progreso-'+dayISO(dayOf())+'-'+Date.now());startMeasure()
+  stopMeasure()
+  if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
+  downloadJSON(ctx.db,'Faro-progreso-'+dayISO(dayOf())+'-'+Date.now());startMeasure()
+  if(ctx.page==='ajustes'||ctx.page==='hoy')render()
   toast('Se ha solicitado la descarga de la copia de todos los perfiles.')
  }
  actions.linkBackup=async()=>{
@@ -69,6 +107,7 @@ export function ajustes(ctx){
     suggestedName:'Faro-'+cfg.id+'-progreso.json',
     types:[{description:'Copia JSON de Faro',accept:{'application/json':['.json']}}]
    })
+   if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
    const w=await handle.createWritable()
    await w.write(JSON.stringify(ctx.db))
    await w.close()
@@ -82,9 +121,11 @@ export function ajustes(ctx){
   if(!ctx.backupHandle)return actions.linkBackup()
   try{
    stopMeasure()
+   if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
    const w=await ctx.backupHandle.createWritable()
    await w.write(JSON.stringify(ctx.db))
    await w.close()
+   if(ctx.page==='ajustes'||ctx.page==='hoy')render()
    toast('Archivo «'+ctx.backupHandle.name+'» actualizado.')
   }catch(err){
    ctx.backupHandle=null;render()
@@ -127,7 +168,7 @@ export function ajustes(ctx){
   <hr class="no"><h3>Lectura</h3>
   ${select('scale','Tamaño de texto',{95:'Compacto',100:'Normal',110:'Grande',120:'Muy grande'},s.scale)}
   ${tick('dim','Usar tema oscuro',s.dim)}${submit('Guardar plan','Save')}</form>
-  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16">${deco('Archive','sky')}<h2>Datos y copias</h2>
+  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16"><div class="between wrap">${deco('Archive','sky')}${tag(ctx.p.lastBackup?(ctx.p.lastBackup===dayOf()?'Copia hoy':'Copia '+prettyDay(ctx.p.lastBackup)):'Sin copia aún',ctx.p.lastBackup?'tint':'sand')}</div><h2>Datos y copias</h2>
   <p class="hint">El progreso se guarda en este navegador para esta ruta de archivo. Cambiar de carpeta o dispositivo, usar modo privado o borrar los datos del navegador puede dejarte sin el historial.</p>
   ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
   ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}

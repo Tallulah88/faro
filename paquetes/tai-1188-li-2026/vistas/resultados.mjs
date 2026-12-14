@@ -41,10 +41,11 @@ export function resultados(ctx){
  actions.locateMiss=(t,k)=>{ctx.filters.score='errors';ctx.filters.only={topic:t,side:k};render();get('exam-review')?.scrollIntoView()}
  function rawCard(k,part,h){
   const goal=k==='T'?ctx.p.settings.goalT:ctx.p.settings.goalP
+  const okW=part.n?part.right*100/part.n:0,badW=part.n?part.wrong*100/part.n:0,blankW=part.n?part.blank*100/part.n:0
   return `<article class="card">
     <div class="between wrap mb12"><h2>${sideName(k)}</h2>${tag('Directa','tint')}</div>
     <div class="metric">${num(part.raw)} <small>/ ${part.n} netas</small></div>
-    <div class="mt12">${bar(part.raw,part.n)}</div>
+    <div class="mt12 segbar" role="img" aria-label="${esc(part.right+' aciertos, '+part.wrong+' fallos, '+part.blank+' blancos de '+part.n)}">${okW?`<span class="seg-ok" style="width:${okW}%"></span>`:''}${badW?`<span class="seg-bad" style="width:${badW}%"></span>`:''}${blankW?`<span class="seg-blank" style="width:${blankW}%"></span>`:''}</div>
     <div class="row mt12 small"><b class="good">${quantity(part.right,'acierto','aciertos')}</b><span class="bad">${quantity(part.wrong,'fallo','fallos')}</span><span class="muted">${quantity(part.blank,'blanco','blancos')}</span></div>
     <p class="dim mt8">${h?part.used+(part.used===1?' reserva aplicada':' reservas aplicadas'):'Meta personal de '+num(goal)+' netas · '+(part.raw>=goal?'alcanzada':'faltan '+num(goal-part.raw))}</p>
   </article>`

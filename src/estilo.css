@@ -75,7 +75,10 @@ small,.small{font-size:.86rem;line-height:1.43}
 .nav{position:fixed;inset:0 auto 0 0;width:var(--nav);display:flex;flex-direction:column;background:var(--card);padding:29px 18px 19px;border-right:1px solid var(--line);overflow:auto;z-index:5}
 .brand{font-size:1.64rem;font-weight:800;color:var(--teal);display:flex;gap:9px;align-items:center;padding:0 12px;letter-spacing:-.055em}
 .brand small{font-family:"Source Sans 3",sans-serif;font-size:.67rem;color:var(--muted);font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.nav .choose{margin:28px 3px 26px;text-align:left;background:var(--bg);border:1px solid var(--line);padding:13px;border-radius:14px;display:flex;align-items:center;gap:10px}
+.nav .choose{margin:22px 3px 12px;text-align:left;background:var(--bg);border:1px solid var(--line);padding:12px 13px;border-radius:14px;display:flex;align-items:center;gap:10px}
+.quickfind{margin:0 3px 18px;display:flex;align-items:center;gap:9px;width:calc(100% - 6px);padding:9px 12px;border-radius:12px;background:var(--light);border:1px solid var(--line);color:var(--muted);font-size:.89rem;font-weight:550}
+.quickfind:hover{background:var(--wash);color:var(--teal);border-color:var(--sea)}
+.quickfind kbd{font-size:.73rem;padding:2px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .choose b{font:800 .91rem var(--title);display:block}.choose small{display:block;font-size:.79rem;color:var(--muted);margin-top:4px}
 .navlink{display:flex;gap:13px;align-items:center;width:100%;border-radius:12px;font-size:.97rem;font-weight:550;padding:12px 14px;min-height:46px;color:var(--muted);margin-bottom:4px}
 .navlink.active{color:var(--teal);background:var(--wash);font-weight:700}
@@ -195,7 +198,8 @@ th{background:var(--light);font-weight:650}
 .choice.chosen .letter,.choice.ok .letter{background:var(--sea);color:var(--card)}
 .choice.fail{border-color:var(--red);background:var(--rose);color:var(--red)}
 .choice.fail .letter{background:var(--red);color:var(--card)}
-.feedback{padding:18px 21px;border-radius:15px;background:var(--light)}
+.feedback{padding:18px 21px;border-radius:15px;background:var(--light);animation:fadeUp .18s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .feedback p{font-size:1.02rem}
 .clock{font-family:var(--title);font-weight:800;font-variant-numeric:tabular-nums;font-size:1.21rem;min-width:85px}
 .choicesheet{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
@@ -339,3 +343,7 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .milestone{display:flex;flex-direction:column;gap:8px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .milestone.done{background:var(--light);border-color:var(--wash)}
 .milestone .progress{margin-top:auto}
+.segbar{display:flex;height:9px;border-radius:20px;overflow:hidden;background:var(--line);gap:2px}
+.segbar .seg-ok{background:var(--sea)}
+.segbar .seg-bad{background:var(--red)}
+.segbar .seg-blank{background:var(--muted);opacity:.38}

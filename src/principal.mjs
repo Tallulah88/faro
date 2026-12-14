@@ -1,4 +1,4 @@
-import {dayISO,dayOf,dayStat,diagnostic,getDue,isoDay,priorityTopics,statusOf,topicStat,weekPlan} from './motor.mjs'
+import {dayISO,dayOf,dayStat,diagnostic,getDue,isoDay,priorityTopics,statusOf,topicMastery,topicStat,weekPlan} from './motor.mjs'
 
 export function principal(ctx){
  const {
@@ -54,6 +54,8 @@ export function principal(ctx){
   const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':initial?'Responde '+starter+' preguntas del programa. Con tus aciertos y dudas prepararemos la siguiente sesión.':full?slot('fullDescription'):ready?(plan.cs?D.cases[plan.cs].name+' · ':plan.topic?'Hoy reforzamos '+topicLabel(plan.topic)+'. ':'')+ctx.describePlan(plan)[1]+'.':plan?.kind==='light'||plan?.status==='end'?'Puedes revisar una nota, practicar algo breve o descansar. Tu agenda guarda los repasos pendientes.':'Si quieres estudiar hoy, tu sesión de '+ctx.p.settings.minutes+' minutos da prioridad a los repasos y a los temas menos practicados.'
   const learnt=Object.values(ctx.p.seen).filter(m=>statusOf(m,day)==='firm').length
   const days=Object.values(ctx.p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
+  const needsBackup=(Object.keys(ctx.p.seen).length>=25||ctx.p.history.length>=2)&&(!ctx.p.lastBackup||day-ctx.p.lastBackup>=7)
+  const backupBanner=needsBackup?`<div class="note sky between wrap mt"><div><b>Protege tu avance local</b><p class="small">${ctx.p.lastBackup?'Tu última copia es del '+prettyDay(ctx.p.lastBackup)+'.':'Aún no has guardado una copia JSON.'} Descarga un respaldo para no perder tu historial.</p></div>${ctx.backupHandle?btn('Actualizar archivo','syncBackup','','small main','FolderCheck'):btn('Descargar copia','backup','','small main','Download')}</div>`:''
   return heading('Tu estudio de hoy','',btn(ctx.p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+slot('auditAlert')+`
   <section class="hero"><div class="art">${scene.replace('<svg ','<svg preserveAspectRatio="xMaxYMax meet" ')}</div><div class="copy">
   <div class="eyebrow mb12">${run?'Sesión guardada':first?'Diagnóstico inicial':'Sesión recomendada'}</div>
@@ -75,6 +77,7 @@ export function principal(ctx){
   ${slot('homeMore')}
   </div></div>
   ${weekView(day)}</div>
+  ${backupBanner}
   ${slot('deadline',day)}
   <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
  }
@@ -102,28 +105,31 @@ export function principal(ctx){
  actions.tema=t=>go('tema',t)
  const noteAt=k=>ctx.p.notes[k]?`<div class="note mt12 pre">${esc(ctx.p.notes[k])}</div>`:''
  views.tema=()=>{
-  const t=ctx.arg,theme=D.topics[t],s=topicStat(ctx.p,t),idx=topicIds.indexOf(t),next=topicIds[idx+1]
+  const t=ctx.arg,theme=D.topics[t],s=topicStat(ctx.p,t),idx=topicIds.indexOf(t),prev=topicIds[idx-1],next=topicIds[idx+1]
   const due=getDue(ctx.bank.filter(q=>q.t===t),ctx.p).length
+  const m=topicMastery(allData(),ctx.p)[t]
+  const mBadge={solid:['Consolidado','tint'],progress:['En práctica','sky'],risk:['Con fallos abiertos','sand'],untouched:['Sin explorar','']}[m.state]
   const alert=ctx.changedRefs(theme.refs.concat(D.bank.filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
-  return `<div class="mb12 between">${link('Temario','go','temario','ChevronLeft')}${next?link('Siguiente tema','tema',next,'ChevronRight'):''}</div>`+
-  heading(theme.title,theme.scope,'',tid(t)+' · '+cfg.blocks[+theme.block-1])+`
+  return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
+  heading(theme.title,theme.scope,tag(mBadge[0],mBadge[1]),tid(t)+' · '+cfg.blocks[+theme.block-1])+`
   ${alert}
   <div class="workgrid">
   <div class="stack">
    <article class="card lesson"><div class="between wrap mb">${tag('Síntesis didáctica','tint','BookOpen')}${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
    ${concat(theme.notes,([k,v])=>`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
-   <div class="row mt">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
-   <div class="card">${sectionHead('Tus apuntes',link('Editar','note','t'+t,'Pencil'))}${noteAt('t'+t)||'<p class="hint">Resume la regla que olvidaste o anota un contraejemplo.</p>'}${btn('Crear tarjeta personal','newCard',t,'small mt12','Plus')}</div>
+   <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
+   <div class="card">${sectionHead('Tus apuntes',link('Editar','note','t'+t,'Pencil'))}${noteAt('t'+t)||'<p class="hint">Resume la regla que olvidaste o anota un contraejemplo.</p>'}${btn('Crear tarjeta personal','newCard',t,'small mt12 no-print','Plus')}</div>
    <section class="card">${sectionHead('Lecturas de referencia')}${sourceList(theme.refs)}<p class="dim mt">Selección de apoyo. Comprueba la vigencia de las normas y la versión de cada tecnología.</p></section>
   </div>
-  <aside class="side card">${sectionHead('Practica el tema')}
+  <aside class="side card no-print">${sectionHead('Practica el tema')}
   <div class="stack tight">
   ${btn('Test del tema','start','topic','main','ListChecks',t)}
   ${btn('Recuerdo libre','start','flash','','Layers',t)}
   ${ctx.topicDuelLink?.(t)||''}
   ${due?btn('Repasar '+due+' pendientes','start','dueTopic','soft','Repeat2',t):''}
   </div><hr>
-  <div class="between"><b>Primer intento</b>${tag(pct(s.fc,s.first))}</div><p class="dim">${accurate(s.fc,s.first)}</p><div class="between mt12"><b>Recuerdo diferido</b>${tag(pct(s.hits,s.delayed),'tint')}</div><p class="dim">${accurate(s.hits,s.delayed)}</p>
+  <div class="between"><b>Afianzadas</b>${tag(m.firm+' / '+m.total,m.firm?'tint':'')}</div>${bar(m.firm,m.total)}
+  <div class="between mt12"><b>Primer intento</b>${tag(pct(s.fc,s.first))}</div><p class="dim">${accurate(s.fc,s.first)}</p><div class="between mt12"><b>Recuerdo diferido</b>${tag(pct(s.hits,s.delayed),'tint')}</div><p class="dim">${accurate(s.hits,s.delayed)}</p>
   <hr><p class="hint">Lee una sección. Cierra los apuntes y explica la idea con un caso diferente. Después intenta resolver las preguntas.</p>${slot('historyTopic',t)}</aside>
   </div>`
  }

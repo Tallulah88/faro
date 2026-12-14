@@ -51,10 +51,11 @@ export function seguimiento(ctx){
   }
   const list=sets[k].sort((a,b)=>Number(!!ctx.p.seen[b.id]?.urgent)-Number(!!ctx.p.seen[a.id]?.urgent)||(ctx.p.seen[b.id]?.last||0)-(ctx.p.seen[a.id]?.last||0))
 
-  return heading('Cuaderno','Los fallos siguen abiertos hasta que recuperes la respuesta en otro día, sin marcarla al azar.',btn('Crear tarjeta','newCard','','main','Plus'))+
-  `<div class="row mb">${concat(Object.entries(tabs),([id,title])=>chip(title+' · '+(sets[id].length+(id==='notes'?topicNotes.length:0)),'bookFilter',id,id===k))}</div>
+  return heading('Cuaderno','Los fallos siguen abiertos hasta que recuperes la respuesta en otro día, sin marcarla al azar.',`<div class="row no-print">${btn('Imprimir','printPage','','','Printer')}${btn('Crear tarjeta','newCard','','main','Plus')}</div>`)+
+  `<div class="row mb no-print">${concat(Object.entries(tabs),([id,title])=>chip(title+' · '+(sets[id].length+(id==='notes'?topicNotes.length:0)),'bookFilter',id,id===k))}</div>
   ${k==='errors'?slot('bookErrors'):''}
-  ${['errors','stars'].includes(k)&&list.length?`<div class="row mb12">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}</div>`:''}
+  ${['errors','stars'].includes(k)&&list.length?`<div class="row mb12 no-print">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}</div>`:''}
+  ${k==='cards'?`<div class="row mb12 no-print">${btn('Importar en lote','importCards','','soft','FileUp')}${sets.cards.length?btn('Exportar TSV (Anki)','exportCards','','','Download'):''}</div>`:''}
   <div class="stack">${k==='notes'?concat(topicNotes,t=>`<article class="card"><div class="between"><b>${esc(topicLabel(t))}</b>${glyph('PencilLine','Editar la nota','note','t'+t)}</div>${noteAt('t'+t)}${link('Ver tema','tema',t)}</article>`):''}
   ${list.length?concat(list.slice(0,limit),q=>notebookEntry(q,k)):k==='notes'&&topicNotes.length?'':empty(({errors:'No hay fallos abiertos en el material de estudio.',stars:'Usa la estrella durante la práctica para guardar preguntas.',notes:'Usa el lápiz en una pregunta o en un tema para guardar una explicación propia.',cards:'Convierte una regla difícil en una tarjeta con tus palabras.',paused:'Si dudas de una pregunta, usa la bandera en práctica para apartarla.',fixed:'Las recuperaciones se registran al corregir un fallo en otro día.'})[k],link('Ir a práctica','go','practica'))}
   ${list.length>limit?btn('Ver más','bookMore'):''}</div>`
@@ -85,6 +86,21 @@ export function seguimiento(ctx){
 
   return heading('Progreso','Cuenta qué recuerdas cuando vuelves y cómo rindes al aplicar lo aprendido.',btn('Descargar copia','backup','','','Download'))+
   `<div class="statbox mb">${plusStat('Target','',pct(fc,first),'','Primer intento · '+first)}${plusStat('Repeat2','sky',pct(good,late),'','Recuerdo diferido · '+late)}${plusStat('CheckCheck','sand',repairs,'','Recuperaciones')}</div>
+  <section class="card mb">${sectionHead('Mapa de dominio',tag(mCounts.solid+' / '+by.length+' consolidados','tint'))}
+  <p class="dim mb12">Cada casilla refleja tu estado real en ese tema según práctica, fallos abiertos y recuerdo diferido. Pulsa cualquier tema para abrir su guía.</p>
+  <div class="row mb12 small">
+   <span class="mleg solid"><b>✓</b> Consolidado · ${mCounts.solid}</span>
+   <span class="mleg progress"><b>•</b> En práctica · ${mCounts.progress}</span>
+   <span class="mleg risk"><b>!</b> Con fallos · ${mCounts.risk}</span>
+   <span class="mleg untouched"><b>—</b> Sin explorar · ${mCounts.untouched}</span>
+  </div>
+  <div class="stack g16">${concat(cfg.blocks,(n,i)=>{
+   const b=blockStatus(i)
+   return `<div><div class="eyebrow mb8">${roman[i]} · ${esc(n)}</div><div class="mastery-grid">${concat(b.list,t=>{
+    const m=mastery[t]
+    return `<button class="mcell ${m.state}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
+   })}</div></div>`
+  })}</div></section>
   <div class="note mb">Las cifras de estudio incluyen test, autoevaluación de tarjetas y simulaciones propias. Un intento diferido se registra al volver otro día con el repaso vencido. Para contar como recuerdo debe ser un acierto sin marcar al azar. ${slot('extraProgress')}</div>
   <div class="split">
   <section class="card">${sectionHead('Dónde insistir',link('Estudiar','start','daily'))}
@@ -101,21 +117,6 @@ export function seguimiento(ctx){
   })}<p class="dim mt12">Solo test de práctica con respuesta marcada. Si fallas al estar seguro, revisa la regla antes de repetir.</p></section>
   ${slot('compare')}
   </div>
-  <section class="card mt">${sectionHead('Mapa de dominio',tag(mCounts.solid+' / '+by.length+' consolidados','tint'))}
-  <p class="dim mb12">Cada casilla refleja tu estado real en ese tema según práctica, fallos abiertos y recuerdo diferido. Pulsa cualquier tema para abrir su guía.</p>
-  <div class="row mb12 small">
-   <span class="mleg solid"><b>✓</b> Consolidado · ${mCounts.solid}</span>
-   <span class="mleg progress"><b>•</b> En práctica · ${mCounts.progress}</span>
-   <span class="mleg risk"><b>!</b> Con fallos · ${mCounts.risk}</span>
-   <span class="mleg untouched"><b>—</b> Sin explorar · ${mCounts.untouched}</span>
-  </div>
-  <div class="stack g16">${concat(cfg.blocks,(n,i)=>{
-   const b=blockStatus(i)
-   return `<div><div class="eyebrow mb8">${roman[i]} · ${esc(n)}</div><div class="mastery-grid">${concat(b.list,t=>{
-    const m=mastery[t]
-    return `<button class="mcell ${m.state}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
-   })}</div></div>`
-  })}</div></section>
   <section class="card mt">${sectionHead('Hitos de aprendizaje',tag(doneMilestones+' / '+milestones.length,doneMilestones?'tint':''))}
   <p class="dim mb12">Metas basadas en evidencias de estudio real: recuerdo diferido, recuperación tras fallo y constancia sin penalizar descansos.</p>
   <div class="milestones">${concat(milestones,m=>`<article class="milestone ${m.done?'done':''}">
