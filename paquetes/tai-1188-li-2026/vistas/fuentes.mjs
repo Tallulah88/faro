@@ -1,5 +1,6 @@
 import {validAudit} from '../../../src/respaldo.mjs'
 import {topicMastery} from '../../../src/motor.mjs'
+import {transformedScore} from '../balance.mjs'
 
 export function fuentes(ctx){
  const {
@@ -46,6 +47,41 @@ export function fuentes(ctx){
   <div class="row">${btn('Importar revisión','loadAudit','','main','Upload')}${external('Mi BOE','https://www.boe.es/mi_boe/','link')}</div></section>
   <aside class="card"><h2 class="mb">Accesos oficiales</h2>${busyLinks()}<hr><p class="hint">El BOE y las publicaciones de la CPS contienen las reglas. Las guías, ejercicios, asignación de temas y metas de Faro son material independiente. Los originales se consultan en el INAP.</p></aside></div>`
  const stepsIPS={req:'He comprobado requisitos, turno, provincia y adaptaciones.',ips:'He registrado la solicitud y conservado el justificante de IPS.',lists:'He verificado mi inclusión en las listas provisionales y la subsanación, si procede.',site:'He comprobado las listas definitivas, la fecha, la hora y mi sede.'}
+ function renderSimValues(minT,rawT,minP,rawP){
+  const t=transformedScore(rawT,80,minT),p=transformedScore(rawP,20,minP)
+  const ratio=p.perPoint/t.perPoint
+  const total=t.pass&&p.pass?t.score+p.score:0
+  return `<div class="split g12 mt12">
+   <div class="note ${t.pass?'tint':'sand'}"><b>Teoría (/50)</b><div class="metric mt8">${t.pass?num(t.score):'No apto'}</div><p class="dim mt8">${t.pass?'Supera el mínimo hipotético ('+num(t.min)+'). +'+num(t.perPoint)+' pts/neta.':'Por debajo del mínimo hipotético ('+num(t.min)+'). Con estas bases no se corrige el práctico.'}</p></div>
+   <div class="note ${t.pass&&p.pass?'tint':'sand'}"><b>Práctico (/50)</b><div class="metric mt8">${!t.pass?'Sin corregir':p.pass?num(p.score):'No apto'}</div><p class="dim mt8">${!t.pass?'Requiere superar primero la teoría.':p.pass?'Supera el mínimo hipotético ('+num(p.min)+'). +'+num(p.perPoint)+' pts/neta.':'Por debajo del mínimo hipotético ('+num(p.min)+').'}</p></div>
+  </div>
+  <div class="note mt12"><b>Total transformado hipotético: ${t.pass&&p.pass?num(total)+' / 100 puntos':'No supera ambas partes'}</b><p class="dim mt8">Con estos mínimos hipotéticos, 1 neta adicional en el práctico equivale a <b>${num(ratio)} netas</b> en teoría. La CPS fija los mínimos reales tras el ejercicio; esta calculadora es únicamente didáctica.</p></div>`
+ }
+ function scoreSimulator(){
+  const lastT=ctx.p.history.find(h=>h.scores.T)?.scores.T.raw
+  const lastP=ctx.p.history.find(h=>h.scores[h.route])?.scores
+  const defRawT=lastT!==undefined?Math.max(0,Math.round(lastT*10)/10):48
+  const defRawP=lastP?Math.max(0,Math.round((lastP['3']?.raw??lastP['4']?.raw??12)*10)/10):12
+  const defMinT=ctx.simState?.minT??40,defMinP=ctx.simState?.minP??10
+  const rT=ctx.simState?.rawT??defRawT,rP=ctx.simState?.rawP??defRawP
+  return `<section class="card" id="score-sim"><div class="between wrap mb8"><h2>Simulador de nota transformada (hipótesis)</h2>${tag('Fórmula Anexo V','sky')}</div>
+  <p class="hint mb12">Explora cómo convierte el tribunal las directas (0–80 y 0–20) en puntuación transformada (25–50 por parte) según los mínimos que elijas como hipótesis.</p>
+  <div class="split g12">
+   <label class="field">Mínimo hipotético teoría (24–75)<input type="number" id="simMinT" min="24" max="75" step="0.5" value="${defMinT}"></label>
+   <label class="field">Tu directa de teoría (0–80)<input type="number" id="simRawT" min="0" max="80" step="0.33" value="${rT}"></label>
+   <label class="field">Mínimo hipotético práctico (6–18)<input type="number" id="simMinP" min="6" max="18" step="0.5" value="${defMinP}"></label>
+   <label class="field">Tu directa de práctico (0–20)<input type="number" id="simRawP" min="0" max="20" step="0.33" value="${rP}"></label>
+  </div>
+  <div id="simOutput" aria-live="polite">${renderSimValues(defMinT,rT,defMinP,rP)}</div></section>`
+ }
+ document.addEventListener('input',e=>{
+  if(!['simMinT','simRawT','simMinP','simRawP'].includes(e.target.id))return
+  const minT=Number(get('simMinT')?.value||40),rawT=Number(get('simRawT')?.value||0)
+  const minP=Number(get('simMinP')?.value||10),rawP=Number(get('simRawP')?.value||0)
+  ctx.simState={minT,rawT,minP,rawP}
+  const box=get('simOutput')
+  if(box)box.innerHTML=renderSimValues(minT,rawT,minP,rawP)
+ })
  views.convocatoria=()=>returnLink()+heading('TAI · Ingreso libre 2026',cfg.name,external('Abrir la sede del INAP',D.sources.sede,'btn main'),'C1 · código 1188')+`
   <div class="workgrid"><div class="stack">
   <section class="card"><div class="eyebrow mb8">Inscripción</div><h2>Del 27 de noviembre al 29 de diciembre de 2026</h2>
@@ -63,6 +99,7 @@ export function fuentes(ctx){
   <p class="mt8">La CPS fija cada mínimo directo, que no puede ser inferior al 30 % del máximo. Si hay 80 y 20, los límites inferiores son 24 y 6. El mínimo que se establezca para cada parte equivale a 25 puntos transformados y el máximo a 50. Hacen falta 25 en cada parte y la posición final depende de las plazas. No se conoce aquí el baremo futuro.</p></section>
   <section><h3>Orden de desempate</h3><p>Mayor directa práctica, más aciertos prácticos, más aciertos teóricos, menos errores prácticos y menos errores teóricos. Si persiste el empate rigen las bases 8.1 y 8.2.</p></section>
   <section><h3>Decisión bajo incertidumbre</h3><p>En el modelo de cuatro alternativas, el valor esperado de contestar es p − (1 − p) / 3. Con una probabilidad de acierto del 25 % vale cero. Si descartas una opción con fundamento y las tres restantes son equiprobables, vale 1/9. Esta cuenta orienta la puntuación esperada y no garantiza superar un corte. Protege el tiempo del práctico y revisa las reservas.</p></section></section>
+  ${scoreSimulator()}
   </div><aside class="stack"><section class="card"><h2>Mi lista de control</h2>
   <p class="dim mt8 mb">Solo se guarda en tu perfil. Marcar una casilla no realiza el trámite.</p>
   <div class="stack g16">${concat(Object.entries(stepsIPS),([id,label])=>tick('ips-'+id,label,!!ctx.p.check[id]))}</div></section>

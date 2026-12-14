@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
- const D=content(),{bank,topics,refs,papers,cases,contrasts}=D
+ const D=content(),{bank,topics,refs,papers,cases,contrasts,drills}=D
 test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
  const expected=[9,6,9,10].flatMap((n,i)=>Array.from({length:n},(_,j)=>String(i+1)+(j+1)%10))
  assert.deepEqual(Object.keys(topics).sort(),expected.sort())
@@ -103,5 +103,18 @@ test('Contrastes TAI · cubren todos los temas y los cuatro bloques con fuentes 
    assert.ok(!prompts.has(key),c.id+' duplicado')
    prompts.add(key)
   }
+ }
+})
+test('Retos de memoria exacta TAI · 80 datos clave verificados en 4 categorías sin duplicados',()=>{
+ assert.equal(drills.length,80)
+ assert.equal(new Set(drills.map(d=>d.cat)).size,4)
+ const prompts=new Set()
+ for(const d of drills){
+  assert.ok(topics[d.t],d.id)
+  assert.ok(d.answers.length>=1&&d.hint.length>=5&&d.why.length>=30,d.id)
+  assert.ok(d.src.split(' ')[0].split(',').every(k=>refs[k]),d.id)
+  const key=d.prompt.toLowerCase().replace(/\s+/g,' ')
+  assert.ok(!prompts.has(key),d.id+' duplicado')
+  prompts.add(key)
  }
 })

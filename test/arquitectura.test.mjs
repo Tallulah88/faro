@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {selectPackage} from '../src/plataforma.mjs'
 import {initDB,storageKey,weekPlan,record,makeQueue,buildRun,priorityTopics,topicMastery,learningMilestones} from '../src/motor.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
+import {dailyDrillSet,matchesDrill} from '../src/rapido.mjs'
 import {index,validateContent,validateIndex,packURL} from '../scripts/catalogo.mjs'
 import {content} from '../scripts/datos.mjs'
 
@@ -97,5 +98,26 @@ test('Núcleo · contrastes opcionales, mapa de dominio e hitos sin depender del
  const bad=sample('malo')
  bad.contrasts=[{id:'mixed',t:'a',title:'X',options:['1','2'],items:[{prompt:'p',answer:0,why:'w'},{prompt:'q',answer:1,why:'w'}]}]
  assert.throws(()=>validateContent(bad,'malo'))
+})
+test('Núcleo · memoria exacta opcional, normalización, reto diario determinista y respaldo',()=>{
+ const data=sample('retos')
+ const [t1,t2]=Object.keys(data.topics)
+ data.drills=[
+  {id:'r1',cat:'Plazos',t:t1,src:'ref art. 1',prompt:'¿Plazo exacto?',answers:['30 días','30'],hint:'Un mes',why:'Explicación clara del plazo de treinta días.'},
+  {id:'r2',cat:'Códigos',t:t2||t1,src:'ref art. 2',prompt:'¿Código decimal?',answers:['4,5:1','4.5:1'],hint:'Ratio',why:'Relación estándar de contraste comprobable.'}
+ ]
+ validateContent(data,'retos')
+ assert.equal(matchesDrill('30 dias',data.drills[0].answers),true)
+ assert.equal(matchesDrill('4.5:1',data.drills[1].answers),true)
+ assert.equal(matchesDrill('500000',['500.000']),true)
+ assert.equal(matchesDrill('incorrecto',data.drills[0].answers),false)
+ assert.deepEqual(dailyDrillSet(data.drills,20800,2).map(x=>x.id),dailyDrillSet(data.drills,20800,2).map(x=>x.id))
+ const db=initDB(data),p=db.users[0].state
+ assert.ok(learningMilestones(data,p,20800).some(x=>x.id==='drills'))
+ p.drills={n:4,w:3,daily:{20800:2}}
+ p.daily[20800]={n:0,ok:0,ms:0,due:0,remembered:0,confidence:[0,0,0],right:[0,0,0],labs:0,official:0,drills:4}
+ assert.deepEqual(parseBackup(data,JSON.stringify(db)),db)
+ p.drills.w=9
+ assert.throws(()=>parseBackup(data,JSON.stringify(db)))
 })
 

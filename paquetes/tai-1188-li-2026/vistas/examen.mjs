@@ -115,6 +115,7 @@ export function examen(ctx){
   return `<button ${act('jump',i)} aria-label="Pregunta ${num}, ${v>=0?letters[v]:'sin respuesta'}${flag?', señalada':''}" class="sq ${e.pos===i?'here':''} ${v>=0?'done':''} ${flag?'flag':''}">${num}</button>`
   })}</div>
   <p class="dim mt12">Casilla rellena · respondida<br>Punto naranja · revisar<br>R · reserva</p>
+  ${e.end?'<p class="small mt8" id="paceInfo"></p>':''}
   <div class="row mt12">${btn('Ver blancos','examSkip','blank','small')}${btn('Señaladas ('+flaggedCount(e,k)+')','examSkip','flag','small')}</div>`
  }
  function examBlock(e){
@@ -202,6 +203,13 @@ export function examen(ctx){
   if(ctx.page==='exam'&&get('clock')){
    get('clock').classList.toggle('bad',time<=300)
    get('clock').innerHTML=ic('Timer')+timeText(time)
+   const pace=get('paceInfo')
+   if(pace){
+    const pendingT=e.parts.T?e.answers.T.slice(0,cfg.countT).filter(x=>x<0).length:0
+    const pendingP=e.route&&e.parts[e.route]?e.answers[e.route].slice(0,cfg.countP).filter(x=>x<0).length:(e.mode==='full'?cfg.countP:0)
+    const left=pendingT+pendingP
+    pace.textContent=left?`Ritmo orientativo: ≈ ${Math.floor(time/left)} s por principal sin marcar (${left}).`:'Todas las preguntas principales tienen respuesta marcada.'
+   }
   }
  }
  Object.assign(ctx,{

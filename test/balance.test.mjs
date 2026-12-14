@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
 import {profile} from '../src/motor.mjs'
 import {examSet,gradeExam} from '../paquetes/tai-1188-li-2026/examen.mjs'
-import {trainingFocus,partCosts,examTime,riskProfile} from '../paquetes/tai-1188-li-2026/balance.mjs'
+import {trainingFocus,partCosts,examTime,riskProfile,transformedScore} from '../paquetes/tai-1188-li-2026/balance.mjs'
 const D=content()
 test('Cambios de parte y tiempo máximo sin atribuir el tiempo descartado al supuesto corregido',()=>{
  const e=examSet(D,profile(D),{now:1000,minutes:120})
@@ -48,4 +48,15 @@ test('El perfil de riesgo calcula precisión sobre contestadas, coste de penaliz
  assert.equal(risk.penaltyCost,1)
  assert.equal(risk.breakEven,0.25)
  assert.deepEqual(risk.flagged,{total:3,right:1,wrong:1,blank:1,net:2/3})
+})
+test('La transformación de directa a nota de 25 a 50 respeta el piso del 30 % y la proporcionalidad marginal',()=>{
+ assert.equal(transformedScore(23.67,80,24).pass,false)
+ assert.equal(transformedScore(40,80,40).score,25)
+ assert.equal(transformedScore(80,80,40).score,50)
+ assert.equal(transformedScore(60,80,40).score,37.5)
+ assert.equal(transformedScore(10,20,10).score,25)
+ assert.equal(transformedScore(20,20,10).score,50)
+ assert.equal(transformedScore(15,20,10).score,37.5)
+ assert.equal(transformedScore(10,20,10).perPoint/transformedScore(40,80,40).perPoint,4)
+ assert.equal(transformedScore(25,80,10).min,24)
 })

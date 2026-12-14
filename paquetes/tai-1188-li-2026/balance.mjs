@@ -69,3 +69,10 @@ export function riskProfile(data,e,parts){
   flagged
  }
 }
+export function transformedScore(raw,max,min){
+ const safeMin=Math.max(max*.3,Math.min(max-1,Number(min)||max*.3))
+ const perPoint=25/(max-safeMin)
+ if(raw<safeMin)return {pass:false,score:0,min:safeMin,perPoint}
+ const clamped=Math.min(max,Number(raw)||0)
+ return {pass:true,score:25+perPoint*(clamped-safeMin),min:safeMin,perPoint}
+}
