@@ -28,7 +28,7 @@ export function resultados(ctx){
   ${lost?`<div class="split g16">${concat(found,v=>`<div><div class="eyebrow mb8">${sideName(v.k)}</div>
   <h3>${esc(topicLabel(v.t))}</h3>
   <p class="hint mt8">${quantity(v.wrong,'fallo','fallos')} y ${quantity(v.blank,'blanco','blancos')} en ${quantity(v.n,'pregunta puntuada','preguntas puntuadas')}. Diferencia frente al pleno del tema, ${num(v.lost)} netas.</p>
-  <div class="row mt12">${btn('Repasar la guía','tema',v.t,'small soft','BookOpen')}${link('Ver en la hoja','locateMiss',v.t,'ListChecks',v.k)}</div></div>`)}</div>`:
+  <div class="row mt12 no-print">${btn('Practicar tema','start','topic','small main','Play',v.t)}${btn('Repasar la guía','tema',v.t,'small soft','BookOpen')}${link('Ver en la hoja','locateMiss',v.t,'ListChecks',v.k)}</div></div>`)}</div>`:
   '<p class="hint">No se registraron errores o blancos con equivalente directo en el temario actual. Comprueba también las dudas señaladas y las reservas.</p>'}
   <details class="mt"><summary>Desglose de aciertos, blancos, tiempo y coste de los fallos</summary>
   <p class="dim mt12">Cada fallo resta un tercio y deja de aportar el acierto. Frente a acertar la pregunta supone una diferencia de 1,33 netas. Un blanco supone una. Las cifras se calculan antes de redondear y por separado en cada parte. Sirven para detectar dónde se perdieron puntos en este ejercicio.</p>
@@ -121,7 +121,7 @@ export function resultados(ctx){
     if(filter==='all'||filter==='notices'&&notice||filter==='errors'&&v.scored&&v.state!=='right'||filter==='flags'&&e.flags[k][i]||filter==='res'&&(v.reserve||v.state==='void')||filter===k)rows.push(reviewExamRow(e,k,v,i,part))
    })
   }
-  return heading('Resultados',e.name+' · '+itime(e.spent)+' · '+prettyDay(dayOf(e.start))+(e.custom?' · entrenamiento con tiempo adaptado':''),btn('Otra prueba','go','simulacros','','RotateCcw'))+`
+  return heading('Resultados',e.name+' · '+itime(e.spent)+' · '+prettyDay(dayOf(e.start))+(e.custom?' · entrenamiento con tiempo adaptado':''),`<div class="row no-print">${btn('Imprimir informe','printPage','','','Printer')}${btn('Otra prueba','go','simulacros','','RotateCcw')}</div>`)+`
   ${e.timedOut?'<p class="note sand mb">Se agotó el tiempo. Se ha corregido lo que estaba marcado.</p>':''}
   <div class="row mb12">${tag(h?'Plantilla definitiva del INAP':'Simulación didáctica',h?'sky':'tint','FileCheck2')}${tag(e.first?'Sin intentos previos registrados':'Contiene material ya practicado','sand')}</div>
   <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>

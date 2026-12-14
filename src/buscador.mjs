@@ -1,13 +1,21 @@
 export function buscador(ctx){
  const {
-  D,actions,btn,concat,dialog,empty,esc,external,get,go,ic,item,modal,tag,tid,topicIds,topicLabel
+  D,actions,btn,concat,dialog,empty,esc,external,get,go,ic,item,modal,slot,tag,tid,topicIds,topicLabel
  }=ctx
  const normal=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ let activeIdx=-1
+ function syncActive(box){
+  const hits=[...(box?.querySelectorAll('button.item,a')||[])]
+  hits.forEach((el,i)=>el.classList.toggle('active-hit',i===activeIdx))
+  if(activeIdx>=0&&hits[activeIdx])hits[activeIdx].scrollIntoView({block:'nearest'})
+  return hits
+ }
  function renderResults(query){
+  activeIdx=-1
   const q=normal(query).trim()
   if(q.length<2){
    const recent=topicIds.slice(0,4)
-   return `<p class="dim mb12">Escribe al menos dos letras para buscar en guías, duelos de contraste, tus notas, tarjetas y fuentes oficiales.</p>
+   return `<p class="dim mb12">Escribe al menos dos letras para buscar en guías, duelos de contraste, memoria exacta, tus notas, tarjetas y fuentes oficiales.</p>
    <div class="eyebrow mb8">Acceso rápido al temario</div>
    <div class="list">${concat(recent,t=>item('BookOpen',topicLabel(t),D.topics[t].scope,'tema',t))}</div>`
   }
@@ -33,6 +41,8 @@ export function buscador(ctx){
   if(drills.length){
    sections.push(`<div><div class="eyebrow mb8">Memoria exacta · ${drills.length}</div><div class="list">${concat(drills,d=>item('Sparkles',d.prompt.slice(0,95),d.cat+' · '+tid(d.t),'startDrill','one:'+d.id,'sand'))}</div></div>`)
   }
+  const extra=slot('searchExtra',q)
+  if(extra)sections.push(extra)
   if(notes.length){
    sections.push(`<div><div class="eyebrow mb8">Tus notas · ${notes.length}</div><div class="list">${concat(notes,([id,text])=>{
     const isTopic=id.startsWith('t')
@@ -50,7 +60,7 @@ export function buscador(ctx){
  }
  actions.search=()=>{
   if(ctx.p.exam&&ctx.page==='exam')return
-  dialog('Buscar en Faro',`<div class="search mb"><label class="sr" for="globalSearch">Buscar en Faro</label>${ic('Search')}<input type="search" id="globalSearch" placeholder="Busca un concepto, artículo, comando, contraste o nota…" autocomplete="off"></div><div id="globalResults">${renderResults('')}</div>`,true)
+  dialog('Buscar en Faro',`<div class="search mb8"><label class="sr" for="globalSearch">Buscar en Faro</label>${ic('Search')}<input type="search" id="globalSearch" placeholder="Busca un concepto, artículo, comando, contraste o nota…" autocomplete="off"></div><p class="dim small desktop mb12">↑/↓ mover por resultados · Intro abrir · Esc cerrar</p><div id="globalResults">${renderResults('')}</div>`,true)
   setTimeout(()=>get('globalSearch')?.focus(),20)
  }
  document.addEventListener('input',e=>{
@@ -59,6 +69,23 @@ export function buscador(ctx){
   if(box)box.innerHTML=renderResults(e.target.value)
  })
  document.addEventListener('keydown',e=>{
+  if(e.target?.id==='globalSearch'){
+   const box=get('globalResults')
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const hits=[...(box?.querySelectorAll('button.item,a')||[])]
+    if(!hits.length)return
+    e.preventDefault()
+    activeIdx=e.key==='ArrowDown'?(activeIdx+1)%hits.length:(activeIdx<=0?hits.length-1:activeIdx-1)
+    syncActive(box)
+    return
+   }
+   if(e.key==='Enter'){
+    const hits=[...(box?.querySelectorAll('button.item,a')||[])]
+    const target=hits[activeIdx>=0?activeIdx:0]
+    if(target){e.preventDefault();target.click()}
+    return
+   }
+  }
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){
    if(ctx.p.exam&&ctx.page==='exam')return
    e.preventDefault()

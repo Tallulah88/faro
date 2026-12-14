@@ -17,10 +17,16 @@ export function principal(ctx){
   const days=Array.from({length:7},(_,i)=>day-dow+i)
   const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)+(s.drills||0))}
   const n=days.filter(active).length
+  const todayStat=dayStat(ctx.p,day)
+  const todayAns=todayStat.n+todayStat.official+todayStat.labs+(todayStat.retried||0)+(todayStat.duels||0)+(todayStat.drills||0)
+  const goalAns=Math.max(8,Math.round(ctx.p.settings.minutes*0.5))
+  const todayPct=Math.min(100,Math.max(todayStat.ms?Math.round(todayStat.ms*100/(ctx.p.settings.minutes*60000)):0,Math.round(todayAns*100/goalAns)))
+  const todayDone=todayPct>=100
   return `<div class="card">
     ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
     <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b role="img" title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
-    <div class="between small mb8"><b>${n} de ${ctx.p.settings.days} días</b><span class="muted">Meta flexible</span></div>${bar(n,ctx.p.settings.days)}
+    <div class="between small mb8"><b>Meta de hoy</b>${todayDone?tag('Cumplida','tint','CircleCheck'):`<span class="muted">${quantity(todayAns,'respuesta','respuestas')} · ${todayPct} %</span>`}</div>${bar(todayPct,100)}
+    <div class="between small mb8 mt12"><b>${n} de ${ctx.p.settings.days} días</b><span class="muted">Meta semanal</span></div>${bar(n,ctx.p.settings.days)}
     <p class="hint mt12">${esc(ctx.p.settings.cue||(n>=ctx.p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
   </div>`
  }

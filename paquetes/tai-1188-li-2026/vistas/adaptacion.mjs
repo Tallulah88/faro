@@ -151,4 +151,13 @@ export function adaptacion(ctx){
   ${labs.length?concat(Object.entries(ctx.p.lab),([k,s])=>`<div class="between wrap mt8"><strong>${esc(labKinds[k])}</strong><div class="row">${tag(accurate(s.w,s.n)+' aciertos')}${s.bestMs?tag('Mejor '+itime(s.bestMs),'sky','Timer'):''}</div></div>`):empty('Completa una ronda para comparar tu precisión en cálculo.')}</section>`
  }
  hooks.extraProgress=()=>'Los históricos del INAP y los retos de cálculo se miden aparte.'
+ hooks.searchExtra=q=>{
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const cases=Object.values(D.cases).filter(c=>norm(c.name+' '+c.intro+' '+c.context).includes(q)).slice(0,4)
+  const labs=Object.entries(labKinds).filter(([id,title])=>id!=='mixed'&&norm(title+' '+id).includes(q)).slice(0,4)
+  const out=[]
+  if(cases.length)out.push(`<div><div class="eyebrow mb8">Supuestos prácticos · ${cases.length}</div><div class="list">${concat(cases,c=>item('Target',c.name,cfg.routes[c.route]+' · '+c.intro,'examIntro',c.id,c.route==='3'?'sky':'sand'))}</div></div>`)
+  if(labs.length)out.push(`<div><div class="eyebrow mb8">Laboratorio de cálculo · ${labs.length}</div><div class="list">${concat(labs,([id,title])=>item('Calculator',title,'Ronda de 5 cálculos paramétricos sin opciones','startLab',id,'tint'))}</div></div>`)
+  return out.join('')
+ }
 }

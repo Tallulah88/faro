@@ -388,3 +388,4 @@ html.dark .hcell.l4{background:#48bfa6;color:#072420}
 .recite-hint{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:650;color:var(--sea);flex-shrink:0}
 .recite-sec[open] .recite-hint svg,.keyfacts[open] .keyfacts-sum svg:last-child{transform:rotate(180deg)}
 .keyfacts-sum strong{font:800 1.13rem var(--title);letter-spacing:-.025em}
+.active-hit{background:var(--wash);border-radius:12px;padding-inline:10px;outline:2px solid var(--focus);outline-offset:-2px}
