@@ -52,3 +52,16 @@ test('El patrón telefónico distingue búsqueda parcial de validación completa
  assert.equal(samples[3].length-partial.exec(samples[3])[0].length,2)
  assert.match(notes['25E'][106].why,/coincidencia completa/)
 })
+
+test('2023 · todas las válidas, matices de vigencia y cálculo de la tercera /26',()=>{
+ const group=notes['23A']
+ assert.equal(Object.keys(group).length,129)
+ assert.equal(group[75].notice,'discrepancia')
+ assert.equal(group[121].notice,'discrepancia')
+ assert.match(group[121].why,/Wi-Fi 6E/)
+ const size=2**(32-26)
+ assert.ok(group[134].why.includes('.'+(3*size-2)))
+ assert.ok(group[116].why.includes('.'+(size-1)))
+ assert.match(group[10].why,/tarjeta/)
+ assert.match(group[11].why,/máximo general/)
+})

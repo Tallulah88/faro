@@ -3038,10 +3038,6 @@
   "label": "Matisse Software · Base de datos de objetos",
   "url": "https://www.matisse.com/"
  },
- "MET3": {
-  "label": "PAe · Técnicas y prácticas de Métrica v3",
-  "url": "https://administracionelectronica.gob.es/pae_Home/dam/jcr%3Ada7d91fa-d6bd-467c-be32-a72e27c603b3/METRICA_V3_Tecnicas.pdf"
- },
  "ORADML": {
   "label": "Oracle 19c · Tipos de sentencias SQL",
   "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Types-of-SQL-Statements.html"
@@ -3289,5 +3285,311 @@
  "POSTD": {
   "label": "Debian · Manual de los parámetros de Postfix",
   "url": "https://manpages.debian.org/trixie/postfix/postconf.5.en.html"
+ },
+ "IVPA": {
+  "label": "Portal de Transparencia · IV Plan y compromisos",
+  "url": "https://transparencia.gob.es/content/dam/transparencia_home/gobierno-abierto/sensibilizacion/IVPlan-compromisos.pdf#page=1"
+ },
+ "VPA": {
+  "label": "Portal de Transparencia · V Plan de Gobierno Abierto",
+  "url": "https://transparencia.gob.es/gobierno-abierto/planes-accion/VPlan"
+ },
+ "NTIP": {
+  "label": "BOE · NTI de Protocolos de intermediación",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2012-10049",
+  "date": "26/07/2012",
+  "anchors": {}
+ },
+ "ELENA": {
+  "label": "CCN-CERT · ELENA",
+  "url": "https://www.ccn-cert.cni.es/ca/series-ccn-stic/documentos-publicos/5750-datasheet-elena/file.html#page=1"
+ },
+ "CIRCAB": {
+  "label": "PAe · Servicio CIRCABC",
+  "url": "https://administracionelectronica.gob.es/ctt/circabc"
+ },
+ "APPLEL": {
+  "label": "Apple · Cable USB-C a Lightning",
+  "url": "https://www.apple.com/es/shop/product/muq93zm/a/cable-de-usb-c-a-conector-lightning-1-m"
+ },
+ "MACOS": {
+  "label": "Apple · Versiones de macOS",
+  "url": "https://support.apple.com/es-es/109033"
+ },
+ "WINRPC": {
+  "label": "Microsoft · Interoperabilidad de procesos",
+  "url": "https://learn.microsoft.com/es-es/windows/win32/winprog64/process-interoperability"
+ },
+ "SQLML": {
+  "label": "Microsoft · SQL Server Machine Learning Services",
+  "url": "https://learn.microsoft.com/es-es/sql/machine-learning/sql-server-machine-learning-services?view=sql-server-ver16"
+ },
+ "PDFX": {
+  "label": "PDF Association · Estándares PDF",
+  "url": "https://pdfa.org/pdf-standards/"
+ },
+ "CISCM": {
+  "label": "Gordon College · Unidad de control y microprogramación",
+  "url": "https://www.math-cs.gordon.edu/courses/cs311/lectures-2021/Control%20Unit.pdf#page=15"
+ },
+ "SATA": {
+  "label": "IBM Redbooks · Interfaces de almacenamiento",
+  "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg246781.pdf#page=50"
+ },
+ "ODMG": {
+  "label": "Brown University · Manifiesto de bases de datos de objetos",
+  "url": "https://cs.brown.edu/courses/cs295-11/2006/oo-manifesto.pdf#page=1"
+ },
+ "TRANSP": {
+  "label": "Babel · Transformaciones de código",
+  "url": "https://babeljs.io/docs"
+ },
+ "CPP": {
+  "label": "Microsoft · Sobrecarga de funciones de C++",
+  "url": "https://learn.microsoft.com/es-es/cpp/cpp/function-overloading?view=msvc-170"
+ },
+ "JDBC": {
+  "label": "Oracle · Tipos de controladores JDBC",
+  "url": "https://docs.oracle.com/cd/E17984_01/doc.898/e14711/jdbc_driver.htm"
+ },
+ "GRASP": {
+  "label": "Universidad de las Naciones Unidas · GRASP",
+  "url": "https://i.unu.edu/media/unu.edu/publication/1686/report259.pdf#page=109"
+ },
+ "APJ": {
+  "label": "Apache Software Foundation · Catálogo de proyectos",
+  "url": "https://projects.apache.org/metrics/"
+ },
+ "OSSNET": {
+  "label": "Microsoft · .NET de código abierto",
+  "url": "https://dotnet.microsoft.com/es-es/platform/open-source"
+ },
+ "POCO": {
+  "label": "Microsoft · Modelo de dominio y clases POCO",
+  "url": "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model"
+ },
+ "WSSECUR": {
+  "label": "OASIS · WS-SecureConversation 1.3",
+  "url": "https://docs.oasis-open.org/ws-sx/ws-secureconversation/v1.3/ws-secureconversation.pdf#page=13"
+ },
+ "WSIL": {
+  "label": "IBM · Descubrimiento de servicios web",
+  "url": "https://www.ibm.com/docs/en/radfws/10.0.0?topic=clients-discovering-web-services"
+ },
+ "GECKOR": {
+  "label": "MDN · Motores de renderizado",
+  "url": "https://developer.mozilla.org/en-US/docs/Glossary/Engine/Rendering"
+ },
+ "XOP": {
+  "label": "W3C · XML-binary Optimized Packaging",
+  "url": "https://www.w3.org/TR/xop10/"
+ },
+ "JMET": {
+  "label": "Apache · JMeter",
+  "url": "https://jmeter.apache.org/"
+ },
+ "NDIFF": {
+  "label": "SQL Server · Tipos de copia",
+  "url": "https://learn.microsoft.com/es-es/sql/relational-databases/backup-restore/backup-overview-sql-server?view=sql-server-ver17"
+ },
+ "CMIP": {
+  "label": "UIT-T X.711 · Protocolo CMIP",
+  "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.711-199710-I%21%21PDF-E&lang=e&type=items#page=7"
+ },
+ "POF": {
+  "label": "Fiber Optic Association · Fibra plástica",
+  "url": "https://www.thefoa.org/tech/pof.htm"
+ },
+ "ITU": {
+  "label": "UIT · Organismo de telecomunicaciones",
+  "url": "https://www.itu.int/es/ITU-D/Conferences/TDAG/Pages/ITU-D-Delegate-Guide-WhatisITU.aspx"
+ },
+ "OSIC": {
+  "label": "UIT-T X.210 · Primitivas de servicio",
+  "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.210-198811-S%21%21PDF-E&lang=e&type=items#page=4"
+ },
+ "MCSI": {
+  "label": "PAe · Métrica v3, construcción del sistema",
+  "url": "https://administracionelectronica.gob.es/content/dam/pae/pae-home/documentos/documentacion/metodologias-y-guias/metricav3/METRICA_V3_Construccion_del_Sistema_de_Informacion.pdf"
+ },
+ "MET3": {
+  "label": "PAe · Métrica v3, técnicas",
+  "url": "https://administracionelectronica.gob.es/content/dam/pae/pae-home/documentos/documentacion/metodologias-y-guias/metricav3/METRICA_V3_Tecnicas.pdf"
+ },
+ "LNXINIT": {
+  "label": "systemd · Gestor de sistemas y servicios",
+  "url": "https://www.freedesktop.org/software/systemd/man/254/init.html"
+ },
+ "KOBJ": {
+  "label": "Kubernetes · ObjectMeta",
+  "url": "https://kubernetes.io/docs/reference/kubernetes-api/definitions/object-meta-v1-meta/"
+ },
+ "CCAPT": {
+  "label": "RFC 8952 · Arquitectura de portales cautivos",
+  "url": "https://www.rfc-editor.org/rfc/rfc8952.html"
+ },
+ "SCSMA": {
+  "label": "IEEE 802 · Acceso al medio",
+  "url": "https://standards.ieee.org/ieee/802/10422/"
+ },
+ "SNSOHO": {
+  "label": "Cisco · Redes de pequeñas oficinas",
+  "url": "https://www.cisco.com/web/offer/powernow/docs/netinfra/Access_Router_Guide_10_021.pdf#page=8"
+ },
+ "PPOINT": {
+  "label": "Pen-Based Computing · Historia de PenPoint OS",
+  "url": "https://www.penbasedcomputing.com/timeline/go-announces-penpoint-operating-system-for-mobile-pen-based-computing/"
+ },
+ "RREVO": {
+  "label": "Microsoft · RevoScaleR",
+  "url": "https://learn.microsoft.com/es-es/sql/machine-learning/r/ref-r-revoscaler?view=sql-server-ver17"
+ },
+ "GOL": {
+  "label": "Go · Desarrollo web",
+  "url": "https://go.dev/solutions/webdev"
+ },
+ "UMLO": {
+  "label": "OMG · Historial de UML",
+  "url": "https://www.omg.org/spec/UML"
+ },
+ "PLSQL": {
+  "label": "Oracle 19c · Referencia PL/SQL",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/database-pl-sql-language-reference.pdf#page=41"
+ },
+ "MICROP": {
+  "label": "MicroProfile · Aplicaciones Java",
+  "url": "https://microprofile.io/"
+ },
+ "SELEN": {
+  "label": "Selenium · Documentación de WebDriver",
+  "url": "https://www.selenium.dev/documentation/"
+ },
+ "SONAR": {
+  "label": "SonarSource · SonarQube Server",
+  "url": "https://docs.sonarsource.com/sonarqube-server"
+ },
+ "JNDI": {
+  "label": "Java SE · javax.sql.DataSource",
+  "url": "https://docs.oracle.com/en/java/javase/26/docs/api/java.sql/javax/sql/DataSource.html"
+ },
+ "WPSC": {
+  "label": "US8565131B2 · Antecedentes técnicos de WPS y métodos opcionales",
+  "url": "https://patents.google.com/patent/US8565131B2/en"
+ },
+ "W6E": {
+  "label": "Cisco · Wi-Fi 6E y banda de 6 GHz",
+  "url": "https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9166-series-access-points/220526-configure-and-verify-wi-fi-6e-band-opera.html"
+ },
+ "W7": {
+  "label": "Intel · Bandas por generación de Wi-Fi",
+  "url": "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2022-07/wifi7-generations-overview-table-1920-1080.pdf#page=1"
+ },
+ "ADA": {
+  "label": "CCN-CERT · ADA",
+  "url": "https://www.ccn-cert.cni.es/ca/series-ccn-stic/documentos-publicos/5696-datasheet-ada/file.html#page=1"
+ },
+ "MOBIL": {
+  "label": "Google · Firebase Cloud Messaging",
+  "url": "https://firebase.google.com/docs/cloud-messaging/android/get-started?hl=es-419"
+ },
+ "MATER": {
+  "label": "Google · Material Design 3",
+  "url": "https://m3.material.io/"
+ },
+ "JENK": {
+  "label": "Jenkins · Pipelines de entrega",
+  "url": "https://www.jenkins.io/doc/book/pipeline/"
+ },
+ "SAMES": {
+  "label": "MDN · Cookies y atributos",
+  "url": "https://developer.mozilla.org/es/docs/Web/HTTP/Reference/Headers/Set-Cookie"
+ },
+ "PHPS": {
+  "label": "PHP · Variables de sesión",
+  "url": "https://www.php.net/manual/en/reserved.variables.session.php"
+ },
+ "BOOT": {
+  "label": "Bootstrap · Introducción",
+  "url": "https://getbootstrap.com/docs/4.0/getting-started/introduction/"
+ },
+ "PARSEJ": {
+  "label": "MDN · JSON.parse",
+  "url": "https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+ },
+ "WINIP": {
+  "label": "Microsoft · ipconfig",
+  "url": "https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/ipconfig"
+ },
+ "NUSER": {
+  "label": "Microsoft · net user",
+  "url": "https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/net-user"
+ },
+ "CMK": {
+  "label": "Checkmk · Monitorización de Linux",
+  "url": "https://checkmk.com/guides/linux-server-monitoring"
+ },
+ "ARPD": {
+  "label": "Linux man-pages · Caché ARP",
+  "url": "https://www.man7.org/linux/man-pages/man8/arp.8.html"
+ },
+ "QUID": {
+  "label": "Squid · Proxy y caché",
+  "url": "https://www.squid-cache.org/"
+ },
+ "MFMAIL": {
+  "label": "RFC 8314 · Correo con TLS implícito",
+  "url": "https://www.rfc-editor.org/rfc/rfc8314.html"
+ },
+ "IISR": {
+  "label": "Microsoft · Reinicio de IIS",
+  "url": "https://learn.microsoft.com/es-es/troubleshoot/developer/webapps/iis/www-administration-management/using-iisreset-restart-iis-result-error"
+ },
+ "VHST": {
+  "label": "Apache HTTP Server · Virtual hosts",
+  "url": "https://httpd.apache.org/docs/trunk/en/vhosts/name-based.html"
+ },
+ "GPR": {
+  "label": "Microsoft · gpresult",
+  "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult"
+ },
+ "PPTP": {
+  "label": "IETF · Ficha del RFC 2637",
+  "url": "https://www.rfc-editor.org/info/rfc2637/"
+ },
+ "ROUT": {
+  "label": "Microsoft · Tabla de rutas",
+  "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/route_ws2008"
+ },
+ "VN801": {
+  "label": "Cisco · Etiquetado de VLAN",
+  "url": "https://www.cisco.com/en/US/docs/ios/lanswitch/configuration/guide/lsw_cfg_vlan_encap.html"
+ },
+ "MSWAF": {
+  "label": "Microsoft · Firewall de aplicaciones web",
+  "url": "https://learn.microsoft.com/es-es/azure/web-application-firewall/"
+ },
+ "FAQF": {
+  "label": "Portal de firma electrónica · AutoFirma",
+  "url": "https://firmaelectronica.gob.es/ciudadanos/cosas-deberias-saber/aplicaciones-firma"
+ },
+ "AUTF": {
+  "label": "AESA · Manual de integración de firma electrónica",
+  "url": "https://sede.seguridadaerea.gob.es/Componentes/MiniApplet/autoscript/Manual-Integrador-v1-6-5v2.pdf#page=122"
+ },
+ "PCMAN": {
+  "label": "Debian · Referencia del analizador de tráfico",
+  "url": "https://manpages.debian.org/trixie/tcpdump/tcpdump.8.en.html"
+ },
+ "MDWEB": {
+  "label": "MDN · Hojas de estilo",
+  "url": "https://developer.mozilla.org/es/docs/Web/CSS"
+ },
+ "MSCAP": {
+  "label": "MDN · Concepto de CSRF",
+  "url": "https://developer.mozilla.org/en-US/docs/Glossary/CSRF"
+ },
+ "RMAP": {
+  "label": "Oracle 19c · Restauración con RMAN",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/rcmrf/RESTORE.html"
  }
 }

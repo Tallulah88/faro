@@ -31,5 +31,31 @@
   "129": "precision",
   "131": "discrepancia",
   "135": "version"
+ },
+ "23A": {
+  "7": "version",
+  "11": "version",
+  "13": "precision",
+  "18": "precision",
+  "21": "version",
+  "23": "precision",
+  "25": "precision",
+  "31": "version",
+  "35": "version",
+  "47": "precision",
+  "49": "discrepancia",
+  "76": "discrepancia",
+  "83": "precision",
+  "85": "version",
+  "87": "precision",
+  "92": "version",
+  "116": "precision",
+  "119": "criterio",
+  "120": "precision",
+  "121": "version",
+  "122": "discrepancia",
+  "124": "version",
+  "132": "version",
+  "134": "precision"
  }
 }
