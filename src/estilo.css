@@ -168,8 +168,9 @@ button.item:hover b,.item:hover>.arr{color:var(--sea)}
 button.action-card:hover{border-color:var(--sea);box-shadow:0 6px 24px #0e4b4810}
 .cardtitle{margin-bottom:18px}
 .cardtitle h2{font-size:1.17rem}
-.search{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);padding:1px 14px;border-radius:13px;color:var(--muted)}
-.search input:not([type=checkbox]){background:none;border:0;color:var(--ink)}
+.search{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);padding:1px 14px;border-radius:13px;color:var(--muted)}
+.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus)}
+.search input:not([type=checkbox]){background:none;border:0;color:var(--ink);outline:none}
 .lesson{font-size:1.04rem;line-height:1.65}
 .lesson section+section{padding-top:19px;border-top:1px solid var(--line);margin-top:20px}
 .lesson h3{margin-bottom:7px;font-size:1.11rem}
@@ -198,8 +199,8 @@ th{background:var(--light);font-weight:650}
 .choice.chosen .letter,.choice.ok .letter{background:var(--sea);color:var(--card)}
 .choice.fail{border-color:var(--red);background:var(--rose);color:var(--red)}
 .choice.fail .letter{background:var(--red);color:var(--card)}
-.feedback{padding:18px 21px;border-radius:15px;background:var(--light);animation:fadeUp .18s ease-out}
-@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.feedback{padding:18px 21px;border-radius:15px;background:var(--light);animation:fadeUp .14s ease-out}
+@keyframes fadeUp{from{transform:translateY(4px)}to{transform:none}}
 .feedback p{font-size:1.02rem}
 .clock{font-family:var(--title);font-weight:800;font-variant-numeric:tabular-nums;font-size:1.21rem;min-width:85px}
 .choicesheet{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
@@ -331,12 +332,12 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .mastery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
 .mcell{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--light);color:var(--muted);font:700 .86rem var(--title);min-height:42px}
 .mcell:hover{border-color:var(--sea)}
-.mcell.progress{background:var(--sky);border-color:transparent;color:var(--blue)}
+.mcell.working{background:var(--sky);border-color:transparent;color:var(--blue)}
 .mcell.risk{background:var(--sand);border-color:transparent;color:var(--ochre)}
 .mcell.solid{background:var(--wash);border-color:transparent;color:var(--teal)}
 .mstate{font-weight:800;font-size:.9rem}
 .mleg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--light);color:var(--muted);font-weight:600}
-.mleg.progress{background:var(--sky);color:var(--blue)}
+.mleg.working{background:var(--sky);color:var(--blue)}
 .mleg.risk{background:var(--sand);color:var(--ochre)}
 .mleg.solid{background:var(--wash);color:var(--teal)}
 .milestones{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}

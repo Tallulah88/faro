@@ -80,6 +80,7 @@ export function seguimiento(ctx){
   const day=dayOf(),mastery=topicMastery(ctx.allData(),ctx.p,day),milestones=learningMilestones(ctx.allData(),ctx.p,day)
   const doneMilestones=milestones.filter(m=>m.done).length
   const mState={solid:'Consolidado',progress:'En práctica',risk:'Con fallos abiertos',untouched:'Sin explorar'}
+  const mCss={solid:'solid',progress:'working',risk:'risk',untouched:'untouched'}
   const mMark={solid:'✓',progress:'•',risk:'!',untouched:'—'}
   const mCounts={solid:0,progress:0,risk:0,untouched:0}
   for(const row of Object.values(mastery))mCounts[row.state]++
@@ -90,7 +91,7 @@ export function seguimiento(ctx){
   <p class="dim mb12">Cada casilla refleja tu estado real en ese tema según práctica, fallos abiertos y recuerdo diferido. Pulsa cualquier tema para abrir su guía.</p>
   <div class="row mb12 small">
    <span class="mleg solid"><b>✓</b> Consolidado · ${mCounts.solid}</span>
-   <span class="mleg progress"><b>•</b> En práctica · ${mCounts.progress}</span>
+   <span class="mleg working"><b>•</b> En práctica · ${mCounts.progress}</span>
    <span class="mleg risk"><b>!</b> Con fallos · ${mCounts.risk}</span>
    <span class="mleg untouched"><b>—</b> Sin explorar · ${mCounts.untouched}</span>
   </div>
@@ -98,7 +99,7 @@ export function seguimiento(ctx){
    const b=blockStatus(i)
    return `<div><div class="eyebrow mb8">${roman[i]} · ${esc(n)}</div><div class="mastery-grid">${concat(b.list,t=>{
     const m=mastery[t]
-    return `<button class="mcell ${m.state}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
+    return `<button class="mcell ${mCss[m.state]}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
    })}</div></div>`
   })}</div></section>
   <div class="note mb">Las cifras de estudio incluyen test, autoevaluación de tarjetas y simulaciones propias. Un intento diferido se registra al volver otro día con el repaso vencido. Para contar como recuerdo debe ser un acierto sin marcar al azar. ${slot('extraProgress')}</div>

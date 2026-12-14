@@ -11,7 +11,8 @@ Faro compila una plataforma de estudio y los programas autorizados en un HTML au
 | [Plataforma](../src/plataforma.mjs) | Selección, contexto por documento, interfaz compartida, activación de un programa y arranque de eventos. |
 | [Motor](../src/motor.mjs) | Memoria por actividad (con ajuste por fallos previos), confianza, prioridades, tiempos, mapa de dominio, hitos reales, composición de sesiones y agenda de siete días. |
 | [Contrastes](../src/contrastes.mjs) | Duelos rápidos de discriminación entre conceptos confundibles con modo entrenamiento y modo reflejos, activados automáticamente si el paquete declara `contrasts`. |
-| [Persistencia](../src/respaldo.mjs) | Estructura común, identidades, validación de respuestas, respaldo en archivo local (File System Access API con fallback JSON) y delegación de las comprobaciones particulares. |
+| [Buscador](../src/buscador.mjs) | Búsqueda instantánea transversal (`Ctrl+K`) sobre guías, duelos de contraste, notas personales, tarjetas propias y referencias oficiales, bloqueada durante un examen activo. |
+| [Persistencia](../src/respaldo.mjs) | Estructura común, identidades, validación de respuestas, respaldo en archivo local (File System Access API con fallback JSON), importación/exportación TSV de tarjetas propias y delegación de las comprobaciones particulares. |
 | [Servidor local](../scripts/servir.mjs) | Utilidad opcional de solo lectura para servir el HTML compilado con origen estable y manifiesto web en Windows y en red Wi-Fi local para Android. |
 | [Contenido TAI](../paquetes/tai-1188-li-2026/datos/) | Convocatoria, normativa, lecturas, guías, casos, banco de actividades, exámenes históricos y referencias del comprobador. |
 | [Reglas TAI](../paquetes/tai-1188-li-2026/reglas.mjs) | Refuerzo del bloque común y de la ruta elegida, sesiones de supuestos, requisitos para el simulacro y ajustes específicos. |

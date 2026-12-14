@@ -132,7 +132,7 @@ export function base(ctx){
  const pending=()=>Object.entries(ctx.p.seen).filter(([id,m])=>m.open&&!ctx.p.marks[id]?.paused).length
  const avatar=()=>`<span class="avatar" aria-hidden="true">${esc(ctx.who.name.trim().slice(0,1))}</span>`
  function menu(){
-  return `<nav class="nav desktop" aria-label="Menú principal">${identity()}<button class="choose" ${act('pack')}><span class="grow"><b>${esc(cfg.title)}</b><small>${esc(cfg.subtitle)}</small></span>${ic('ChevronDown',16)}</button><button class="quickfind" ${act('search')} aria-label="Buscar en Faro (Ctrl+K)">${ic('Search',17)}<span class="grow">Buscar…</span><kbd>Ctrl+K</kbd></button><div>${concat(navItems.slice(0,6),n=>navBtn(n))}</div>
+  return `<nav class="nav desktop" aria-label="Menú principal">${identity()}<button class="choose" ${act('pack')}><span class="grow"><b>${esc(cfg.title)}</b><small>${esc(cfg.subtitle)}</small></span>${ic('ChevronDown',16)}</button><button class="quickfind" ${act('search')} title="Buscar en Faro (Ctrl+K)">${ic('Search',17)}<span class="grow">Buscar</span><kbd aria-hidden="true">Ctrl+K</kbd></button><div>${concat(navItems.slice(0,6),n=>navBtn(n))}</div>
   <div class="spacer"></div><div>${concat(navItems.slice(6),n=>navBtn(n))}</div><hr>
   <button class="profile flex" ${act('profiles')}>${avatar()}<span class="grow small"><b>${esc(ctx.who.name)}</b><span class="dim" style="display:block">${ctx.saveError?'Solo en memoria':'Perfil local'}</span></span>${ic('ChevronDown',16)}</button></nav>
   <div class="mobile mobhead between">${identity()}<div class="flex g6">${glyph('Search','Buscar en Faro','search')}${btn(cfg.title,'pack','','small')}<button ${act('profiles')} aria-label="Perfiles">${avatar()}</button></div></div>
