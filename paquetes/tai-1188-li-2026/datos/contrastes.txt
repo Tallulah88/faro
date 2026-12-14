@@ -97,3 +97,136 @@
 1|Sin conexión y con cabecera mínima de 8 bytes, entrega datagramas independientes sin retransmisiones ni control de congestión propio.|Ideal para DNS, VoIP/RTP o telemetría ligera donde la baja latencia importa más que retransmitir paquetes tardíos.
 2|Protocolo de transporte multiplexado sobre UDP con TLS 1.3 integrado que sustenta HTTP/3 y evita frenar todos los flujos ante una pérdida puntual.|Resuelve el head-of-line blocking de TCP y acelera el establecimiento de conexión manteniendo seguridad y control de congestión.
 1|Preserva las fronteras de cada datagrama enviado por la aplicación sin establecer sesión previa con SYN/SYN-ACK/ACK.|A diferencia del flujo continuo de bytes de TCP, cada envío UDP viaja como un datagrama delimitado.
+
+
+#c-tutela-ce|11|Niveles de tutela constitucional (art. 53 CE)|Sección 1.ª y art. 14 (Amparo);Sección 2.ª (Reserva de ley);Capítulo III (Principios rectores)|CE arts. 53 y 55
+0|Goza de procedimiento basado en preferencia y sumariedad ante los tribunales ordinarios y de recurso de amparo ante el Tribunal Constitucional.|El art. 53.2 CE reserva esta tutela reforzada al art. 14, a los arts. 15 a 29 y, para el amparo, también a la objeción de conciencia del art. 30.2.
+1|Vincula a todos los poderes públicos y exige regulación por ley que respete su contenido esencial, pero no cuenta con recurso de amparo constitucional.|La Sección 2.ª del Capítulo II (arts. 30 a 38, como el derecho de propiedad del art. 33) cuenta con la garantía del art. 53.1 sin amparo salvo el 30.2.
+2|Informa la legislación positiva, la práctica judicial y la actuación pública, pero solo puede alegarse ante los tribunales según dispongan las leyes que lo desarrollen.|El art. 53.3 CE define este régimen para los principios rectores de la política social y económica (arts. 39 a 52).
+0|Sus derechos tasados en el art. 55.1 CE pueden suspenderse en estado de excepción o sitio, salvo el art. 17.3 en el estado de excepción.|El art. 55.1 delimita la suspensión colectiva sobre derechos de la Sección 1.ª; el estado de alarma no permite suspender derechos fundamentales.
+
+#c-control-gob|13|Investidura vs Cuestión de confianza vs Moción de censura|Investidura (art. 99);Cuestión de confianza (art. 112);Moción de censura (art. 113)|CE,GOB arts. 99, 112 y 113
+0|Tras consultas con los grupos, el Rey propone candidato a través de la presidencia del Congreso; exige mayoría absoluta en primera votación o simple 48 horas después.|El art. 99 CE regula la investidura y abre el plazo de dos meses desde la primera votación antes de disolver ambas Cámaras.
+1|La plantea el presidente del Gobierno, previa deliberación del Consejo de Ministros, sobre su programa o una declaración de política general, y se entiende otorgada por mayoría simple.|El art. 112 CE exige únicamente mayoría simple del Congreso; si se niega, el Gobierno dimite.
+2|Debe proponerla al menos una décima parte de los diputados, incluir un candidato a la Presidencia del Gobierno y aprobarse por mayoría absoluta tras un mínimo de cinco días.|El art. 113 CE configura la censura constructiva; si prospera, el candidato alternativo queda investido automáticamente.
+2|Si no prospera en la votación del Congreso, sus signatarios no podrán presentar otra durante el mismo período de sesiones.|Esta restricción del art. 113.4 CE evita mociones de censura sucesivas de los mismos diputados en un mismo período.
+
+#c-carrera-ebep|14|Carrera horizontal vs Vertical vs Promoción interna|Carrera horizontal;Carrera vertical;Promoción interna vertical;Promoción interna horizontal|EB arts. 16 y 18
+0|Progresión de grado, categoría, escalón u otros conceptos análogos sin necesidad de cambiar de puesto de trabajo.|El art. 16.3.a) TREBEP permite reconocer la trayectoria y el desempeño dentro del mismo puesto sin cambiar de destino.
+1|Ascenso en la estructura de puestos de trabajo mediante los procedimientos de provisión previstos en el estatuto (concurso o libre designación).|El art. 16.3.b) TREBEP vincula la carrera vertical al ascenso de puesto dentro de la organización.
+2|Ascenso desde un cuerpo o escala de un subgrupo o grupo de clasificación profesional a otro superior, exigiendo al menos dos años de servicio activo en el inferior.|El art. 16.3.c) y el art. 18 TREBEP regulan el salto de subgrupo mediante pruebas selectivas y requisitos de titulación y antigüedad.
+3|Acceso a cuerpos o escalas del mismo subgrupo profesional cumpliendo los requisitos establecidos.|El art. 16.3.d) TREBEP diferencia cambiar de cuerpo dentro del mismo subgrupo frente a subir de subgrupo.
+
+#c-discriminacion|15|Discriminación directa vs Indirecta vs Por asociación vs Por error|Directa;Indirecta;Por asociación;Por error|IG,ND LO 3/2007 y Ley 15/2022
+0|Sitúa a una persona en una posición menos favorable que otra comparable por razón protegida; incluye todo trato desfavorable ligado al embarazo o la maternidad.|Tanto el art. 8 LO 3/2007 como el art. 6 de la Ley 15/2022 (incluida la denegación de ajustes razonables) califican estos supuestos como discriminación directa.
+1|Una disposición, criterio o práctica aparentemente neutros ocasiona una desventaja particular a un colectivo sin finalidad legítima ni medios adecuados y necesarios.|La apariencia neutral de la norma combinada con su impacto desproporcionado caracteriza a la discriminación indirecta.
+2|Una persona o grupo recibe trato discriminatorio debido a su relación o vínculo con otra persona que posee una causa protegida.|El art. 6.2.a) de la Ley 15/2022 protege frente a perjuicios derivados del vínculo familiar o cercano con un tercero.
+3|Se produce un trato desfavorable fundado en una apreciación incorrecta acerca de las características de la propia persona discriminada.|El art. 6.2.b) de la Ley 15/2022 distingue el error sobre la propia persona frente al vínculo con un tercero.
+
+#c-firma-eidas|16|Firma simple vs Avanzada vs Cualificada vs Sello electrónico|Firma electrónica simple;Firma electrónica avanzada;Firma electrónica cualificada;Sello electrónico cualificado|EID,FIR Reglamento eIDAS y Ley 6/2020
+1|Está vinculada de manera única al firmante, permite identificarlo, se crea bajo su control con alto nivel de confianza y detecta cualquier modificación ulterior.|El art. 26 del Reglamento eIDAS enumera los cuatro requisitos técnicos de la firma electrónica avanzada.
+2|Firma avanzada creada mediante un dispositivo cualificado de creación de firma y basada en un certificado cualificado, con efecto jurídico equivalente a la manuscrita.|El art. 25.2 eIDAS otorga equivalencia legal con la firma manuscrita únicamente a la firma electrónica cualificada.
+3|Lo utiliza una persona jurídica para disfrutar de la presunción de integridad de los datos y de corrección de su origen.|Según los arts. 3 y 35 eIDAS, las personas físicas firman y las personas jurídicas sellan.
+0|No cumple todos los requisitos técnicos de la avanzada, pero no puede rechazarse como prueba en juicio solo por su formato electrónico.|El art. 25.1 eIDAS consagra el principio de no discriminación jurídica de cualquier firma electrónica por el mero hecho de ser electrónica.
+
+#c-arquitectura-hw|21|CISC vs RISC vs Harvard vs Von Neumann|CISC;RISC;Arquitectura Harvard;Arquitectura Von Neumann|CPU,ARCH arquitectura de computadores
+0|Repertorio extenso de instrucciones complejas de longitud variable, capaces de operar directamente entre registros y posiciones de memoria.|El enfoque CISC busca realizar más trabajo por instrucción a costa de decodificación y circuitería más complejas.
+1|Instrucciones sencillas de longitud fija y modelo carga-almacenamiento (load/store) pensado para maximizar la segmentación (pipeline).|En RISC solo las instrucciones de carga y almacenamiento acceden a memoria; las aritméticas operan entre registros.
+2|Dispone de memorias y buses físicamente independientes para instrucciones y para datos, permitiendo captar código y leer datos en el mismo ciclo.|La separación física evita el conflicto de acceso simultáneo propio de un bus único (muy usada también en cachés L1 separadas).
+3|Almacena programas y datos en un mismo espacio de memoria principal accesible a través de un bus compartido.|Esta arquitectura unificada es muy flexible, pero introduce el llamado cuello de botella de Von Neumann al competir código y datos por el bus.
+
+#c-estructuras|23|Pila (LIFO) vs Cola (FIFO) vs Tabla hash vs Árbol B|Pila (LIFO);Cola (FIFO);Tabla hash;Árbol B|DADS,ALG estructuras de datos
+0|Sigue la disciplina último en entrar, primero en salir; sustenta la gestión de marcos de activación de llamadas a subprogramas y el recorrido en profundidad.|Las operaciones básicas push y pop actúan siempre sobre el mismo extremo (la cima).
+1|Sigue la disciplina primero en entrar, primero en salir; coordina tareas pendientes, buffers de entrada/salida y recorridos en anchura (BFS).|Inserta por el final (enqueue) y extrae por el frente (dequeue) respetando estrictamente el orden de llegada.
+2|Transforma claves en índices de cubetas mediante una función de dispersión logrando búsquedas en tiempo medio constante O(1), sin preservar orden de claves.|Resulta óptima para búsquedas exactas por clave, pero inadecuada para recorridos ordenados por rango.
+3|Árbol equilibrado de alto factor de ramificación diseñado para reducir accesos a disco en índices de bases de datos y sistemas de ficheros.|Mantener muchas claves por nodo aprovecha cada bloque leído de almacenamiento secundario y soporta rangos ordenados.
+
+#c-nosql|25|SGBD Relacional vs Documental vs Clave-Valor vs Grafos|Relacional (SQL);Documental;Clave-Valor;Grafos|DB,NOSQL,MONGO,GRAPH familias de bases de datos
+0|Estructura los datos en tablas normalizadas con esquema definido, claves foráneas y transacciones ACID entre múltiples entidades.|El modelo relacional destaca cuando existen relaciones complejas, consultas ad hoc en SQL e integridad referencial estricta.
+1|Almacena registros autocontenidos en formato tipo JSON o BSON con esquema flexible, permitiendo estructuras anidadas e índices sobre sus campos.|Bases como MongoDB simplifican el almacenamiento de agregados heterogéneos sin obligar a múltiples uniones entre tablas.
+2|Asocia una clave única a un valor opaco ofreciendo lecturas y escrituras a latencia mínima, ideal para cachés y sesiones web.|Sacrifica consultas complejas por atributos secundarios a cambio de máxima sencillez y velocidad de acceso directo por clave.
+3|Representa entidades como nodos y conexiones tipadas como aristas con propiedades, agilizando consultas de caminos, dependencias y comunidades.|Recorrer relaciones de varios saltos resulta mucho más directo que encadenar múltiples JOIN recursivos en SQL.
+
+#c-normalizacion|31|1FN vs 2FN vs 3FN vs FNBC|1FN;2FN;3FN;FNBC|DB normalización relacional
+0|Exige que todos los atributos tomen valores atómicos indivisibles y elimina listas o grupos repetitivos dentro de una misma columna.|Es el requisito básico de toda relación: una celda no debe contener una lista separada por comas ni subtablas incrustadas.
+1|Partiendo de 1FN, elimina dependencias funcionales parciales de atributos no primos respecto a una parte propia de una clave candidata compuesta.|Solo puede incumplirse cuando la clave primaria está formada por dos o más columnas y un atributo depende únicamente de una de ellas.
+2|Partiendo de 2FN, elimina dependencias transitivas de atributos no primos respecto a la clave a través de otro atributo no primo.|Evita redundancias como guardar el nombre del municipio dependiendo del código postal cuando la clave de la tabla es el expediente.
+3|Refuerza la normalización exigiendo que el determinante de toda dependencia funcional no trivial sea obligatoriamente una superclave.|Corrige anomalías residuales de 3FN cuando existen varias claves candidatas compuestas que se solapan entre sí.
+
+#c-parametros-prog|32|Paso por valor vs Referencia vs Iteración vs Recursividad|Paso por valor;Paso por referencia;Iteración (bucle);Recursividad|JAVA,PY,CS fundamentos de programación
+0|El subprograma recibe una copia independiente del argumento y reasignar ese parámetro dentro del cuerpo no modifica la variable original del llamador.|Aísla la variable externa frente a reasignaciones locales, aunque copiar estructuras grandes puede tener coste adicional.
+1|El parámetro actúa como alias directo de la variable pasada por el llamador, de modo que reasignarlo altera la variable original al terminar.|En C# se declara explícitamente con ref/out; permite devolver múltiples resultados modificando variables externas.
+2|Repite instrucciones controladas por un contador o condición manteniendo constante el consumo de memoria de la pila de llamadas.|Suele ser más eficiente en memoria que la recursión profunda cuando no existe optimización de llamada de cola.
+3|Un subprograma se invoca a sí mismo sobre subproblemas más pequeños hasta alcanzar un caso base, apilando un marco de activación en cada llamada.|Si falta el caso base o no converge hacia él, se produce un desbordamiento de pila (stack overflow).
+
+#c-uml-diagramas|34|Casos de uso vs Clases vs Secuencia vs Estados (UML)|Casos de uso;Clases;Secuencia;Estados|UML diagramas UML 2.5.1
+0|Describe el alcance funcional del sistema mostrando actores externos y los objetivos o servicios que invocan, con relaciones include y extend.|Sirve para comunicar requisitos funcionales sin entrar todavía en la implementación interna.
+1|Diagrama estático que especifica atributos, métodos, visibilidad y relaciones de asociación, herencia, agregación o composición.|Constituye el plano estructural principal de un diseño orientado a objetos.
+2|Diagrama de comportamiento que ordena verticalmente en el tiempo los mensajes síncronos, asíncronos y retornos entre objetos o servicios.|Resulta idóneo para seguir el flujo exacto de una petición a través de varias capas o microservicios.
+3|Modela el ciclo de vida de un objeto individual, indicando sus situaciones posibles y los eventos o guardas que provocan cada transición.|Se usa habitualmente para expedientes, pedidos o conexiones con transiciones estrictamente válidas.
+
+#c-plataformas|35|JPA vs CDI vs Entity Framework Core vs .NET MAUI|JPA (Jakarta EE);CDI (Jakarta EE);Entity Framework Core (.NET);.NET MAUI|JEE,JPA,CDI,EF,MAUI plataformas empresariales
+0|Especificación estándar de Jakarta EE para persistencia objeto-relacional mediante entidades anotadas, EntityManager y consultas JPQL.|Desacopla la aplicación Java de proveedores concretos como Hibernate o EclipseLink.
+1|Estándar de Jakarta EE encargado de la inyección de dependencias con seguridad de tipos y la gestión del ciclo de vida contextual de beans.|Controla ámbitos como @RequestScoped o @ApplicationScoped sin instanciar dependencias manualmente.
+2|Marco ORM oficial del ecosistema .NET que traduce entidades C# a tablas relacionales y permite consultas fuertemente tipadas con LINQ.|Centraliza el acceso a datos mediante DbContext y gestiona migraciones de esquema.
+3|Marco multiplataforma de .NET orientado a construir interfaces nativas para Android, iOS, Windows y macOS a partir de un único proyecto compartido.|Evolución de Xamarin.Forms centrada en aplicaciones cliente multiplataforma, no en persistencia ni inyección Java.
+
+#c-xml-parsers|37|DOM vs SAX vs StAX vs XSLT|DOM;SAX;StAX;XSLT|XML,STAX procesamiento XML
+0|Construye en memoria el árbol completo de nodos del documento XML, permitiendo acceso aleatorio y edición a costa de mayor uso de RAM.|Recomendable para documentos pequeños o medianos que requieren navegación arbitraria o modificación estructural.
+1|Procesador secuencial de solo lectura dirigido por eventos (modelo push) que invoca callbacks del programa conforme avanza por el flujo XML.|Consume memoria mínima con ficheros muy grandes, pero el control del recorrido pertenece al analizador.
+2|Analizador de flujo secuencial bajo demanda (modelo pull) donde el código cliente solicita el siguiente evento cuando lo necesita.|Combina el bajo consumo de memoria del streaming con un flujo de control mucho más legible que SAX.
+3|Lenguaje declarativo basado en hojas de reglas para transformar un árbol XML de entrada en otro XML, HTML o texto.|No es una API imperativa de parseo, sino un motor de transformación por plantillas y expresiones XPath.
+
+#c-wcag-poir|38|WCAG: Perceptible vs Operable vs Comprensible vs Robusto|Perceptible;Operable;Comprensible;Robusto|WCAG,WCAG21 principios de accesibilidad
+0|Los componentes e información deben presentarse de formas que los usuarios puedan percibir, mediante texto alternativo, subtítulos y contraste adecuado.|Sin alternativas perceptibles, un usuario con discapacidad visual o auditiva pierde acceso al contenido.
+1|La navegación y controles deben funcionar con teclado, ofrecer tiempo suficiente, evitar destellos peligrosos y mantener un orden de foco lógico.|Un botón que solo responde al ratón o un diálogo que atrapa el foco incumplen este principio.
+2|El texto debe ser legible con idioma declarado, el comportamiento predecible y los formularios deben asistir claramente en la prevención y corrección de errores.|Asegura que la persona entienda tanto la información como el funcionamiento de la interfaz.
+3|El contenido debe ser suficientemente fiable para ser interpretado por una gran variedad de agentes de usuario y productos de apoyo mediante marcado y ARIA válidos.|Exponer correctamente nombre, función y estado de cada control garantiza compatibilidad con lectores de pantalla.
+
+#c-pruebas-sw|39|Pruebas unitarias vs Integración vs Regresión vs Aceptación|Unitarias;Integración;Regresión;Aceptación|TEST,JUNIT tipos de pruebas
+0|Validan de forma rápida y aislada la lógica de un componente o método concreto sustituyendo dependencias externas por dobles.|Aíslan el defecto en pocas líneas de código y forman la base de la pirámide de pruebas automatizadas.
+1|Comprueban que varios módulos, API o bases de datos colaboran correctamente respetando interfaces, transacciones y contratos reales.|Detectan fallos de comunicación, serialización o configuración que las pruebas unitarias aisladas no ven.
+2|Se reejecutan tras incorporar mejoras o corregir un error para confirmar que el resto del software no ha sufrido efectos secundarios indeseados.|Su automatización en integración continua (CI) evita que defectos ya resueltos reaparezcan en producción.
+3|Evaluación final frente a las necesidades de negocio y criterios acordados para decidir si el sistema es apto para su puesta en marcha.|Confirma que se construyó el sistema correcto desde la perspectiva del usuario o cliente.
+
+#c-admin-so|41|systemd vs journalctl vs cron vs PowerShell|systemd (systemctl);journalctl;cron (crontab);PowerShell|SYS,JOUR,CRON,PS administración de sistemas
+0|Controla el ciclo de vida de unidades y demonios en Linux moderno (start, stop, restart, enable, status).|Unifica la gestión de servicios, dependencias y objetivos de arranque del sistema.
+1|Permite consultar, filtrar por unidad o franja temporal y seguir en directo los eventos del diario binario de systemd.|Sustituye o complementa la búsqueda manual en ficheros planos de /var/log en distribuciones con systemd.
+2|Programa la ejecución periódica de órdenes o scripts en Linux especificando minuto, hora, día del mes, mes y día de la semana.|Ideal para tareas recurrentes sencillas gestionadas mediante crontab.
+3|Shell y lenguaje administrativo de Windows (y multiplataforma) que transmite objetos estructurados por tuberías en lugar de solo texto plano.|Permite filtrar y transformar propiedades de servicios, procesos o cuentas con cmdlets verbo-sustantivo.
+
+#c-nube-modelos|43|IaaS vs PaaS vs SaaS vs Contenedor|IaaS;PaaS;SaaS;Contenedor (Docker/OCI)|CLOUD,DINTRO,DOCKER nube y contenedores
+0|Suministra capacidad de cómputo virtual, redes y almacenamiento base; el organismo gestiona el sistema operativo invitado, parches y aplicaciones.|Según NIST SP 800-145 ofrece el máximo control sobre el entorno del SO sin comprar hardware físico.
+1|Aporta una plataforma gestionada de ejecución y despliegue donde el equipo aporta su código y configuración sin administrar el sistema operativo subyacente.|Reduce la carga operativa de parcheo del SO y facilita despliegues repetibles de aplicaciones.
+2|Proporciona una aplicación completa lista para consumir desde el navegador o cliente ligero, gestionada íntegramente por el proveedor.|El usuario únicamente configura parámetros de uso y administra sus propios datos y permisos de negocio.
+3|Empaqueta código y bibliotecas en una unidad ligera que comparte el núcleo del sistema anfitrión mediante aislamiento de procesos y recursos.|Arranca en milisegundos con menor sobrecarga que una máquina virtual completa al no virtualizar un núcleo separado.
+
+#c-gestion-red|44|Active Directory / GPO vs DHCP vs SNMP vs NTP|Active Directory / GPO;DHCP;SNMP;NTP|AD,GPO,DHCP,SNMP,NTP gestión de red local
+0|Gestiona identidades, unidades organizativas y políticas centralizadas de configuración y seguridad en dominios Windows.|Permite aplicar reglas uniformes a cientos de puestos desde el controlador de dominio mediante directivas de grupo.
+1|Automatiza el reparto temporal (concesión o lease) de direcciones IP, máscara, puerta de enlace y servidores DNS en la red local.|Evita conflictos por asignación manual y simplifica el alta de equipos en la subred.
+2|Recopila métricas de estado de switches, routers y servidores consultando objetos MIB y recibiendo notificaciones asíncronas (traps).|Es el protocolo clásico de monitorización de red; conviene usar SNMPv3 con autenticación y cifrado.
+3|Mantiene sincronizada la hora de servidores y dispositivos con referencias jerárquicas (estratos) de reloj.|Resulta crítico para correlacionar registros de auditoría, certificados y autenticación Kerberos.
+
+#c-cripto|45|Cifrado simétrico vs Asimétrico vs Hash vs Firma digital|Cifrado simétrico (AES);Cifrado asimétrico;Función hash;Firma digital|AESN,SIG,HMAC,RSA criptografía aplicada
+0|Utiliza una misma clave secreta compartida para cifrar y descifrar grandes volúmenes de datos con alta eficiencia computacional.|AES en modos autenticados (como GCM) protege confidencialidad e integridad de ficheros y canales TLS.
+1|Emplea un par de claves pública y privada vinculadas matemáticamente para establecer claves de sesión o intercambiar secretos sin canal previo.|Es órdenes de magnitud más lento que el simétrico, por lo que suele combinarse en esquemas híbridos.
+2|Genera una huella determinista e irreversible de longitud fija a partir de cualquier mensaje sin requerir clave secreta.|Permite comprobar integridad frente a alteraciones accidentales, pero por sí sola no identifica al autor.
+3|Cifra o firma el resumen criptográfico con la clave privada del emisor para verificar autenticidad, integridad y no repudio mediante la clave pública.|Combina función hash y criptografía asimétrica respaldada normalmente por un certificado digital.
+
+#c-conmutacion|46|Unicast vs Broadcast vs Multicast vs Anycast|Unicast;Broadcast;Multicast;Anycast|NETS,CF,V6AD modos de transmisión
+0|Comunicación dirigida de un único emisor a una única interfaz receptora concreta en la red.|Constituye el tráfico estándar de la mayoría de conexiones cliente-servidor en Internet.
+1|Envío de un paquete a todas las interfaces del dominio de difusión de la subred local; presente en IPv4 y reemplazado por multicast en IPv6.|Obliga a procesar la trama a todos los equipos del segmento, por lo que conviene acotar su tamaño.
+2|Transmisión de un flujo único que la red replica solo hacia los destinatarios suscritos a un grupo concreto.|Ahorra ancho de banda en difusión multimedia o protocolos de descubrimiento respecto a enviar múltiples unicast.
+3|Una misma dirección se anuncia desde varios nodos geográficos y el enrutamiento dirige cada petición al servidor topológicamente más cercano.|Muy empleado en servidores raíz DNS y redes de distribución de contenidos (CDN) para reducir latencia y dar resiliencia.
+
+#c-dns-registros|48|Registros DNS: A / AAAA vs CNAME vs MX vs PTR|A / AAAA;CNAME;MX;PTR|DNS,RR registros DNS RFC 1035
+0|Resuelve directamente un nombre de host hacia su dirección numérica IPv4 (A) o IPv6 (AAAA).|Es la traducción directa fundamental que necesita cualquier cliente antes de abrir la conexión IP.
+1|Asocia un nombre alias a otro nombre de dominio canónico, haciendo que herede sus resoluciones.|No debe coexistir con otros registros (como MX o NS) en la raíz (apex) de la zona DNS.
+2|Especifica qué servidores de correo aceptan mensajes para un dominio y con qué valor de prioridad numérica (menor número, mayor preferencia).|Sin registros MX válidos (ni fallback), el correo entrante no sabe a qué servidor SMTP entregarse.
+3|Asocia una dirección IP en la zona inversa (.in-addr.arpa o .ip6.arpa) con un nombre de dominio.|Muy utilizado en comprobaciones antispam de servidores de correo y diagnóstico de red.
+
+#c-equipos-lan|40|Hub vs Switch L2 vs Router L3 vs VLAN (802.1Q)|Hub (concentrador);Switch (capa 2);Router (capa 3);VLAN (IEEE 802.1Q)|LAN,ETH,VLAN,CF equipos y conmutación
+0|Dispositivo de capa física que repite la señal recibida por todos los demás puertos compartiendo un único dominio de colisión y de difusión.|Prácticamente obsoleto frente a conmutadores modernos por degradar el rendimiento con colisiones compartidas.
+1|Conmutador de capa de enlace que aprende direcciones MAC por puerto, creando un dominio de colisión independiente por puerto dentro del mismo dominio de difusión.|Reenvía tramas unicast únicamente hacia el puerto destino conocido, mejorando el rendimiento en Ethernet full-duplex.
+2|Encamina paquetes entre subredes IP distintas según su tabla de rutas y actúa como frontera que frena el tráfico de difusión (broadcast).|Conecta redes locales con otras subredes o con redes de área extensa (WAN) operando en capa de red.
+3|Divide lógicamente un mismo conmutador físico en múltiples dominios de difusión aislados añadiendo una etiqueta de 4 bytes en enlaces trunk.|Permite separar tráfico de usuarios, servidores y gestión sin duplicar equipamiento físico de conmutación.

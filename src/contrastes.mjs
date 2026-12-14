@@ -41,18 +41,28 @@ export function contrastes(ctx){
   if(!all.length)return
   const filtered=topic?all.filter(c=>c.t===topic):all
   const stats=ctx.p.duels||{}
-  dialog(topic?'Confundibles · '+topicLabel(topic):'Duelos de contraste',`
-   <p class="hint mb12">Distingue rápido conceptos parecidos que suelen confundirse en el examen. Cada ronda consta de hasta 8 decisiones con explicación inmediata del criterio diferencial.</p>
-   <div class="mb">${tick('duelTimed','Modo reflejos (medir tiempo y marca personal con ≥ 75 % de aciertos)',timedChoice)}</div>
-   <div class="list">
-   ${!topic&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos'+(stats.mixed.bestMs?' · mejor '+itime(stats.mixed.bestMs):''):'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
-   ${concat(filtered,c=>{
+  const renderList=(items,q='')=>{
+   const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   const key=norm(q).trim()
+   const visible=key?items.filter(c=>norm([c.title,topicLabel(c.t),...c.options].join(' ')).includes(key)):items
+   if(!visible.length)return empty('No hay duelos que coincidan con «'+q.trim()+'».')
+   return `${!topic&&!key&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos'+(stats.mixed.bestMs?' · mejor '+itime(stats.mixed.bestMs):''):'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
+   ${concat(visible,c=>{
     const s=stats[c.id]
     const sub=s?accurate(s.w,s.n)+' aciertos'+(s.bestMs?' · mejor '+itime(s.bestMs):''):c.options.join(' vs ')+' · '+quantity(c.items.length,'caso','casos')
     return item('ArrowLeftRight',c.title,sub,'startDuel',c.id,'sky')
-   })}
-   </div>`)
+   })}`
+  }
+  ctx._renderDuels=q=>{const box=document.getElementById('duelList');if(box)box.innerHTML=renderList(filtered,q)}
+  dialog(topic?'Confundibles · '+topicLabel(topic):'Duelos de contraste',`
+   <p class="hint mb12">Distingue rápido conceptos parecidos que suelen confundirse en el examen. Cada ronda consta de hasta 8 decisiones con explicación inmediata del criterio diferencial.</p>
+   <div class="mb">${tick('duelTimed','Modo reflejos (medir tiempo y marca personal con ≥ 75 % de aciertos)',timedChoice)}</div>
+   ${!topic&&filtered.length>8?`<div class="search mb12"><label class="sr" for="duelFilter">Filtrar duelos de contraste</label>${ic('Search')}<input type="search" id="duelFilter" placeholder="Filtrar por tema o concepto (${filtered.length} duelos)…" autocomplete="off"></div>`:''}
+   <div class="list" id="duelList">${renderList(filtered)}</div>`,!topic&&filtered.length>8)
  }
+ document.addEventListener('input',e=>{
+  if(e.target.id==='duelFilter')ctx._renderDuels?.(e.target.value)
+ })
  document.addEventListener('change',e=>{
   if(e.target.name==='duelTimed')timedChoice=e.target.checked
  })

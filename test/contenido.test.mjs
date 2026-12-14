@@ -90,9 +90,10 @@ test('Cuadernillos · claves, paginación, enlaces, temas y permutaciones de A/B
    }
  }
 })
-test('Contrastes TAI · cubren los cuatro bloques con fuentes verificadas y sin duplicados',()=>{
- assert.equal(contrasts.length,16)
- for(const b of '1234')assert.ok(contrasts.filter(c=>topics[c.t].block===b).length>=4)
+test('Contrastes TAI · cubren todos los temas y los cuatro bloques con fuentes verificadas y sin duplicados',()=>{
+ assert.equal(contrasts.length,38)
+ assert.equal(new Set(contrasts.map(c=>c.t)).size,34)
+ for(const b of '1234')assert.ok(contrasts.filter(c=>topics[c.t].block===b).length>=6)
  const prompts=new Set()
  for(const c of contrasts){
   assert.ok(c.items.length>=4,c.id)
