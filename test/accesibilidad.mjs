@@ -16,6 +16,7 @@ async function scan(width){
  }
  await review('Inicio')
  await hit('search');await loc('#globalSearch').fill('SQL');await review('Buscador global');await hit('close')
+ await p.keyboard.press('?');await review('Atajos de teclado');await hit('close')
  await hit('go','semana');await review('Agenda')
  await nav('temario');await review('Temario')
  await hit('tema','47');await review('Guía')
@@ -35,7 +36,9 @@ async function scan(width){
  await review('Supuesto');await hit('examPick',1)
  await hit('sendExam');await hit('finishExam');await review('Resultados')
  await nav('cuaderno');await review('Cuaderno')
+ await hit('newCard');await loc('#createCard textarea[name=q]').fill('Pregunta de prueba WCAG');await loc('#createCard textarea[name=answer]').fill('Respuesta de prueba');await submit('createCard')
  await hit('bookFilter','cards');await hit('importCards');await review('Importar tarjetas');await hit('close')
+ await loc('[data-do=editCard]').first().click();await review('Editar tarjeta');await hit('close')
  await nav('progreso');await review('Progreso')
  await nav('fuentes');await review('Fuentes')
  await hit('go','convocatoria');await review('Convocatoria')
@@ -50,7 +53,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 30 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
+ console.log('Revisados 32 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

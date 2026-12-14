@@ -24,6 +24,12 @@ async function diagnostic(width){
     await hit('conf',2)
     await snap('pregunta')
    }
+   if(i===1){
+    await p.keyboard.press('ArrowRight')
+    assert.equal((await state()).run.conf,2)
+    await p.keyboard.press('ArrowLeft')
+    assert.equal((await state()).run.conf,1)
+   }
    if(i===2){await hit('blank')}
    else if(i===3){await p.keyboard.press(String(pos+1));await p.keyboard.press('Enter')}
    else{await hit('choose',pos);await hit('answer')}
@@ -58,6 +64,9 @@ async function diagnostic(width){
  assert.equal((await state()).seen[missed].open,true)
  await hit('go','hoy')
  await nav('progreso');await check('progreso');await snap('progreso')
+ assert.ok((await body()).includes('Actividad · últimas 4 semanas'))
+ assert.ok((await body()).includes('Patrón de errores'))
+ assert.ok((await body()).includes('Concepto'))
  await nav('practica');await hit('start','short');assert.equal((await state()).run.ids.length,5)
  await hit('quitRun')
  await nav('temario')
@@ -141,6 +150,18 @@ async function library(width){
  assert.ok(tsvText.includes('¿Qué filtra HAVING?\tGrupos tras GROUP BY'))
  assert.ok(tsvText.includes('¿Qué hace DISTINCT?\tElimina duplicados'))
  assert.ok(tsvText.includes('\'=CMD()\tFórmula neutralizada'))
+ await loc('[data-do=editCard]').first().click()
+ await loc('#editCardForm textarea[name=q]').fill('¿La etiqueta <b> se edita bien?')
+ await submit('editCardForm')
+ assert.ok((await body()).includes('¿La etiqueta <b> se edita bien?'))
+ assert.equal((await state()).own.length,4)
+ await loc('[data-do=deleteCardAsk]').first().click()
+ await hit('deleteCard')
+ assert.equal((await state()).own.length,3)
+ await p.keyboard.press('?')
+ await loc('#modal-title').filter({hasText:'Atajos de teclado'}).waitFor()
+ assert.match(await body(),/Simulacro y examen/i)
+ await hit('close')
  await p.keyboard.press('Control+k')
  await loc('#globalSearch').waitFor({state:'visible'})
  await loc('#globalSearch').fill('HAVING')
@@ -188,6 +209,14 @@ async function simulation(width){
  await p.keyboard.press(String(key+1))
  await p.keyboard.press('ArrowRight')
  assert.equal((await state()).exam.pos,1)
+ await p.keyboard.press('m')
+ assert.equal((await state()).exam.flags['4'][1],true)
+ await p.keyboard.press('m')
+ assert.equal((await state()).exam.flags['4'][1],false)
+ await p.keyboard.press('1')
+ assert.equal((await state()).exam.answers['4'][1],0)
+ await p.keyboard.press('Backspace')
+ assert.equal((await state()).exam.answers['4'][1],-1)
  await hit('leaveExam')
  await loc('#modal [data-do=go]').click()
  await reload()
@@ -196,6 +225,8 @@ async function simulation(width){
  await hit('jump',20);await hit('examPick',0)
  await hit('sendExam');await hit('finishExam')
  await check('resultados');await snap('resultado')
+ assert.ok((await body()).includes('Estrategia de respuesta y penalización'))
+ assert.ok((await body()).includes('Preguntas señaladas con duda (1)'))
  const done=await state()
  assert.equal(done.exam,null)
  assert.equal(done.history[0].scores.T.raw,2/3)
@@ -320,6 +351,7 @@ async function labProfile(width){
  }
  assert.equal((await state()).lab.mixed.n,5)
  await nav('practica');await hit('duels')
+ await loc('#duelFilter').fill('HAVING')
  await loc('[name=duelTimed]').check()
  await hit('startDuel','c-sql-where-having')
  for(let i=0;i<4;i++){

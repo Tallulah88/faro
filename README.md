@@ -2,7 +2,7 @@
 
 Faro es una plataforma local, privada y autocontenida para preparar oposiciones con rigor documental y métodos de estudio basados en evidencia cognitiva.
 
-El núcleo de Faro (`src/`) es **neutro e independiente de cualquier convocatoria**: gestiona la planificación semanal, el motor de memoria espaciada adaptativa, las sesiones de recuperación activa, los duelos de contraste discriminativo, el buscador global instantáneo (`Ctrl+K`), el cuaderno de errores con importación en lote y exportación TSV compatible con Anki, la impresión limpia de guías/apuntes, el mapa de dominio, los hitos reales y las copias de seguridad validadas con aviso periódico. Cada oposición se desarrolla como un paquete independiente bajo `paquetes/`.
+El núcleo de Faro (`src/`) es **neutro e independiente de cualquier convocatoria**: gestiona la planificación semanal, el motor de memoria espaciada adaptativa, las sesiones de recuperación activa con barra de progreso por ítem y microdescansos, los duelos de contraste discriminativo con filtro rápido, el buscador global instantáneo (`Ctrl+K`) y atajos de teclado (`?`), el cuaderno de errores con creación/edición/borrado, importación en lote y exportación TSV compatible con Anki, la impresión limpia de guías/apuntes, el mapa de dominio, el calendario de actividad de 28 días, el patrón de causas de error, los hitos reales y las copias de seguridad validadas con aviso periódico. Cada oposición se desarrolla como un paquete independiente bajo `paquetes/`.
 
 La edición actual incorpora como primer y único programa **Técnicos Auxiliares de Informática de la Administración del Estado (TAI · ingreso libre 2026, código 1188, INAP)** en [`paquetes/tai-1188-li-2026/`](paquetes/tai-1188-li-2026/).
 
@@ -10,8 +10,9 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 
 * **34 guías didácticas** estructuradas por bloques del Anexo V (`BOE-A-2026-24839`) con enlaces directos a textos oficiales consolidados y documentación técnica.
 * **1.050 actividades didácticas propias**: 680 preguntas tipo test (20 por tema, con 3 reservadas por tema para simulacros inéditos), 170 tarjetas de recuerdo libre (5 por tema) y 8 supuestos prácticos completos (200 preguntas, 4 por ruta, combinando el bloque II con III o IV).
-* **16 duelos de contraste (64 casos discriminativos)** sobre trampas y confundibles habituales de los cuatro bloques, con modo entrenamiento y modo reflejos cronometrado.
+* **38 duelos de contraste (152 casos discriminativos)** cubriendo el **100 % de los 34 temas oficiales** de los cuatro bloques, con filtro en vivo, modo entrenamiento y modo reflejos cronometrado.
 * **Laboratorio de cálculo paramétrico** con 8 familias verificadas (subredes IPv4, bits y capacidad, discos y copias, redes y transmisión, CPU y memoria virtual, SQL y agregación, evaluación de IA, trazas Python y reto combinado) y modo contrarreloj opcional.
+* **Simulacros con analizador de estrategia de riesgo y penalización**: precisión sobre contestadas, umbral de equilibrio (−1/3 → 25 %), coste de penalización y saldo neto en preguntas señaladas con duda (`M`), además de navegación completa por teclado.
 * **Archivo histórico del INAP** (7 cuadernillos / 5 exámenes base de 2021 a 2025): hoja de respuestas, corrección exacta con anulaciones y reservas, visor local verificado por SHA-256 sin redistribuir enunciados, **663 explicaciones didácticas independientes**, avisos de vigencia normativa y recuperación a ciegas de fallos históricos.
 * **Comprobador de vigencia de 50 fuentes públicas** desde Windows sin enviar ningún dato de estudio.
 
