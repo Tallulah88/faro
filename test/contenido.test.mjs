@@ -5,7 +5,7 @@ import {content} from '../scripts/datos.mjs'
 test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
  const expected=[9,6,9,10].flatMap((n,i)=>Array.from({length:n},(_,j)=>String(i+1)+(j+1)%10))
  assert.deepEqual(Object.keys(topics).sort(),expected.sort())
- assert.equal(bank.length,1050)
+ assert.equal(bank.length,1100)
  assert.equal(new Set(bank.map(q=>q.q.toLowerCase().replace(/\s+/g,' '))).size,bank.length)
  for(const [id,t] of Object.entries(topics)){
   assert.ok(t.scope.length>=45,id)
@@ -19,10 +19,10 @@ test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
  }
 })
 test('Los supuestos mezclan el bloque común y la ruta en las 20 principales',()=>{
- assert.equal(Object.keys(cases).length,8)
+ assert.equal(Object.keys(cases).length,10)
  for(const route of ['3','4']){
   const list=Object.values(cases).filter(c=>c.route===route)
-  assert.equal(list.length,4)
+  assert.equal(list.length,5)
   assert.equal(list.filter(c=>c.hold).length,1)
   for(const c of list){
    const qs=bank.filter(q=>q.cs===c.id)

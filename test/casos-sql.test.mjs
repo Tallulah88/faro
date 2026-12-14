@@ -90,3 +90,23 @@ test('Becas · LEFT JOIN con COALESCE, HAVING, AVG con NULL, NOT EXISTS, ventana
  assert.equal(30*100/(30+10)+' %',solution('p3d-24'))
  db.close()
 })
+test('Sede electrónica · LEFT JOIN con plazo, HAVING, COUNT con NULL, DISTINCT, WebRTC, ML y JS',()=>{
+ const db=new DatabaseSync(':memory:')
+ db.exec(`CREATE TABLE Tramite(cod TEXT PRIMARY KEY, canal TEXT, plazo_dias INTEGER);
+ CREATE TABLE Registro(id INTEGER PRIMARY KEY, tramite TEXT NOT NULL REFERENCES Tramite(cod), sede TEXT, dias INTEGER, estado TEXT);`)
+ for(const line of D.cases['3e'].context.split('\n')){
+  if(/^T\d /.test(line))db.prepare('INSERT INTO Tramite VALUES(?,?,?)').run(...line.split(' '))
+  if(/^30\d /.test(line))db.prepare('INSERT INTO Registro VALUES(?,?,?,?,?)').run(...line.split(' ').map(v=>v==='NULL'?null:v))
+ }
+ const format=rs=>rs.map(r=>'('+r.join(',')+')').join(', ')
+ assert.equal(format(values(db,sql('p3e-1'))),solution('p3e-1'))
+ assert.deepEqual(values(db,sql('p3e-2')),[['BCN']])
+ assert.equal(solution('p3e-2'),'Solo BCN')
+ assert.equal(values(db,"SELECT COUNT(*), COUNT(dias) FROM Registro WHERE tramite='T1'")[0].join(' y '),solution('p3e-3'))
+ assert.equal(values(db,sql('p3e-4')).flat().join(' y '),solution('p3e-4'))
+ assert.equal(45*1000/1500,Number(solution('p3e-14')))
+ assert.equal(`${72*100/(72+18)} % y ${72*100/(72+28)} %`,solution('p3e-16'))
+ assert.equal(String([8,12,14,4,6,9].filter(x=>x>=8&&x<=12).reduce((a,b)=>a+b,0)),solution('p3e-19'))
+ assert.equal(String(values(db,"SELECT COUNT(DISTINCT sede) FROM Registro WHERE estado='RES' AND dias < 10")[0][0]),solution('p3e-21'))
+ db.close()
+})

@@ -78,6 +78,13 @@ test('La práctica respeta filtros, ritmo, errores, aplazadas y material reserva
  p.marks[q0.id].paused=false
  assert.deepEqual(makeQueue(D,p,{type:'stars',day,count:5}),[q0])
  assert.deepEqual(makeQueue(D,p,{type:'errors',day}),[q0])
+ assert.deepEqual(makeQueue(D,p,{type:'urgent',day}),[q0])
+ const q1=D.bank.find(q=>q.t==='11'&&q.k==='q'&&!q.hold&&q.id!==q0.id)
+ record(p,q1,2,0,15000,day) // fallo sin alta confianza -> en errors pero no en urgent
+ assert.deepEqual(makeQueue(D,p,{type:'urgent',day}),[q0])
+ const freshTopic=makeQueue(D,p,{type:'unseen',topic:'11',kind:'q',count:50,day})
+ assert.equal(freshTopic.length,15)
+ assert.ok(freshTopic.every(q=>!p.seen[q.id]&&!q.hold))
  const list=makeQueue(D,p,{type:'topic',topic:'11',kind:'q',count:50,day})
  assert.equal(list.length,17)
  assert.ok(list.every(q=>q.k==='q'&&q.t==='11'&&!q.hold))
