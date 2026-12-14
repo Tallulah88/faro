@@ -41,7 +41,8 @@ export async function windowTest(browser,width=1366,height=850,options={}){
   const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
   if(over>1)await snap('exceso-'+label)
   assert.ok(over<2,`${label} a ${width}px, sobran ${over} píxeles${String.fromCharCode(10)}`)
-  assert.ok(!/(undefined|NaN|\\u0000)/.test(await body()),label+' valor sin resolver')
+  const visible=(await body()).replaceAll('undefined, NaN e Infinity quedan fuera de la gramática.','')
+  assert.ok(!/(undefined|NaN|\\u0000|\u0000)/.test(visible),label+' valor sin resolver')
  }
  const reload=async()=>{await p.reload();await check('recarga')}
  const start=async(id,timing='normal')=>{

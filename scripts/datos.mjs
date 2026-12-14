@@ -68,7 +68,23 @@ export function content(){
      add({id:(cs?'p':'q')+t+'-'+i,t:topic,k:cs?'p':'q',q,a:[a,b,c,d],why,src,cs:cs?.id,hold:cs?cs.hold:(i>=10&&i<=12)})
    })
  }
+ const notes={}
+ for(const file of files('comentarios')){
+   const id=file.slice('comentarios-'.length,-4)
+   const h=papers[id]
+   assert(h?.base===id && !h.map && !notes[id],'Modelo base desconocido')
+   const group=notes[id]={}
+   lines(file,p=>{
+     assert.equal(p.length,3,'Posición, referencia y comentario')
+     const [pos,src,why]=p,ix=Number(pos)-1
+     assert(Number.isInteger(ix)&&/[abcd]/.test(h.key[ix]||'')&&!group[ix],'Posición incorrecta, anulada o repetida')
+     for(const ref of src.split(' ')[0].split(','))assert(refs[ref],'Fuente desconocida '+ref)
+     assert(why.length>=48,'Comentario insuficiente')
+     group[ix]={src,why}
+   })
+   assert.equal(Object.keys(group).length,h.key.replaceAll('X','').length,'Comentarios incompletos '+file)
+ }
  const evidence=[]
  lines('evidencia.txt',p=>{assert.equal(p.length,4);evidence.push(p)})
- return {cfg,refs,sources,papers,topics,bank,cases,evidence,watched:Object.keys(json('monitor'))}
+ return {cfg,refs,sources,papers,topics,bank,cases,evidence,notes,watched:Object.keys(json('monitor'))}
 }

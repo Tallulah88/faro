@@ -2470,5 +2470,237 @@
  "IANA6": {
   "label": "IANA · Direcciones de uso especial en IPv6",
   "url": "https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml"
+ },
+ "DNIZ": {
+  "label": "Dirección General de la Policía · Chip del DNI electrónico",
+  "url": "https://www.dnielectronico.es/PortalDNIe/PRF1_Cons02.action?pag=REF_240"
+ },
+ "CUANT": {
+  "label": "Ministerio para la Transformación Digital · Estrategia de Tecnologías Cuánticas 2025–2030",
+  "url": "https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_ministro/2025/04/2025-04-24/EstrategiaTecnologiasCuanticas_compressed_24_04.pdf#page=73"
+ },
+ "KG": {
+  "label": "Kimball Group · Dimensiones relacionadas",
+  "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/outrigger-dimension/"
+ },
+ "RBT": {
+  "label": "Universidad de Edimburgo · Árboles equilibrados",
+  "url": "https://opencourse.inf.ed.ac.uk/sites/default/files/2024-09/iads2425-lecture9.pdf#page=9"
+ },
+ "MSTSQL": {
+  "label": "Microsoft SQL Server · DENY",
+  "url": "https://learn.microsoft.com/es-es/sql/t-sql/statements/deny-transact-sql?view=sql-server-ver17"
+ },
+ "MSSAM": {
+  "label": "Microsoft · Ensamblados en .NET",
+  "url": "https://learn.microsoft.com/es-es/dotnet/standard/assembly/"
+ },
+ "OT": {
+  "label": "OneTrust · Automatización y privacidad",
+  "url": "https://www.onetrust.com/es/blog/tareas-que-los-expertos-en-privacidad-deben-automatizar/"
+ },
+ "MACEX": {
+  "label": "Apple · Formatos de disco",
+  "url": "https://support.apple.com/es-us/guide/disk-utility/dsku19ed921c/mac"
+ },
+ "WINFS": {
+  "label": "Microsoft · Sistemas de archivos de Windows",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison/"
+ },
+ "GPOWER": {
+  "label": "Microsoft · Directivas granulares de contraseña",
+  "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies"
+ },
+ "SPS": {
+  "label": "Cisco · Aprendizaje de direcciones MAC",
+  "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/cdp-lldp-mac-udld/cdp-lldp-mac-udld-configuration-guide/c-configure-mac.html"
+ },
+ "CCNCL": {
+  "label": "CCN-STIC 821 · Anexo V, buenas prácticas",
+  "url": "https://www.ccn-cert.cni.es/gl/pdf/guias/series-ccn-stic/800-guia-esquema-nacional-de-seguridad/534-ccn-stic-821-normas-de-seguridad-en-el-ens-anexo-v/file.html#page=6"
+ },
+ "TIA942": {
+  "label": "TIA · Estándar de centros de datos",
+  "url": "https://tiaonline.org/wp-content/uploads/dlm_uploads/2021/01/TIA-942-Standard_OnePager-230615.pdf#page=2"
+ },
+ "GUARD": {
+  "label": "CCN-STIC 807 · Criptología de empleo en el ENS",
+  "url": "https://www.ccn-cert.cni.es/es/800-guia-esquema-nacional-de-seguridad/513-ccn-stic-807-criptologia-de-empleo-en-el-ens/file.html#page=47"
+ },
+ "BLE": {
+  "label": "Bluetooth SIG · Bluetooth Low Energy",
+  "url": "https://www.bluetooth.com/bluetooth-le-primer/"
+ },
+ "GTAIL": {
+  "label": "GNU Coreutils · Seguimiento con tail",
+  "url": "https://www.gnu.org/software/coreutils/manual/html_node/tail-invocation.html"
+ },
+ "TENSOR": {
+  "label": "TensorFlow · Primeros pasos con Python",
+  "url": "https://www.tensorflow.org/tutorials/quickstart/beginner.html"
+ },
+ "LOGNET": {
+  "label": "Microsoft · Registro en C# con ILogger",
+  "url": "https://learn.microsoft.com/es-es/dotnet/core/extensions/logging"
+ },
+ "ASYN": {
+  "label": "Microsoft · Tipos devueltos en operaciones asíncronas",
+  "url": "https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/async-return-types"
+ },
+ "FETCHMD": {
+  "label": "MDN · API Fetch",
+  "url": "https://developer.mozilla.org/es/docs/Web/API/Fetch_API/Using_Fetch"
+ },
+ "GHPR": {
+  "label": "GitHub · Pull requests",
+  "url": "https://docs.github.com/es/pull-requests/reference/pull-requests"
+ },
+ "GHACT": {
+  "label": "GitHub · Sintaxis de flujos de trabajo",
+  "url": "https://docs.github.com/es/actions/reference/workflows-and-actions/workflow-syntax"
+ },
+ "GFETCH": {
+  "label": "Git · fetch",
+  "url": "https://git-scm.com/docs/git-fetch.html"
+ },
+ "GSYS": {
+  "label": "Git · Estructura del repositorio",
+  "url": "https://git-scm.com/docs/gitrepository-layout"
+ },
+ "FWL": {
+  "label": "Red Hat · Seguridad de red en RHEL 8",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/securing_networks/index"
+ },
+ "RPF": {
+  "label": "Linux Kernel 6.2 · Parámetros de red",
+  "url": "https://docs.kernel.org/6.2/networking/ip-sysctl.html"
+ },
+ "RCLOG": {
+  "label": "Red Hat · Protección y auditoría en RHEL 8",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/security_hardening/index"
+ },
+ "WALL": {
+  "label": "Microsoft · Reglas de firewall de Windows",
+  "url": "https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/netsh-advfirewall"
+ },
+ "GTAR": {
+  "label": "GNU · Manual de tar",
+  "url": "https://www.gnu.org/software/tar/manual/html_node/index.html"
+ },
+ "DHU": {
+  "label": "Microsoft · Instalación de Active Directory Domain Services",
+  "url": "https://learn.microsoft.com/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+ },
+ "ADREP": {
+  "label": "Microsoft · Diagnóstico de problemas de replicación de AD",
+  "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+ },
+ "WCP": {
+  "label": "Microsoft · Copy-Item",
+  "url": "https://learn.microsoft.com/es-es/powershell/module/microsoft.powershell.management/copy-item"
+ },
+ "IPMAN": {
+  "label": "Linux · Manual de ip-route",
+  "url": "https://www.man7.org/linux/man-pages/man8/ip-route.8.html"
+ },
+ "CISCOH": {
+  "label": "Cisco IOS 15 · Agente de retransmisión DHCP",
+  "url": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/15-s/dhcp-15-s-book.pdf#page=151"
+ },
+ "JITVM": {
+  "label": "Oracle · Compilación dinámica en la JVM",
+  "url": "https://docs.oracle.com/en/graalvm/jdk/20/docs/reference-manual/java/compiler/"
+ },
+ "NVD": {
+  "label": "NIST · National Vulnerability Database",
+  "url": "https://nvd.nist.gov/general"
+ },
+ "SPW": {
+  "label": "Spring Boot · Ejecución con Maven",
+  "url": "https://docs.spring.io/spring-boot/maven-plugin/run.html"
+ },
+ "PHARM": {
+  "label": "INCIBE · Glosario de ciberseguridad",
+  "url": "https://www.incibe.es/sites/default/files/contenidos/guias/doc/guia_glosario_ciberseguridad_2021.pdf#page=61"
+ },
+ "CTERM": {
+  "label": "IBM · Terminación del bus",
+  "url": "https://www.ibm.com/support/pages/sites/default/files/inline-files/%24FILE/IBM%20TS4500%20Introduction%20and%20Planning%20Guide_2.pdf#page=216"
+ },
+ "LRA": {
+  "label": "Red Hat · Gestión de volúmenes lógicos en RHEL 8",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_logical_volumes/index"
+ },
+ "WNET": {
+  "label": "Microsoft · Cuentas de usuario en Active Directory",
+  "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage-user-accounts-in-windows-server"
+ },
+ "DEFEDA": {
+  "label": "TIA · Diccionario técnico de infraestructura",
+  "url": "https://standards.tiaonline.org/standards_/committees/documents/2017-02_TIA_Working_Dictionary.pdf#page=22"
+ },
+ "PID": {
+  "label": "PAe · Catálogo SCSP",
+  "url": "https://administracionelectronica.gob.es/ctt/resources/Soluciones/223/Descargas/Catalogo%20Servicios%20de%20Verificacion%20y%20consulta%20de%20Datos%20SCSP.pdf"
+ },
+ "HTMLSTD": {
+  "label": "WHATWG · Sintaxis de HTML",
+  "url": "https://html.spec.whatwg.org/multipage/syntax.html"
+ },
+ "PCP": {
+  "label": "IEEE 802.1 · Definición del código de prioridad",
+  "url": "https://www.ieee802.org/1/files/public/docs2022/cj-congdon-dot1q-types-yang-0922-v01.pdf#page=3"
+ },
+ "RADIX": {
+  "label": "Open Data Structures · Radix sort",
+  "url": "https://opendatastructures.org/versions/edition-0.1/ods-cpp.pdf#page=200"
+ },
+ "REDS": {
+  "label": "Cisco · Glosario de redes",
+  "url": "https://www.cisco.com/E-Learning/bulk/public/celc/SECL_10/media/glossary.pdf#page=32"
+ },
+ "XSS": {
+  "label": "OWASP · Prevención de XSS",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+ },
+ "DERIV": {
+  "label": "Database System Concepts · Notación E-R",
+  "url": "https://codex.cs.yale.edu/avi/db-book/Previous-editions/db5/slide-dir/ch7.pdf#page=84"
+ },
+ "BASAR": {
+  "label": "Universidad de Maryland, Baltimore County · Bus del sistema",
+  "url": "https://userpages.cs.umbc.edu/chang/cs431.f09/cs431week3.pdf#page=1"
+ },
+ "SSD": {
+  "label": "IBM Redbooks · Memoria de estado sólido",
+  "url": "https://www.redbooks.ibm.com/redpapers/pdfs/redp4842.pdf#page=16"
+ },
+ "CACHEL": {
+  "label": "Intel · Jerarquía de cachés",
+  "url": "https://www.intel.com/content/dam/www/public/us/en/documents/white-papers/cache-allocation-technology-white-paper.pdf#page=8"
+ },
+ "GRID": {
+  "label": "Git · Modelo de datos",
+  "url": "https://git-scm.com/docs/gitdatamodel"
+ },
+ "GRR": {
+  "label": "NIST · Estrategia voraz",
+  "url": "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+ },
+ "ADSYS": {
+  "label": "Docker Hub · Nombres de repositorios",
+  "url": "https://docs.docker.com/docker-hub/repos/create/"
+ },
+ "NETW": {
+  "label": "Microsoft · CLR",
+  "url": "https://learn.microsoft.com/es-es/dotnet/standard/clr"
+ },
+ "COLTYPE": {
+  "label": "ODBMS · Colecciones en ODMG 2.0",
+  "url": "https://www.odbms.org/odmg-standard/reading-room/odmg-2-0-a-standard-for-object-storage/"
+ },
+ "RH8": {
+  "label": "Red Hat · Gestión de red en RHEL 8",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_networking/index"
  }
 }

@@ -39,6 +39,7 @@ function rawCard(k,part,h){
 }
 function reviewExamRow(e,side,row,i,part){
  const h=historical(e.paper),ix=part.offset+i
+ const expl=h?D.notes[h.base]?.[h.map?.[ix]??ix]:null
  const it=e.parts[side][i],q=h?null:qBy[it.id]
  const t=h?h.topics[ix]:q.t
  const flag=e.flags[side][i],status={right:'Acierto',wrong:'Fallo',blank:'En blanco',spare:'Reserva sin puntuar',void:'Anulada'}
@@ -52,6 +53,7 @@ function reviewExamRow(e,side,row,i,part){
  <p>Tu respuesta · ${result}${q&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
  ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
  ${q?`<p class="pre">${esc(q.why)}</p>${citation(q)}`:src}
+ ${expl?`<div class="note mt12 faro-why"><b>Explicación didáctica de Faro</b><p class="mt8">${esc(expl.why)}</p>${citation(expl)}</div>`:''}
  <div class="between wrap mt8">${lesson}${q?markTools(q):row.scored&&t!=='X0'?link('Anotar el motivo','note','t'+t,'PencilLine'):''}</div>
  ${q&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
  </article>`

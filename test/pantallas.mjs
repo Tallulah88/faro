@@ -327,8 +327,36 @@ async function collision(){
  await close()
  console.log('✓ Una segunda pestaña no sobrescribe cambios nuevos de la otra')
 }
+async function commentary(width){
+ const {p,hit,loc,body,nav,submit,drop,check,close,snap}=await windowTest(browser,width)
+ const id=width>500?'25B':'25A',h=D.papers[id]
+ const route=id==='25A'?'4':'3'
+ await nav('simulacros');await hit('examIntro',id);await drop('timing','free')
+ await submit('beginExam')
+ assert.equal(await loc('.faro-why').count(),0)
+ await hit('examPick',1)
+ await hit('compare');await hit('route',route)
+ await hit('sendExam');await hit('finishExam')
+ await hit('scoreFilter','all')
+ const rows=loc('#exam-review .reviewrow')
+ assert.equal(await rows.count(),110)
+ const text=await rows.allInnerTexts()
+ for(let i=0;i<text.length;i++){
+    const ix=route==='4'&&i>=85?i+25:i
+    if(h.key[ix]==='X'){
+       assert.ok(!text[i].includes('Explicación didáctica'))
+       continue
+    }
+    const note=D.notes[h.base][h.map?.[ix]??ix]
+    assert.ok(text[i].includes(note.why),id+' '+i+' '+text[i].slice(-256))
+ }
+ await check('comentarios del original');await rows.first().scrollIntoViewIfNeeded()
+ await snap('comentario')
+ await close()
+ console.log('✓ Comentarios después de entregar, correspondencia modelo '+id+' y ruta '+route,width)
+}
 // Entrada de la suite
-const scenarios={diagnostic,library,simulation,official,labProfile,clock,collision}
+const scenarios={diagnostic,library,simulation,official,commentary,labProfile,clock,collision}
 try{
  for(const [name,fn] of Object.entries(scenarios)){
    if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue
