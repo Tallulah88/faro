@@ -1,0 +1,32 @@
+{
+  "id": "tai-1188-li-2026",
+  "name": "Técnicos Auxiliares de Informática de la Administración del Estado",
+  "short": "TAI",
+  "code": "1188",
+  "access": "Ingreso libre",
+  "group": "C1",
+  "reviewed": "2026-12-14",
+  "deadline": "2026-12-29",
+  "minutes": 120,
+  "countT": 80,
+  "countP": 20,
+  "reserves": 5,
+  "penalty": 3,
+  "floor": 0.3,
+  "blocks": [
+    "Estado y Administración electrónica",
+    "Tecnología básica",
+    "Desarrollo de sistemas",
+    "Sistemas y comunicaciones"
+  ],
+  "routes": {
+    "3": "II + III · Desarrollo",
+    "4": "II + IV · Sistemas"
+  },
+  "weights": [
+    22,
+    16,
+    21,
+    21
+  ]
+}
