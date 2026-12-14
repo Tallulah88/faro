@@ -2702,5 +2702,305 @@
  "RH8": {
   "label": "Red Hat · Gestión de red en RHEL 8",
   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_networking/index"
+ },
+ "CE26": {
+  "label": "BOE · Análisis de las reformas de la Constitución",
+  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-1978-31229#analisis"
+ },
+ "NTDD": {
+  "label": "BOE · NTI de digitalización de documentos",
+  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2011-13168"
+ },
+ "NTSTD": {
+  "label": "BOE · NTI de catálogo de estándares",
+  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2012-13501"
+ },
+ "SCSPV": {
+  "label": "PAe · Catálogo de servicios digitales, edición de 2018",
+  "url": "https://administracionelectronica.gob.es/pae_Home/dam/jcr%3A736d93af-5aef-457c-bad8-f5496ffa1734/Catalogo-servicios-administracion-digital-version-2018.pdf#page=40"
+ },
+ "HEN": {
+  "label": "Android · Wi-Fi HAL",
+  "url": "https://source.android.com/docs/core/connect/wifi-hal"
+ },
+ "LNXF": {
+  "label": "Linux Foundation · Estándar de jerarquía del sistema de archivos",
+  "url": "https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html"
+ },
+ "GNUF": {
+  "label": "GNU · Manual de Coreutils",
+  "url": "https://www.gnu.org/software/coreutils/manual/html_node/index.html"
+ },
+ "JG": {
+  "label": "JanusGraph · Base de datos de grafos",
+  "url": "https://janusgraph.org/"
+ },
+ "OSTEP": {
+  "label": "Universidad de Wisconsin · Sistemas operativos",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+ },
+ "TRIG": {
+  "label": "Microsoft · CREATE TRIGGER en SQL Server",
+  "url": "https://learn.microsoft.com/es-es/sql/t-sql/statements/create-trigger-transact-sql?view=sql-server-ver17"
+ },
+ "SQLPROC": {
+  "label": "Microsoft · Procedimientos almacenados",
+  "url": "https://learn.microsoft.com/es-es/sql/relational-databases/stored-procedures/stored-procedures-database-engine?view=sql-server-ver17"
+ },
+ "LNET": {
+  "label": "Microsoft · Lenguajes de .NET",
+  "url": "https://dotnet.microsoft.com/es-es/languages"
+ },
+ "DPINV": {
+  "label": "Microsoft · Principios de arquitectura",
+  "url": "https://learn.microsoft.com/dotnet/architecture/modern-web-apps-azure/architectural-principles"
+ },
+ "JQ": {
+  "label": "jQuery · Biblioteca de JavaScript",
+  "url": "https://jquery.com/"
+ },
+ "RACI": {
+  "label": "UK Cabinet Office · Matriz de responsabilidades",
+  "url": "https://assets.publishing.service.gov.uk/media/69c15da17e02b81c0d1c7682/20.47_CO_Contract_Management_Playbook_Final_Web.pdf#page=50"
+ },
+ "DDOG": {
+  "label": "Datadog · Observabilidad",
+  "url": "https://www.datadoghq.com/monitoring/cloud-observability/"
+ },
+ "ESXI": {
+  "label": "VMware · Hipervisores",
+  "url": "https://www.vmware.com/topics/hypervisor"
+ },
+ "ORAMAN": {
+  "label": "Oracle 11g · Catálogo de recuperación",
+  "url": "https://docs.oracle.com/cd/E25178_01/backup.1111/e10642/rcmcatdb.htm"
+ },
+ "JAMF": {
+  "label": "Jamf · Introducción a Jamf Now",
+  "url": "https://support.jamf.com/en/articles/10631322-get-started-with-jamf-now"
+ },
+ "PLEN": {
+  "label": "TIA · Definición de plenum",
+  "url": "https://standards.tiaonline.org/standards_/committees/documents/2017-02_TIA_Working_Dictionary.pdf#page=36"
+ },
+ "H245": {
+  "label": "UIT-T · Recomendación H.245",
+  "url": "https://www.itu.int/rec/T-REC-H.245"
+ },
+ "FCAPS": {
+  "label": "UIT-T · X.700",
+  "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-X.700-199209-I%21%21PDF-E&lang=s&type=items#page=7"
+ },
+ "WG": {
+  "label": "WireGuard · Descripción técnica",
+  "url": "https://www.wireguard.com/"
+ },
+ "QSFP": {
+  "label": "Cisco · Módulos de 40 Gbit/s",
+  "url": "https://www.cisco.com/c/en/us/td/docs/interfaces_modules/transceiver_modules/installation/note/OL_24862.html"
+ },
+ "MACSEC": {
+  "label": "IEEE 802.1AE · MACsec",
+  "url": "https://1.ieee802.org/security/802-1ae/"
+ },
+ "DEX": {
+  "label": "Android · Formato DEX",
+  "url": "https://source.android.com/docs/core/runtime/dex-format"
+ },
+ "MAGER": {
+  "label": "PAe · MAGERIT",
+  "url": "https://administracionelectronica.gob.es/pae_Home/pae_Documentacion/pae_Metodolog/pae_Magerit.html"
+ },
+ "ANALY": {
+  "label": "Red Hat · SELinux en RHEL 8",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/using_selinux/index"
+ },
+ "AGL": {
+  "label": "Angular · Enlace bidireccional",
+  "url": "https://angular.dev/guide/templates/two-way-binding"
+ },
+ "AGDATE": {
+  "label": "Angular · DatePipe",
+  "url": "https://angular.dev/api/common/DatePipe"
+ },
+ "AGTEST": {
+  "label": "Angular · Pruebas",
+  "url": "https://angular.dev/guide/testing"
+ },
+ "REGEX": {
+  "label": "MDN · Clases de caracteres en expresiones regulares",
+  "url": "https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes"
+ },
+ "DOTPACK": {
+  "label": "Microsoft · dotnet package add",
+  "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-add"
+ },
+ "EFC": {
+  "label": "Microsoft · Consultas asíncronas con EF Core",
+  "url": "https://learn.microsoft.com/en-us/ef/core/querying/async"
+ },
+ "JAX": {
+  "label": "Oracle · wsimport en JDK 10",
+  "url": "https://docs.oracle.com/javase/10/tools/wsimport.htm"
+ },
+ "J11REM": {
+  "label": "Oracle · Herramientas retiradas del JDK",
+  "url": "https://docs.oracle.com/en/java/javase/26/migrate/removed-tools-components.html"
+ },
+ "SSVI": {
+  "label": "Microsoft · CREATE VIEW",
+  "url": "https://learn.microsoft.com/es-es/sql/t-sql/statements/create-view-transact-sql?view=sql-server-ver17"
+ },
+ "SSTOP": {
+  "label": "Microsoft · TOP en Transact-SQL",
+  "url": "https://learn.microsoft.com/es-es/sql/t-sql/queries/top-transact-sql?view=sql-server-ver17"
+ },
+ "SSC": {
+  "label": "Microsoft · DBCC CHECKIDENT",
+  "url": "https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-checkident-transact-sql?view=sql-server-ver16"
+ },
+ "NUNIT": {
+  "label": "NUnit · TestFixture",
+  "url": "https://docs.nunit.org/articles/nunit/writing-tests/attributes/testfixture.html"
+ },
+ "POSTM": {
+  "label": "Postman · Cuerpo de una petición",
+  "url": "https://learning.postman.com/docs/use/send-requests/create-requests/parameters/"
+ },
+ "PRET": {
+  "label": "Prettier · Formateo de código",
+  "url": "https://prettier.io/docs/"
+ },
+ "SNOS": {
+  "label": "MDN · Tipos MIME y cabecera nosniff",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/MIME_types"
+ },
+ "OSW": {
+  "label": "Universidad de Wisconsin · Planificación de CPU",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf#page=7"
+ },
+ "SCCN": {
+  "label": "CCN-CERT · SAT de Internet",
+  "url": "https://www.ccn-cert.cni.es/es/documentos-publicos/1306-sat-de-internet/file.html#page=10"
+ },
+ "PSGET": {
+  "label": "Microsoft · PowerShell y Get-Service",
+  "url": "https://learn.microsoft.com/es-es/powershell/module/microsoft.powershell.management/get-service"
+ },
+ "SQLIV": {
+  "label": "OWASP · Prevención de inyección SQL",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+ },
+ "HOST": {
+  "label": "Debian · Manual de hostname",
+  "url": "https://manpages.debian.org/unstable/hostname/domainname.1.en.html"
+ },
+ "WADS": {
+  "label": "Microsoft · New-ADReplicationSite",
+  "url": "https://learn.microsoft.com/powershell/module/activedirectory/new-adreplicationsite"
+ },
+ "CVLAN": {
+  "label": "Cisco · Configuración de puertos de acceso",
+  "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/26-x/command_reference/b_26x_9600_cr/layer_2_3_commands.pdf#page=148"
+ },
+ "VTL": {
+  "label": "AWS · Biblioteca virtual de cintas",
+  "url": "https://docs.aws.amazon.com/storagegateway/latest/tgw/managing-virtual-tapes-vtl.html"
+ },
+ "M365": {
+  "label": "Microsoft · Envío de correo desde aplicaciones",
+  "url": "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365"
+ },
+ "SSPORT": {
+  "label": "Microsoft · Conexión al motor de datos",
+  "url": "https://learn.microsoft.com/es-es/sql/sql-server/connect-to-database-engine?view=sql-server-ver17"
+ },
+ "IIS": {
+  "label": "Microsoft IIS · Administración con AppCmd",
+  "url": "https://learn.microsoft.com/en-us/iis/get-started/getting-started-with-iis/getting-started-with-appcmdexe"
+ },
+ "CDMA": {
+  "label": "UIT-T · Acceso múltiple y secuencias de código",
+  "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-J.222.1-200707-I%21%21PDF-E&lang=s&type=items#page=21"
+ },
+ "RISK": {
+  "label": "NIST SP 800-30 · Evaluación de riesgos",
+  "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final"
+ },
+ "CGN": {
+  "label": "RFC 6888 · NAT de operador",
+  "url": "https://www.rfc-editor.org/rfc/rfc6888.html"
+ },
+ "HTCOOK": {
+  "label": "RFC 6265 · Cookies HTTP",
+  "url": "https://www.rfc-editor.org/rfc/rfc6265.html"
+ },
+ "TOOM": {
+  "label": "RFC 6585 · Códigos de estado HTTP adicionales",
+  "url": "https://www.rfc-editor.org/rfc/rfc6585.html"
+ },
+ "JWT": {
+  "label": "RFC 7519 · JSON Web Token",
+  "url": "https://www.rfc-editor.org/rfc/rfc7519.html"
+ },
+ "VPLS": {
+  "label": "RFC 4762 · Virtual Private LAN Service",
+  "url": "https://www.rfc-editor.org/rfc/rfc4762.html"
+ },
+ "RSA": {
+  "label": "RFC 8017 · Criptografía RSA",
+  "url": "https://www.rfc-editor.org/rfc/rfc8017.html"
+ },
+ "GCH": {
+  "label": "Git · cherry-pick",
+  "url": "https://git-scm.com/docs/git-cherry-pick"
+ },
+ "GCL": {
+  "label": "Git · clone",
+  "url": "https://git-scm.com/docs/git-clone"
+ },
+ "MVNP": {
+  "label": "Apache Maven · Modelo de proyectos",
+  "url": "https://maven.apache.org/pom.html"
+ },
+ "OIN": {
+  "label": "Oracle Database 19c · INSTR",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/INSTR.html"
+ },
+ "AESDIR": {
+  "label": "DOUE · Directiva 2016/2102 en el BOE",
+  "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-82305"
+ },
+ "MDXS": {
+  "label": "MDN · Operador de expansión",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+ },
+ "SQLAL": {
+  "label": "Microsoft · Error 4511 de SQL Server",
+  "url": "https://learn.microsoft.com/en-us/sql/relational-databases/errors-events/database-engine-events-and-errors-4000-to-4999?view=sql-server-2017"
+ },
+ "CTG": {
+  "label": "ISO/IEC/IEEE 24765 · Vocabulario de ingeniería de software",
+  "url": "https://www.cse.msu.edu/~cse435/Handouts/Standards/IEEE24765.pdf#page=67"
+ },
+ "HELIX2": {
+  "label": "BMC · Versiones de Helix ITSM",
+  "url": "https://webapps.bmc.com/support/faces/az/prodallversions.xhtml?seqid=340560"
+ },
+ "HDDP": {
+  "label": "Universidad de Wisconsin · Latencia en discos magnéticos",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf#page=8"
+ },
+ "CPUINST": {
+  "label": "OpenStax · Organización de sistemas informáticos",
+  "url": "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization"
+ },
+ "RSPA": {
+  "label": "Angular · Validación de patrones",
+  "url": "https://angular.dev/api/forms/Validators"
+ },
+ "RAR": {
+  "label": "Datadog · APM",
+  "url": "https://docs.datadoghq.com/getting_started/application/"
  }
 }

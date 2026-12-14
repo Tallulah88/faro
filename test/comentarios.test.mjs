@@ -27,3 +27,28 @@ test('Las dos versiones de 2025 conservan la referencia correcta tras permutar l
  assert.match(notes['25A'][0].src,/57\.1/)
  assert.match(notes['25A'][papers['25B'].map[0]].src,/9\.3/)
 })
+
+test('Extraordinario · comprobación de posiciones, conversiones y alternativas con datos sintéticos',()=>{
+ const group=notes['25E']
+ assert.equal(Object.keys(group).length,135)
+ // Dos caracteres iniciales, otras coincidencias en las posiciones 5 y 14.
+ const input='xoryor1234567or'
+ const starts=[...input.matchAll(/or/g)].map(m=>m.index+1)
+ assert.deepEqual(starts,[2,5,14])
+ assert.match(group[39].why,new RegExp('empieza en '+starts.filter(n=>n>=3)[1]))
+ assert.equal(2**4-1,15)
+ assert.equal(32-Math.ceil(Math.log2(100+2)),25)
+ assert.equal(Number('013')==13,true)
+ assert.equal(Number('013')==='013',false)
+ assert.match(group[93].why,/AS TotalExpedientes/)
+})
+test('El patrón telefónico distingue búsqueda parcial de validación completa',()=>{
+ // Clase de caracteres reducida al conjunto equivalente. Únicamente cadenas de prueba.
+ const source=String.raw`[+34|]*[ -]*3\d{8}`
+ const partial=new RegExp(source),strict=new RegExp('^'+source+'$')
+ const samples=['600000000','600 000 000','+34 600000000','+34600000000']
+ assert.deepEqual(samples.map(v=>partial.test(v)),[false,false,false,true])
+ assert.deepEqual(samples.map(v=>strict.test(v)),[false,false,false,false])
+ assert.equal(samples[3].length-partial.exec(samples[3])[0].length,2)
+ assert.match(notes['25E'][106].why,/coincidencia completa/)
+})
