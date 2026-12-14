@@ -32,6 +32,10 @@ export function validDB(data,db){
   if(p.drills!==undefined){
    assert(object(p.drills)&&integer(p.drills.n)&&integer(p.drills.w,p.drills.n))
    if(p.drills.daily!==undefined)assert(object(p.drills.daily)&&Object.entries(p.drills.daily).every(([k,v])=>/^\d+$/.test(k)&&+k<100000&&integer(v,50)))
+   if(p.drills.items!==undefined){
+    const dids=new Set((data.drills||[]).map(d=>d.id))
+    assert(object(p.drills.items)&&Object.entries(p.drills.items).every(([k,v])=>dids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.due,100000)&&integer(v.gap,365)&&integer(v.last,100000)&&typeof v.open==='boolean'))
+   }
   }
   const s=p.settings
   if(s.weekdays!==undefined)assert(Array.isArray(s.weekdays)&&s.weekdays.length===s.days&&s.weekdays.every((n,i)=>integer(n,6)&&(!i||n>s.weekdays[i-1])))

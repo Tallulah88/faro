@@ -42,13 +42,17 @@ export function estudio(ctx){
    due:[{type,count:25},'Repasos pendientes'],errors:[{type,count:15},'Recuperación de fallos'],stars:[{type,count:18},'Guardadas'],
    topic:[{type,topic:t,kind:'q',count:20},t?'Test · '+topicLabel(t):'Test'],flash:[{type:'topic',topic:t,kind:'f',count:10},t?'Tarjetas · '+topicLabel(t):'Recuerdo libre'],
    block:[{type:'custom',block:t,count:15,kind:'q'},'Test · Bloque '+roman[+t-1]],dueTopic:[{type:'due',topic:t,count:20},'Repaso del tema'],
-   recent:[{type:'recent',count:12,kind:'q'},'Refuerzo tras exámenes']
+   recent:[{type:'recent',count:12,kind:'q'},'Refuerzo tras exámenes'],
+   urgent:[{type:'urgent',count:15},'Fallos de hipercorrección'],
+   unseen:[{type:'unseen',count:15,kind:'q'},'Preguntas inéditas']
   }
   const [opts,name]=config[type];startSet(opts,name)
  }
  const actionCard=(name,caption,icon,fn,x='',c='',label='Empezar')=>`<button class="card action-card" ${act(fn,x)}>${deco(icon,c)}<h3>${esc(name)}</h3><span class="hint">${esc(caption)}</span><span class="link">${esc(label)} ${ic('ArrowRight',17)}</span></button>`
  views.practica=()=>{
   const due=getDue(ctx.bank,ctx.p).length
+  const urgentCount=ctx.bank.filter(q=>ctx.p.seen[q.id]?.urgent&&!ctx.p.marks[q.id]?.paused).length
+  const unseenCount=ctx.bank.filter(q=>q.k==='q'&&!q.hold&&!ctx.p.seen[q.id]&&!ctx.p.exposed?.[q.id]&&!ctx.p.marks[q.id]?.paused).length
   return heading('Práctica','Elige la tarea según el tiempo y lo que quieras recuperar.',btn('Sesión de hoy','start','daily','main','Play'))+continueExam()+activeRun()+`
   <div class="thirds mb">
   ${actionCard('Repasos de hoy',due?due+' actividades pendientes. Hasta 25 por tanda.':'Sin repasos vencidos. Puedes adelantar con un test a medida.','Repeat2',due?'start':'filterCustom',due?'due':'','',due?'Repasar':'Elegir temas')}
@@ -59,6 +63,7 @@ export function estudio(ctx){
   ${actionCard('Mis errores',pending()?pending()+' actividades para volver a intentar.':'Aquí se reunirán los fallos para practicarlos de nuevo.','NotebookPen',pending()?'start':'go',pending()?'errors':'cuaderno','sand',pending()?'Corregir':'Ver cuaderno')}
   ${slot('examPractice')}
   ${actionCard('Sesión breve','Hasta cinco preguntas de tu cola adaptativa.','Coffee','start','short','sky','Tengo 5 minutos')}
+  ${urgentCount?actionCard('Fallos de hipercorrección',urgentCount+' '+(urgentCount===1?'error cometido':'errores cometidos')+' estando seguro. Corregirlos aporta el mayor retorno de memoria.','CircleAlert','start','urgent','rose','Corregir ahora'):actionCard('Explorar inéditas',unseenCount?unseenCount+' preguntas de test aún sin explorar del banco activo.':'Ya has explorado todas las preguntas de test activas.','Compass',unseenCount?'start':'filterCustom',unseenCount?'unseen':'','',unseenCount?'Probar nuevas':'Elegir filtro')}
   </div>
   <section class="card" id="custom">${sectionHead('Práctica a medida')}
   <form id="personalizar" class="stack g16"><div class="split g16">
@@ -185,7 +190,7 @@ export function estudio(ctx){
   <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
   ${breakNote}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
-  <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${ctx.topicDuelLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
+  <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${ctx.topicDuelLink?.(next)||''}${ctx.topicDrillLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
   ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
   </div>`
  }

@@ -73,7 +73,7 @@ export function ajustes(ctx){
    <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd><span>Elegir opción de respuesta o categoría de contraste</span></li>
    <li><kbd>←</kbd> / <kbd>→</kbd><span>Ajustar nivel de confianza (Al azar / Con dudas / Lo sé)</span></li>
    <li><kbd>Espacio</kbd><span>Mostrar opciones ocultas o girar tarjeta de recuerdo</span></li>
-   <li><kbd>Intro</kbd><span>Comprobar respuesta y pasar a la siguiente</span></li>
+   <li><kbd>Intro</kbd><span>Comprobar respuesta (también en Memoria exacta) y avanzar</span></li>
   </ul></div>
   ${slot('extraShortcuts')}
  </div>`,true)

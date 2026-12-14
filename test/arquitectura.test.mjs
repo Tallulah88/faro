@@ -114,9 +114,12 @@ test('Núcleo · memoria exacta opcional, normalización, reto diario determinis
  assert.deepEqual(dailyDrillSet(data.drills,20800,2).map(x=>x.id),dailyDrillSet(data.drills,20800,2).map(x=>x.id))
  const db=initDB(data),p=db.users[0].state
  assert.ok(learningMilestones(data,p,20800).some(x=>x.id==='drills'))
- p.drills={n:4,w:3,daily:{20800:2}}
+ p.drills={n:4,w:3,daily:{20800:2},items:{r1:{n:2,w:2,due:20803,gap:3,last:20800,open:false},r2:{n:2,w:1,due:20801,gap:1,last:20800,open:true}}}
  p.daily[20800]={n:0,ok:0,ms:0,due:0,remembered:0,confidence:[0,0,0],right:[0,0,0],labs:0,official:0,drills:4}
  assert.deepEqual(parseBackup(data,JSON.stringify(db)),db)
+ p.drills.items.inexistente={n:1,w:1,due:20801,gap:1,last:20800,open:false}
+ assert.throws(()=>parseBackup(data,JSON.stringify(db)))
+ delete p.drills.items.inexistente
  p.drills.w=9
  assert.throws(()=>parseBackup(data,JSON.stringify(db)))
 })

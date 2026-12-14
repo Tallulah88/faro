@@ -66,7 +66,7 @@ export function seguimiento(ctx){
   return heading('Cuaderno','Los fallos siguen abiertos hasta que recuperes la respuesta en otro día, sin marcarla al azar.',`<div class="row no-print">${btn('Imprimir','printPage','','','Printer')}${btn('Crear tarjeta','newCard','','main','Plus')}</div>`)+
   `<div class="row mb no-print">${concat(Object.entries(tabs),([id,title])=>chip(title+' · '+(sets[id].length+(id==='notes'?topicNotes.length:0)),'bookFilter',id,id===k))}</div>
   ${k==='errors'?slot('bookErrors'):''}
-  ${['errors','stars'].includes(k)&&sets[k].length?`<div class="row mb12 no-print">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}</div>`:''}
+  ${['errors','stars'].includes(k)&&sets[k].length?`<div class="row mb12 no-print">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}${k==='errors'&&sets.errors.some(q=>ctx.p.seen[q.id]?.urgent)?btn('Solo hipercorrección ('+sets.errors.filter(q=>ctx.p.seen[q.id]?.urgent).length+')','start','urgent','soft','CircleAlert'):''}</div>`:''}
   ${k==='cards'?`<div class="row mb12 no-print">${btn('Importar en lote','importCards','','soft','FileUp')}${sets.cards.length?btn('Exportar TSV (Anki)','exportCards','','','Download'):''}</div>`:''}
   ${hasAny?`<div class="split g12 mb12 no-print"><div class="search"><label class="sr" for="bookSearch">Buscar en el cuaderno</label>${ic('Search')}<input type="search" id="bookSearch" placeholder="Filtrar por texto o nota…" value="${esc(ctx.filters.bookQ||'')}"></div><div><label class="sr" for="bookTopicSel">Filtrar por tema</label><select id="bookTopicSel" name="bookTopic"><option value="">Todos los temas</option>${concat(topicIds,t=>`<option value="${esc(t)}" ${bookTopic===t?'selected':''}>${esc(topicLabel(t))}</option>`)}</select></div></div>`:''}
   <div class="stack" id="book-list">${renderBookList()}</div>`
@@ -163,10 +163,21 @@ export function seguimiento(ctx){
   <section class="card">${sectionHead('Repasos previstos')}${progressForecast()}<p class="dim mt12">Hoy incluye atrasos. El resto de fechas puede cambiar en función de tus respuestas.</p>
   <div class="mt row">${link('Ajustar el plan','go','ajustes','SlidersHorizontal')}</div></section>
   <section class="card">${sectionHead('Confianza y precisión')}
-  ${concat(confLabels,(name,i)=>{
-   const n=addUp(all,d=>d.confidence[i]),hits=addUp(all,d=>d.right[i])
-   return `<div class="between mb8 mt12"><b>${name}</b><span class="dim">${accurate(hits,n)} · ${pct(hits,n)}</span></div>${bar(hits,n,i===2&&hits<n?'warn':'')}`
-  })}<p class="dim mt12">Solo test de práctica con respuesta marcada. Si fallas al estar seguro, revisa la regla antes de repetir.</p></section>
+  ${(()=>{
+   const ns=confLabels.map((_,i)=>addUp(all,d=>d.confidence[i]))
+   const hs=confLabels.map((_,i)=>addUp(all,d=>d.right[i]))
+   const urgentCount=ctx.bank.filter(q=>ctx.p.seen[q.id]?.urgent&&!ctx.p.marks[q.id]?.paused).length
+   let diag='<p class="dim mt12">Solo test de práctica con respuesta marcada. A partir de 5 respuestas por nivel verás aquí un diagnóstico de calibración bajo riesgo.</p>'
+   if(ns[2]>=5&&hs[2]/ns[2]<0.8){
+    diag=`<div class="note rose mt12 small"><b>Alerta de exceso de confianza:</b> cuando marcas «Lo sé» aciertas el ${pct(hs[2],ns[2])}. Conviene revisar la regla antes de arriesgar en el examen.${urgentCount?`<div class="mt8">${link('Practicar '+urgentCount+' fallos de hipercorrección','start','urgent','ArrowRight')}</div>`:''}</div>`
+   }else if(ns[1]>=5){
+    const acc1=hs[1]/ns[1]
+    diag=acc1>=0.45?`<div class="note tint mt12 small"><b>Calibración útil bajo duda:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}, con margen amplio sobre el equilibrio del 25 % de una penalización típica de 1/3.</div>`:
+     acc1<0.3?`<div class="note sand mt12 small"><b>Precaución bajo duda:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}. Descarta al menos dos opciones antes de arriesgar o déjala en blanco.</div>`:
+     `<div class="note mt12 small"><b>Calibración ajustada:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}. Tachar distractores antes de elegir consolidará tu ventaja sobre el 25 %.</div>`
+   }
+   return concat(confLabels,(name,i)=>`<div class="between mb8 mt12"><b>${name}</b><span class="dim">${accurate(hs[i],ns[i])} · ${pct(hs[i],ns[i])}</span></div>${bar(hs[i],ns[i],i===2&&hs[i]<ns[i]?'warn':'')}`)+diag
+  })()}</section>
   ${activityHeatmap(day)}
   ${mistakeSummary()}
   ${slot('compare')}
