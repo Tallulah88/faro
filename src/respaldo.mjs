@@ -88,7 +88,17 @@ export function validDB(data,db){
    assert(integer(e.pos,e.parts[e.side].length-1))
   }
   for(const h of p.history)assert(object(h)&&integer(h.day,100000)&&text(h.name,200)&&one(h.route,['',...Object.keys(cfg.routes)])&&typeof h.paper==='string'&&(!h.paper||Object.hasOwn(data.papers,h.paper))&&integer(h.spent,1e14)&&integer(h.stamp,1e14)&&object(h.scores)&&Object.values(h.scores).every(x=>object(x)&&Number.isFinite(x.raw)&&integer(x.n)&&integer(x.right)&&integer(x.wrong)&&integer(x.blank)&&x.n===x.right+x.wrong+x.blank&&Math.abs(x.raw-(x.right-x.wrong/cfg.penalty))<0.00001))
-  if(p.audit)assert(validAudit(data,p.audit))
+  if(p.audit){
+    if(!validAudit(data,p.audit)){
+      const former=data.previousAudits?.find(watched=>validAudit({watched},p.audit))
+      assert(former)
+      for(const id of data.watched)if(!former.includes(id))p.audit.items.push({id,result:'error'})
+      p.audit.items=p.audit.items.filter(x=>data.watched.includes(x.id))
+      // Un informe previo no verifica el texto de una sede que ha cambiado.
+      for(const x of p.audit.items)if(x.id==='sede'&&x.result==='igual')x.result='error'
+    }
+    assert(validAudit(data,p.audit))
+  }
  }
  return db
 }

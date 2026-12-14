@@ -1981,7 +1981,7 @@
  },
  "SSDF": {
   "label": "NIST · Marco de desarrollo seguro de software",
-  "url": "https://csrc.nist.gov/pubs/sp/800/218/final"
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf"
  },
  "OW": {
   "label": "OWASP · Buenas prácticas de desarrollo seguro",
@@ -2081,7 +2081,7 @@
  },
  "CLOUD": {
   "label": "NIST SP 800-145 · Modelos de nube",
-  "url": "https://csrc.nist.gov/pubs/sp/800/145/final"
+  "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf"
  },
  "SMTP": {
   "label": "RFC 5321 · SMTP",
@@ -2125,7 +2125,7 @@
  },
  "INCIDENT": {
   "label": "NIST SP 800-61r3 · Respuesta a incidentes",
-  "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+  "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf"
  },
  "SIG": {
   "label": "NIST FIPS 186-5 · Firma digital",
@@ -3002,5 +3002,224 @@
  "RAR": {
   "label": "Datadog · APM",
   "url": "https://docs.datadoghq.com/getting_started/application/"
+ },
+ "CL15": {
+  "label": "BOE · Especificaciones de Cl@ve de 2015",
+  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2015-14215"
+ },
+ "L56": {
+  "label": "BOE · Ley 56/2007",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-22440",
+  "date": "21/12/2024",
+  "anchors": {
+   "1": "a1",
+   "2": "a2",
+   "3": "a3",
+   "4": "a4",
+   "5": "a5",
+   "6": "a6",
+   "7": "a7",
+   "8": "a8"
+  }
+ },
+ "EIDAN": {
+  "label": "PAe · Nodo eIDAS",
+  "url": "https://administracionelectronica.gob.es/ctt/eidas/infoadicional"
+ },
+ "FLYNN": {
+  "label": "LLNL · Computación paralela y clasificación de Flynn",
+  "url": "https://hpc-tutorials.llnl.gov/parallel_comp/"
+ },
+ "M2SYS": {
+  "label": "Kingston · SSD y formatos M.2",
+  "url": "https://www.kingston.com/es/ssd/ssd-faq"
+ },
+ "TREE234": {
+  "label": "Dartmouth · Árboles 2-3-4",
+  "url": "https://www.cs.dartmouth.edu/~albertoq/cs10/slides/Day10.pdf#page=13"
+ },
+ "NDK": {
+  "label": "Android · Native Development Kit",
+  "url": "https://developer.android.com/ndk"
+ },
+ "MATT": {
+  "label": "Matisse Software · Base de datos de objetos",
+  "url": "https://www.matisse.com/"
+ },
+ "MET3": {
+  "label": "PAe · Técnicas y prácticas de Métrica v3",
+  "url": "https://administracionelectronica.gob.es/pae_Home/dam/jcr%3Ada7d91fa-d6bd-467c-be32-a72e27c603b3/METRICA_V3_Tecnicas.pdf"
+ },
+ "ORADML": {
+  "label": "Oracle 19c · Tipos de sentencias SQL",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/Types-of-SQL-Statements.html"
+ },
+ "RAZOR": {
+  "label": "Microsoft · Razor en ASP.NET Core",
+  "url": "https://learn.microsoft.com/aspnet/core/mvc/views/razor"
+ },
+ "XHTML": {
+  "label": "W3C · XHTML 1.0 Strict",
+  "url": "https://www.w3.org/2010/04/xhtml10-strict.html"
+ },
+ "MOUS": {
+  "label": "MDN · Evento mouseover",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/mouseover_event"
+ },
+ "ATAG": {
+  "label": "W3C · Accesibilidad de herramientas de autor",
+  "url": "https://www.w3.org/WAI/standards-guidelines/atag/"
+ },
+ "SUBV": {
+  "label": "Apache Subversion · Control de versiones",
+  "url": "https://subversion.apache.org/"
+ },
+ "FRJ": {
+  "label": "Cisco · Tramas jumbo",
+  "url": "https://www.cisco.com/c/en/us/td/docs/routers/asr9000/software/24xx/interfaces/configuration/guide/b-interfaces-hardware-component-cg-asr9000-24xx/configuring-ethernet-interfaces.pdf#page=12"
+ },
+ "POD": {
+  "label": "Podman · Motor de contenedores",
+  "url": "https://podman.io/"
+ },
+ "POE": {
+  "label": "IEEE 802.3bt · Alimentación sobre Ethernet",
+  "url": "https://ieee802.org/3/bt/"
+ },
+ "LUCIA": {
+  "label": "CCN-CERT · LUCIA",
+  "url": "https://www.ccn-cert.cni.es/es/guias-de-acceso-publico-ccn-stic/1399-ccn-stic-845a-lucia-manual-de-usuario/file.html#page=7"
+ },
+ "CADES": {
+  "label": "PAe · Formatos de firma electrónica",
+  "url": "https://firmaelectronica.gob.es/ciudadanos/cosas-deberias-saber/formatos-firma"
+ },
+ "LORA": {
+  "label": "LoRa Alliance · LoRaWAN y LPWAN",
+  "url": "https://lora-alliance.org/lorawan-for-developers/"
+ },
+ "EMMA": {
+  "label": "CCN-CERT · EMMA",
+  "url": "https://www.ccn-cert.cni.es/es/series-ccn-stic/guias/series-ccn-stic/1000-procedimientos-de-empleo-seguro/6059-ccn-stic-1105-procedimiento-de-empleo-seguro-emma/file.html#page=4"
+ },
+ "MONIT": {
+  "label": "Dell · Resoluciones QHD y paneles",
+  "url": "https://www.dell.com/en-us/shop/computer-monitors/ar/everyday-monitors/appref%3Dqhd-2560-x-1440-screen-resolution"
+ },
+ "RSTP": {
+  "label": "IEEE 802.1w · Reconfiguración rápida",
+  "url": "https://www.ieee802.org/1/pages/802.1w.html"
+ },
+ "SWIF": {
+  "label": "Apple · SwiftUI",
+  "url": "https://developer.apple.com/xcode/swiftui/"
+ },
+ "HIB": {
+  "label": "Hibernate ORM",
+  "url": "https://hibernate.org/orm/"
+ },
+ "QWEB": {
+  "label": "Universidad de Lisboa · QualWeb",
+  "url": "https://qualweb.di.fc.ul.pt/evaluator/about"
+ },
+ "SSR": {
+  "label": "Angular · Renderizado en servidor",
+  "url": "https://angular.dev/guide/ssr"
+ },
+ "CXF": {
+  "label": "Apache CXF · WSDL a Java",
+  "url": "https://cxf.apache.org/docs/wsdl-to-java.html"
+ },
+ "JAXB": {
+  "label": "Jakarta XML Binding",
+  "url": "https://jakarta.ee/specifications/xml-binding/"
+ },
+ "MERC": {
+  "label": "Mercurial · Control de versiones",
+  "url": "https://www.mercurial-scm.org/"
+ },
+ "ZTIME": {
+  "label": "Java SE 17 · LocalDateTime",
+  "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/LocalDateTime.html"
+ },
+ "WSSEC": {
+  "label": "OASIS · WS-Security para SOAP",
+  "url": "https://docs.oasis-open.org/wss/v1.1/wss-v1.1-errata-SOAPMessageSecurity.htm"
+ },
+ "ITEX": {
+  "label": "NuGet · Paquete iText",
+  "url": "https://www.nuget.org/packages/itext/"
+ },
+ "NULCS": {
+  "label": "C# · Tipos de valor anulables",
+  "url": "https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/nullable-value-types"
+ },
+ "CORS": {
+  "label": "MDN · Acceso entre orígenes",
+  "url": "https://developer.mozilla.org/es/docs/Web/HTTP/Guides/CORS"
+ },
+ "READ": {
+  "label": "GitHub · Acerca del README",
+  "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes?c=coisadenerd"
+ },
+ "POSTX": {
+  "label": "Postfix · Parámetros de configuración",
+  "url": "https://www.postfix.org/postconf.5.html"
+ },
+ "KNET": {
+  "label": "Kubernetes · Protocolos de los servicios",
+  "url": "https://kubernetes.io/docs/reference/networking/service-protocols/"
+ },
+ "NAG": {
+  "label": "Nagios Core · Verificación de configuración",
+  "url": "https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/verifyconfig.html"
+ },
+ "MYSQL": {
+  "label": "MySQL 8.4 · Nombres de cuenta",
+  "url": "https://dev.mysql.com/doc/refman/8.4/en/account-names.html"
+ },
+ "MYSQLA": {
+  "label": "MySQL 8.4 · AUTO_INCREMENT",
+  "url": "https://dev.mysql.com/doc/refman/8.4/en/example-auto-increment.html"
+ },
+ "ICMP": {
+  "label": "RFC 792 · ICMP",
+  "url": "https://www.rfc-editor.org/rfc/rfc792.html"
+ },
+ "FTP": {
+  "label": "RFC 959 · FTP",
+  "url": "https://www.rfc-editor.org/rfc/rfc959.html"
+ },
+ "FTPS": {
+  "label": "RFC 4217 · FTP con TLS",
+  "url": "https://www.rfc-editor.org/rfc/rfc4217.html"
+ },
+ "SSH": {
+  "label": "RFC 4252 · Autenticación SSH",
+  "url": "https://www.rfc-editor.org/rfc/rfc4252.html"
+ },
+ "IETF": {
+  "label": "IETF · Elaboración de estándares",
+  "url": "https://www.ietf.org/standards/"
+ },
+ "TLSBCP": {
+  "label": "RFC 9325 · Recomendaciones de TLS y DTLS",
+  "url": "https://www.rfc-editor.org/rfc/rfc9325.html"
+ },
+ "EAP": {
+  "label": "RFC 9190 · EAP-TLS",
+  "url": "https://www.rfc-editor.org/rfc/rfc9190.html"
+ },
+ "RAD": {
+  "label": "RFC 2865 · RADIUS",
+  "url": "https://www.rfc-editor.org/rfc/rfc2865.html"
+ },
+ "APP": {
+  "label": "RFC 1123 · Capa de aplicación en Internet",
+  "url": "https://www.rfc-editor.org/rfc/rfc1123.html"
+ },
+ "CSSVAL": {
+  "label": "W3C · Valores y unidades CSS",
+  "url": "https://www.w3.org/TR/css-values-3/"
  }
 }

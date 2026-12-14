@@ -68,3 +68,10 @@ test('El informe de fuentes debe ser completo, sin duplicados y de fecha válida
  assert.ok(!validAudit(D,{...rep,items:[...rep.items.slice(1),rep.items[2]]}))
  assert.ok(!validAudit(D,{...rep,items:[...rep.items.slice(1),{id:'externo',result:'error'}]}))
 })
+
+test('Una copia con el informe anterior sigue siendo legible y exige volver a comprobar la edición ampliada',()=>{
+ const db=initDB(D.cfg.id)
+ db.users[0].state.audit={when:new Date().toISOString(),items:D.previousAudits[0].map(id=>({id,result:'igual'}))}
+ const copy=parseBackup(D,JSON.stringify(db))
+ assert.deepEqual(copy.users[0].state.audit.items.filter(v=>v.result==='error').map(x=>x.id),['sede','cupo','L56'])
+})

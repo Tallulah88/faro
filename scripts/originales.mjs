@@ -12,7 +12,8 @@ mkdirSync(root,{recursive:true})
 const unique=new Map()
 const list=[
  {title:'Convocatoria de 2026',file:'2026 - Anexo V.pdf',name:'Normas específicas',url:D.sources.anexo,sha:hashes.anexo},
- {title:'Convocatoria de 2026',file:'2026 - Guia de inscripcion.pdf',name:'Guía de inscripción',url:D.sources.guide,sha:hashes.guide}
+ {title:'Convocatoria de 2026',file:'2026 - Guia de inscripcion.pdf',name:'Guía de inscripción',url:D.sources.guide,sha:hashes.guide},
+ {title:'Convocatoria de 2026',file:'2026 - Nota CPS 14 diciembre.pdf',name:'Nota de la CPS de 14/12 · Cupo de discapacidad',url:D.sources.cupo,sha:hashes.cupo}
 ]
 for(const [id,h] of Object.entries(D.papers)){
  const yr=h.title.match(/20\d{2}/)[0]

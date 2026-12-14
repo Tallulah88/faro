@@ -1,6 +1,6 @@
-const portal={sede:'Sede del INAP · novedades',boe:'BOE de la convocatoria',anexo:'Anexo V del INAP',codigo:'Código TAI del BOE',pag:'Punto de Acceso General',ips:'Inscripción en IPS',guide:'Guía de inscripción del INAP',boe25:'Convocatoria de 2025',inap:'Procesos del INAP'}
+const portal={cupo:'Nota de la CPS · Incapacidad permanente y cupo de discapacidad',sede:'Sede del INAP · novedades',boe:'BOE de la convocatoria',anexo:'Anexo V del INAP',codigo:'Código TAI del BOE',pag:'Punto de Acceso General',ips:'Inscripción en IPS',guide:'Guía de inscripción del INAP',boe25:'Convocatoria de 2025',inap:'Procesos del INAP'}
 const special=k=>external(portal[k],D.sources[k])
-const busyLinks=()=>`<div class="stack tight">${concat(['sede','boe','anexo','pag','guide','codigo','boe25'],k=>`<div>${special(k)}</div>`)}</div>`
+const busyLinks=()=>`<div class="stack tight">${concat(['sede','boe','anexo','pag','guide','cupo','codigo','boe25'],k=>`<div>${special(k)}</div>`)}</div>`
 const returnLink=()=>`<div class="mb12">${link('Fuentes y método','go','fuentes','ChevronLeft')}</div>`
 const trail=v=>Object.hasOwn(portal,v)?special(v):Object.hasOwn(D.refs,v)?external(D.refs[v].label,D.refs[v].url):''
 function auditView(){
@@ -42,6 +42,7 @@ views.convocatoria=()=>returnLink()+heading('TAI · Ingreso libre 2026',cfg.name
  <section class="card"><div class="eyebrow mb8">Inscripción</div><h2>Del 27 de noviembre al 29 de diciembre de 2026</h2>
  <p class="mt12">Ambos incluidos. Es el plazo de solicitudes. En la ficha específica revisada el 14/12/2026 no figura aún un día de examen. Comprueba el cronograma orientativo y la resolución provisional de admitidos conforme a las bases 7.2 y 5.1.</p>
  <div class="row mt12">${external('Ir a IPS',D.sources.ips,'btn main')}${special('guide')}</div><hr>
+ <div class="note sand mb"><b>Nota de la CPS del 14 de diciembre de 2026</b><p class="mt8">Para el cupo de discapacidad se exige el reconocimiento autonómico de un grado del 33 % o superior. La pensión por incapacidad permanente, por sí sola, no lo acredita a estos efectos. La nota aclara la exención de la tasa y cómo subsanar si se figura entre las personas excluidas por este motivo con los códigos F, F1 o F5.</p><div class="mt8">${special('cupo')}</div></div>
  <h3>1.103 plazas de ingreso libre</h3><div class="scroll mt12" tabindex="0" role="region" aria-label="Plazas por oferta y turno"><table><thead><tr><th>OEP</th><th>General</th><th>Discapacidad</th><th>Total</th></tr></thead><tbody>${concat([['2024',0,31,31],['2025',0,72,72],['2026',920,80,'1.000'],['Total',920,183,'1.103']],row=>`<tr>${concat(row,x=>`<td>${x}</td>`)}</tr>`)}</tbody></table></div>
  <p class="hint mt12">Cuerpo funcionario del subgrupo C1. En las bases se identifica por 1188. Convoca la Secretaría de Estado de Función Pública. La Comisión Permanente de Selección realiza el proceso con apoyo del INAP. La reserva corresponde a un grado de discapacidad de al menos el 33 %.</p>
  <details class="mt12"><summary>Requisitos y solicitud</summary><p>Comprueba en la base 3 la nacionalidad y sus supuestos, tener al menos 16 años sin superar la edad de jubilación forzosa, capacidad, habilitación y el título de Bachiller o Técnico, o equivalencia admitida. Deben cumplirse al cierre y mantenerse hasta la toma de posesión. Revisa las condiciones de títulos extranjeros y de las adaptaciones.</p>

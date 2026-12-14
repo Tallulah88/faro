@@ -18,7 +18,7 @@ function weekView(day){
 function auditAlert(){
  const sources=p.audit?.items.filter(x=>x.result!=='igual')||[]
  if(!sources.length)return ''
- const main=sources.some(x=>['sede','boe','anexo','guide','codigo'].includes(x.id))
+ const main=sources.some(x=>['sede','boe','anexo','guide','cupo','codigo'].includes(x.id))
  return `<div class="note sand between mb wrap"><div><b>${main?'Comprueba la convocatoria y sus novedades':'Fuentes con novedades o sin verificar'}</b><p class="small">La última revisión tiene ${sources.length} ${sources.length===1?'fuente pendiente':'fuentes pendientes'}. Verifica los datos antes de estudiar.</p></div>${link('Ver revisión','go','fuentes')}</div>`
 }
 function deadline(day){

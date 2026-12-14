@@ -86,5 +86,6 @@ export function content(){
  }
  const evidence=[]
  lines('evidencia.txt',p=>{assert.equal(p.length,4);evidence.push(p)})
- return {cfg,refs,sources,papers,topics,bank,cases,evidence,notes,watched:Object.keys(json('monitor'))}
+ const watched=Object.keys(json('monitor'))
+ return {cfg,refs,sources,papers,topics,bank,cases,evidence,notes,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))]}
 }

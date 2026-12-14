@@ -4,7 +4,7 @@ const here=fileURLToPath(new URL('../',import.meta.url))
 const load=path=>fs.readFileSync(here+path,'utf8').replace(/\r\n?/g,'\n')
 export function buildAudit(D){
  const baselines=JSON.parse(load('datos/monitor.json'))
- const names={sede:'Sede del INAP',boe:'Bases de la convocatoria',anexo:'Anexo V del INAP',guide:'Guía de inscripción',codigo:'Código TAI del BOE'}
+ const names={cupo:'Nota de la CPS de 14/12/2026 · Incapacidad permanente',sede:'Sede del INAP',boe:'Bases de la convocatoria',anexo:'Anexo V del INAP',guide:'Guía de inscripción',codigo:'Código TAI del BOE'}
  const items=Object.entries(baselines).map(([id,expected])=>{
    const ref=D.refs[id]||{url:D.sources[id],label:names[id]}
    const {url,label}=ref
