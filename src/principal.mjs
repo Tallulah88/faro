@@ -10,7 +10,7 @@ function weekView(day){
  const n=days.filter(active).length
  return `<div class="card">
    ${sectionHead('Esta semana',link('Ajustar','go','ajustes','SlidersHorizontal'))}
-   <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
+   <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b role="img" title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
    <div class="between small mb8"><b>${n} de ${p.settings.days} días</b><span class="muted">Meta flexible</span></div>${bar(n,p.settings.days)}
    <p class="hint mt12">${esc(p.settings.cue||(n>=p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
  </div>`
@@ -25,7 +25,7 @@ function deadline(day){
  const days=isoDay(cfg.deadline)-day
  if(!p.settings.shownDeadline||p.check.ips||days<0)return ''
  return `<div class="note sand between wrap mt">
-  <div class="start grow">${ic('CalendarDays',21)}<div><b>Inscripción hasta el 29 de diciembre de 2026</b><p class="small">${days>0?'Quedan '+days+' días.':'El plazo termina hoy.'} Comprueba el justificante en IPS. La fecha del examen es independiente.</p></div></div>
+  <div class="start grow">${ic('CalendarDays',21)}<div><b>Inscripción hasta el 29 de diciembre de 2026</b><p class="small">${days>0?(days===1?'Queda un día.':'Quedan '+days+' días.'):'El plazo termina hoy.'} Comprueba el justificante en IPS. La fecha del examen es independiente.</p></div></div>
   ${btn('Ver trámite','go','convocatoria','small','FileCheck2')} ${glyph('X','Ocultar este aviso','hideDeadline','','blank')}
  </div>`
 }
@@ -52,7 +52,7 @@ views.hoy=()=>{
  const top=priorityTopics(D,p,()=>0)[0]
  const date=p.settings.date?isoDay(p.settings.date)-day:null
  const headline=run?'Continúa tu sesión':first?'Descubre tu punto de partida':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
- const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':first?'Responde 12 preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':due.length?'Tienes '+due.length+' repasos pendientes. Empezaremos por los fallos más importantes y alternaremos con preguntas nuevas.':'Tu sesión de '+p.settings.minutes+' minutos da prioridad a los temas menos practicados y a los que más te cuestan.'
+ const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':first?'Responde 12 preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':due.length?'Tienes '+quantity(due.length,'repaso pendiente','repasos pendientes')+'. Empezaremos por los fallos más importantes y alternaremos con preguntas nuevas.':'Tu sesión de '+p.settings.minutes+' minutos da prioridad a los temas menos practicados y a los que más te cuestan.'
  const learnt=Object.values(p.seen).filter(m=>statusOf(m,day)==='firm').length
  const days=Object.values(p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
  return heading('Tu estudio de hoy','',btn(p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+auditAlert()+`
@@ -69,13 +69,13 @@ views.hoy=()=>{
  </div>
  <div class="workgrid mt">
  <div class="card">${sectionHead('Siguiente paso',link('Ver práctica','go','practica'))}<div class="list">
- ${due.length?item('Repeat2','Repasar lo pendiente',due.length+' actividades para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar los cuatro bloques':topicLabel(top.id),first?'34 temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
- ${pending()?item('NotebookPen','Corregir los fallos abiertos',pending()+' actividades pendientes de recuperar','go','cuaderno','sand'):item('Target','Resolver un supuesto','Elige desarrollo o sistemas y aplica el bloque II','go','simulacros','sand')}
+ ${due.length?item('Repeat2','Repasar lo pendiente',quantity(due.length,'actividad','actividades')+' para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar los cuatro bloques':topicLabel(top.id),first?'34 temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
+ ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):item('Target','Resolver un supuesto','Elige desarrollo o sistemas y aplica el bloque II','go','simulacros','sand')}
  ${item('Zap','Reto de cálculo','Cinco problemas nuevos, con solución paso a paso','lab','','sky')}
  </div></div>
  ${weekView(day)}</div>
  ${deadline(day)}
- <div class="mt between wrap"><div class="dim">${d.n+d.official+d.labs} respuestas hoy · ${learnt} actividades afianzadas${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
+ <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs,'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
 }
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function topicGrid(){

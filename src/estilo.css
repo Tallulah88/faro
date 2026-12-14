@@ -206,6 +206,8 @@ th{background:var(--light);font-weight:650}
 .sq:hover{border-color:var(--ink)}
 .context{font-size:.96rem;white-space:pre-wrap;line-height:1.53}
 button.ans{width:60px;height:53px;font:800 1.06rem var(--title)}
+.grid-exam aside.side{top:82px;max-height:calc(100vh - 100px)}
+html{scroll-padding-top:88px}
 .stickyhead{position:sticky;top:0;padding:13px 0;background:var(--bg);z-index:3}
 .reviewrow{border-top:1px solid var(--line);padding:16px 0}
 .reviewrow p{white-space:pre-wrap;margin:7px 0}
@@ -235,7 +237,7 @@ main{padding-top:15px;padding-bottom:110px}
 @media(max-width:800px){
 .thirds{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid-exam,.workgrid{grid-template-columns:minmax(0,1fr)}
-aside.side{position:static;max-height:none;overflow:visible}
+aside.side,.grid-exam aside.side{position:static;max-height:none;overflow:visible}
 .choicesheet{grid-template-columns:repeat(10,1fr)}
 .hero .copy{width:68%}
 .hero .art{width:55%}
@@ -287,6 +289,6 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .stickyhead{padding:8px 0}
 .week b{width:30px;height:30px}
 }
-@media(max-width:380px){:root{--pad:11px}.navlink{font-size:.63rem}.nav{padding-inline:4px}.four{gap:9px}.hero .art{right:-55px}.week b{width:26px;height:26px}.stat{padding-inline:4px}.choicesheet{grid-template-columns:repeat(6,1fr)}.topic-num{min-width:38px}button.ans{width:49px}}
+@media(max-width:380px){:root{--pad:11px}.navlink{font-size:.63rem}.nav{padding-inline:4px}.four{gap:9px}.hero .art{right:-32px;width:180px;opacity:.76}.week b{width:26px;height:26px}.stat{padding-inline:4px}.choicesheet{grid-template-columns:repeat(6,1fr)}.topic-num{min-width:38px}button.ans{width:49px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.nav,.mobile,.btn,.icon,.chip,#toast,.skip,.no-print{display:none!important}main,main.focus{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}.workgrid,.grid-exam,.split{display:block}details>summary{display:none}.reviewrow,section{break-inside:avoid}aside.side{position:relative;overflow:visible;max-height:none}*{print-color-adjust:exact}}

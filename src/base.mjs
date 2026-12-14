@@ -7,6 +7,7 @@ const num=(n,dec=2)=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:dec
 const pct=(x,y)=>y?num(100*x/y,0)+' %':'—'
 const accurate=(x,y)=>y?num(x)+' de '+num(y):'Sin intentos'
 const prettyDay=(d,full=false)=>new Intl.DateTimeFormat('es-ES',full?{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}:{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(d*86400000))
+const quantity=(n,one,many)=>n+' '+(n===1?one:many)
 const letters='ABCD',roman=['I','II','III','IV']
 const tid=t=>t==='X0'?'Otro':roman[Number(t[0])-1]+'.'+(+t[1]||10)
 const titleOf=t=>D.topics[t]?.title||'Sin equivalente directo'
@@ -111,10 +112,16 @@ function menu(){
 }
 const views={}
 function render(reset=false){
+ const active=document.activeElement,keepButton=!reset&&active?.matches('button[data-do]')&&app.contains(active)?[active.dataset.do,active.dataset.x,active.dataset.y]:null
+ const keepField=!reset&&active?.matches('select[name]')&&app.contains(active)?active.name:null
  const focus=page==='study'||page==='exam'||page==='done'
  const view=views[page]||views.hoy
  app.innerHTML=(focus?'':menu())+`<main tabindex="-1" id="main" class="${focus?'focus':''} ${focus&&page!=='exam'?'narrow':''}"><div class="content"><div id="storage">${warning()}</div>${view()}</div></main>`
  if(reset){window.scrollTo(0,0);get('main').focus({preventScroll:true})}
+ else if(keepButton){
+  const found=[...app.querySelectorAll('button[data-do]')].find(el=>!el.disabled&&el.offsetWidth&&el.dataset.do===keepButton[0]&&el.dataset.x===keepButton[1]&&el.dataset.y===keepButton[2])
+  found?.focus({preventScroll:true})
+ }else if(keepField)[...app.querySelectorAll('select')].find(el=>el.name===keepField)?.focus({preventScroll:true})
  if(page==='study')startMeasure()
 }
 function go(next,id=''){

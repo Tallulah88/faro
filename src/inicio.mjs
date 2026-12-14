@@ -15,10 +15,10 @@ document.addEventListener('click',e=>{
  }catch(err){uiError(err)}
 })
 document.addEventListener('submit',e=>{
- const form=e.target
- if(!Object.hasOwn(forms,form.id))return
+ const form=e.target,key=form.getAttribute('id')
  e.preventDefault()
- try{forms[form.id](Object.fromEntries(new FormData(form)),form)}
+ if(!Object.hasOwn(forms,key))return
+ try{forms[key](Object.fromEntries(new FormData(form)),form)}
  catch(err){uiError(err)}
 })
 modal.addEventListener('close',()=>startMeasure())

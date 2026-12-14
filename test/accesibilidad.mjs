@@ -1,0 +1,49 @@
+import {launch,windowTest} from './interfaz.mjs'
+import {AxeBuilder} from '@axe-core/playwright'
+import fs from 'node:fs'
+const browser=await launch()
+const errors={}
+async function scan(width){
+ // La auditoría inyecta axe solo en un contexto desechable. El resto de pruebas mantiene CSP.
+ const {p,hit,loc,nav,submit,check,close,snap}=await windowTest(browser,width,850,{bypassCSP:true})
+ async function review(label){
+  await check(label)
+  const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  for(const v of violations){
+    const tag=label+' / '+v.id
+    if(!errors[tag])errors[tag]=[v.nodes.length,width,v.nodes[0].html.slice(0,230),v.nodes[0].failureSummary]
+  }
+ }
+ await review('Inicio')
+ await nav('temario');await review('Temario')
+ await hit('tema','47');await review('Guía')
+ await hit('start','topic','47')
+ await review('Test');await hit('choose',1);await hit('answer')
+ await review('Corrección')
+ await hit('quitRun')
+ await nav('practica');await review('Práctica')
+ await hit('lab');await review('Diálogo');await hit('startLab','ip')
+ await review('Laboratorio')
+ await nav('simulacros');await review('Simulacros')
+ await hit('examIntro','full');await submit('beginExam');await review('Examen')
+ await hit('compare');await hit('route','3')
+ await review('Supuesto');await hit('examPick',1)
+ await hit('sendExam');await hit('finishExam');await review('Resultados')
+ await nav('cuaderno');await review('Cuaderno')
+ await nav('progreso');await review('Progreso')
+ await nav('fuentes');await review('Fuentes')
+ await hit('go','convocatoria');await review('Convocatoria')
+ await nav('ajustes');await review('Plan')
+ await loc('[name=dim]').check()
+ await submit('settings');await review('Inicio oscuro')
+ await nav('progreso');await review('Progreso oscuro')
+ await close()
+ console.log('Revisadas 18 pantallas y dos estados de tema oscuro a '+width+' px')
+}
+try{
+ await Promise.all([scan(1366),scan(360)])
+ fs.mkdirSync('test-results',{recursive:true})
+ fs.writeFileSync('test-results/accesibilidad.json',JSON.stringify(errors,null,2))
+ console.log(Object.keys(errors).length+' grupos de hallazgos axe WCAG A y AA')
+ if(Object.keys(errors).length){console.log(Object.keys(errors).join(', '));process.exitCode=1}
+}finally{await browser.close()}

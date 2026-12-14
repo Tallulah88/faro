@@ -17,7 +17,7 @@ views.lab=()=>{
  <div class="between mb12">${tag(i<n?'Reto '+(i+1)+' / 5':'Ronda completa','tint','Zap')}<b>${w} de ${lab.answers.length} aciertos</b></div>${bar(lab.answers.length,n)}
  ${cur?`<h2 class="stem mt mb">${esc(cur.q)}</h2>
  ${v?`<div class="feedback"><h3 class="${v.ok?'good':'bad'}">${v.ok?'Correcto':'Tu respuesta fue '+v.given} · Solución ${cur.answer}</h3>
- <p class="mt8">${esc(cur.why)}</p>${citation(cur)}</div><div class="row mt">${btn(i===4?'Terminar ronda':'Siguiente reto','labNext','','main','ArrowRight')}</div>`:`<form id="solve" class="stack"><label class="field">Respuesta entera, sin unidades<input type="text" name="value" aria-label="Respuesta numérica" inputmode="text" autocomplete="off" required maxlength="15" pattern="[-+−]?[0-9]+" placeholder="Ej. 256"></label><div>${submit('Comprobar')}</div></form>`}`:
+ <p class="mt8">${esc(cur.why)}</p>${citation(cur)}</div><div class="row mt">${btn(i===4?'Terminar ronda':'Siguiente reto','labNext','','main','ArrowRight')}</div>`:`<form id="solve" class="stack"><label class="field">Respuesta entera, sin unidades<input type="text" name="value" aria-label="Respuesta numérica" inputmode="text" autocomplete="off" required maxlength="15" pattern="(-|[+]|−)?[0-9]+" placeholder="Ej. 256"></label><div>${submit('Comprobar')}</div></form>`}`:
  `<h2 class="mt">${w===n?'¡Cinco de cinco!':'Has resuelto '+w+' de cinco'}</h2><p class="hint mt8">${w===n?'Prueba con otros datos para comprobar si el método se mantiene.':'Repasa el paso que cambió el resultado y prueba con datos nuevos.'}</p>
  ${concat(lab.round,(problem,j)=>`<details class="mt12"><summary>${lab.answers[j].ok?'Acierto':'Revisar'} · ${esc(labKinds[problem.kind])} · ${problem.answer}</summary><p class="pre">${esc(problem.q)}</p><p class="mt8">${esc(problem.why)}</p>${link('Estudiar el tema','tema',problem.t)}</details>`)}
  <div class="row mt">${btn('Otra ronda','startLab',lab.kind,'main','RotateCcw')}${btn('Cambiar reto','lab','','','Zap')}</div>`}</div>`
@@ -25,6 +25,7 @@ views.lab=()=>{
 forms.solve=f=>{
  const problem=lab.round[lab.i]
  if(!problem||lab.answers[lab.i])return
+ if(!/^[-+−]?[0-9]+$/.test(f.value))return toast('Escribe un número entero sin unidades ni separadores.')
  const given=Number(f.value.replace('−','-')),ok=given===problem.answer
  lab.answers.push({given,ok})
  const s=p.lab[lab.kind]??={n:0,w:0};s.n++;s.w+=+ok

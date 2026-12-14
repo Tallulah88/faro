@@ -4,7 +4,7 @@ function rawCard(k,part,h){
    <div class="between wrap mb12"><h2>${sideName(k)}</h2>${tag('Directa','tint')}</div>
    <div class="metric">${num(part.raw)} <small>/ ${part.n} netas</small></div>
    <div class="mt12">${bar(part.raw,part.n)}</div>
-   <div class="row mt12 small"><b class="good">${part.right} aciertos</b><span class="bad">${part.wrong} fallos</span><span class="muted">${part.blank} blancos</span></div>
+   <div class="row mt12 small"><b class="good">${quantity(part.right,'acierto','aciertos')}</b><span class="bad">${quantity(part.wrong,'fallo','fallos')}</span><span class="muted">${quantity(part.blank,'blanco','blancos')}</span></div>
    <p class="dim mt8">${h?part.used+(part.used===1?' reserva aplicada':' reservas aplicadas'):'Meta personal de '+num(goal)+' netas · '+(part.raw>=goal?'alcanzada':'faltan '+num(goal-part.raw))}</p>
  </article>`
 }
@@ -19,10 +19,10 @@ function reviewExamRow(e,side,row,i,part){
  const src=h?`<div class="row">${external('Original · pág. '+h.pg[ix],h.q.url+'#page='+h.pg[ix],'link')}${external('Plantilla definitiva',h.k.url,'link')}</div>`:''
  return `<article class="reviewrow">
  <div class="row mb8"><b>${sideName(side)} · ${prompt}</b>${tag(status[row.state],row.state==='wrong'?'rose':row.state==='right'?'tint':'sand')}${flag?tag('Señalada','sand','Flag'):''}${tag(topicLabel(t))}</div>
- ${q?`<p><b>${esc(q.q)}</b></p>`:''}
+ ${q?`<p class="pre"><b>${esc(q.q)}</b></p>`:''}
  <p>Tu respuesta · ${result}${q&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
  ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
- ${q?`<p>${esc(q.why)}</p>${citation(q)}`:src}
+ ${q?`<p class="pre">${esc(q.why)}</p>${citation(q)}`:src}
  <div class="between wrap mt8">${lesson}${q?markTools(q):row.scored&&t!=='X0'?link('Anotar el motivo','note','t'+t,'PencilLine'):''}</div>
  ${q&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
  </article>`
@@ -55,7 +55,7 @@ views.result=()=>{
  <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>
  ${scoreExplanation(e,parts,h)}
  <div class="row mt">${h?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
- <section class="card mt"><div class="between wrap mb12"><h2>Revisión</h2>${tag(rows.length+' preguntas')}</div>
+ <section class="card mt"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
  ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
  <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
  ${rows.join('')||empty('Esta selección no tiene preguntas. Prueba otro filtro.')}
