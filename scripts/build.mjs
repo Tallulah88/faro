@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import * as icons from 'lucide'
 import {content} from './datos.mjs'
+import {buildAudit} from './crear-monitor.mjs'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const raw=file=>fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n')
 const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -35,5 +36,6 @@ const html='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta n
 '<script>'+script+'</script></body></html>'
 fs.mkdirSync('dist',{recursive:true})
 fs.writeFileSync('dist/Faro TAI.html',html)
+buildAudit(D)
 console.log('Faro',Object.keys(D.topics).length,'temas',D.bank.length,'actividades',Buffer.byteLength(html),'bytes')
 
