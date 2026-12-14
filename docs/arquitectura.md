@@ -10,7 +10,8 @@ Faro compila una plataforma de estudio y los programas autorizados en un HTML au
 | [Compilación](../scripts/build.mjs) | Valida el índice y los datos, crea un grafo de módulos ES, integra tipografías, créditos e iconos y calcula el hash de la política de seguridad. |
 | [Plataforma](../src/plataforma.mjs) | Selección, contexto por documento, interfaz compartida, activación de un programa y arranque de eventos. |
 | [Motor](../src/motor.mjs) | Memoria por actividad (con ajuste por fallos previos), confianza, prioridades, tiempos, mapa de dominio, hitos reales, composición de sesiones y agenda de siete días. |
-| [Contrastes](../src/contrastes.mjs) | Duelos rápidos de discriminación entre conceptos confundibles con modo entrenamiento y modo reflejos, activados automáticamente si el paquete declara `contrasts`. |
+| [Contrastes](../src/contrastes.mjs) | Duelos rápidos de discriminación entre conceptos confundibles con modo entrenamiento, filtro en vivo y modo reflejos, activados automáticamente si el paquete declara `contrasts`. |
+| [Memoria exacta](../src/rapido.mjs) | Recuperación sin opciones y Reto del día determinista sobre plazos, códigos, comandos o cifras clave, activado automáticamente si el paquete declara `drills`. |
 | [Buscador](../src/buscador.mjs) | Búsqueda instantánea transversal (`Ctrl+K`) sobre guías, duelos de contraste, notas personales, tarjetas propias y referencias oficiales, bloqueada durante un examen activo. |
 | [Persistencia](../src/respaldo.mjs) | Estructura común, identidades, validación de respuestas, respaldo en archivo local (File System Access API con fallback JSON), importación/exportación TSV de tarjetas propias y delegación de las comprobaciones particulares. |
 | [Servidor local](../scripts/servir.mjs) | Utilidad opcional de solo lectura para servir el HTML compilado con origen estable y manifiesto web en Windows y en red Wi-Fi local para Android. |

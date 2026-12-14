@@ -29,6 +29,9 @@ async function scan(width){
  await hit('duels');await review('Diálogo de contrastes');await hit('startDuel','c-sql-where-having')
  await review('Duelo de contraste');await hit('duelPick',0);await review('Corrección de contraste')
  await hit('go','practica')
+ await hit('drills');await review('Diálogo de memoria exacta');await hit('startDrill','daily')
+ await review('Reto de memoria exacta')
+ await hit('go','practica')
  await hit('lab');await review('Diálogo');await hit('startLab','net')
  await review('Laboratorio')
  await nav('simulacros');await review('Simulacros')
@@ -56,7 +59,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 33 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
+ console.log('Revisados 35 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

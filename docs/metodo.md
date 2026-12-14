@@ -8,7 +8,7 @@ Todas las referencias primarias se consultan dentro de la propia aplicación en 
 
 | Mecanismo en Faro | Evidencia de partida | Qué hace concretamente |
 |---|---|---|
-| **Recuperación activa antes que relectura** | Yang et al. (2021), 222 estudios | Sesiones de test, tarjetas de recuerdo libre y opción *«Pensar antes de mostrar las opciones»* para recuperar sin pistas antes de contrastar. |
+| **Recuperación activa antes que relectura** | Yang et al. (2021), 222 estudios | Sesiones de test, tarjetas de recuerdo libre, **Memoria exacta · Reto del día** (generación escrita sin alternativas para plazos, puertos y comandos) y opción *«Pensar antes de mostrar las opciones»* para recuperar sin pistas antes de contrastar. |
 | **Reaprendizaje sucesivo en días distintos** | Rawson y Dunlosky (2011); Klinzing, Niethard y Born (2019) | Repetir una pregunta el mismo día no sube su intervalo ni cierra un error abierto. El **recuerdo diferido** solo cuenta al volver en otro día tras vencer el repaso y sin marcar *«Al azar»*. |
 | **Espaciado adaptativo con freno ante fallos** | Cepeda et al. (2006); Latimier et al. (2021) | Los intervalos parten de `1, 3, 7, 17, 42, 60` días con confianza alta y crecen más despacio con dudas o cuando la actividad acumula fallos previos (`err`). Si el usuario fija una fecha objetivo personal, se acortan los intervalos próximos para asegurar un último repaso. |
 | **Metacognición y efecto hipercorrección** | Butler, Fazio y Marsh (2011) | Antes de corregir se registra la confianza (*Al azar*, *Con dudas*, *Lo sé*) y se pueden descartar/tachar opciones visualmente como en el examen real. Los errores cometidos con alta confianza se marcan como prioritarios y disponen de filtro propio en **Práctica a medida**. |
