@@ -129,7 +129,7 @@ export function examen(ctx){
   ${k!=='T'&&!h?`<details class="note mb" ${e.collapse?'':'open'} id="caseContext"><summary>Enunciado del caso</summary>${contextText(e,k)}</details>`:''}
   ${h?`<div class="note ${reading?'in-reader':''}"><p><b>Cuadernillo INAP · pág. ${pg}</b></p>${reading?'<p class="small">Si has movido el PDF, vuelve con el botón de pregunta del visor.</p>':`<p class="small mt8">Responde la pregunta ${atExam(cfg,k,i)} de ${sideName(k).toLowerCase()} en el documento original. Puedes trabajar con ambas ventanas en paralelo.</p>
   <div class="row mt12">${external(ctx.localBook?.id===e.paper?'Ver PDF local':'Ver PDF del INAP',url+'#page='+pg,'btn')}${ctx.localBook?.id===e.paper?(desk.matches?link('Mostrar visor','embed','on','BookOpen'):''):link('Usar copia local','addBook','','Paperclip')}</div>`}</div>
-  <div class="row mt mb">${concat([...letters],(x,j)=>`<button class="option ans ${chosen===j?'active':''}" ${act('examPick',j)} aria-pressed="${chosen===j}">${x}</button>`)}</div>
+  <div class="row mt mb">${concat([...letters.slice(0,4)],(x,j)=>`<button class="option ans ${chosen===j?'active':''}" ${act('examPick',j)} aria-pressed="${chosen===j}">${x}</button>`)}</div>
   ${tick('autoNext','Avanzar tras marcar una letra',e.autoNext)}`:
   `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,chosen,false,'examPick')}`}
   <div class="row mt12">${link('Dejar en blanco','emptyExam','','Eraser')}<span class="dim">${chosen<0?'Sin marcar':'Marcada la '+letters[chosen]}</span></div>
@@ -156,8 +156,10 @@ export function examen(ctx){
  actions.examStep=delta=>{const e=ctx.p.exam;actions.jump(Math.max(0,Math.min(e.pos+Number(delta),e.parts[e.side].length-1)))}
  actions.emptyExam=()=>{const e=ctx.p.exam;e.answers[e.side][e.pos]=-1;save();render()}
  actions.examPick=i=>{
+  const idx=+i
+  if(!Number.isInteger(idx)||idx<0||idx>=4)return
   const e=ctx.p.exam,a=e.answers[e.side]
-  a[e.pos]=a[e.pos]===+i?-1:+i
+  a[e.pos]=a[e.pos]===idx?-1:idx
   if(e.autoNext&&a[e.pos]>=0&&e.pos<a.length-1)return actions.examStep(1)
   save();render()
  }

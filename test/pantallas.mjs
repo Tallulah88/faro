@@ -231,6 +231,7 @@ async function official(width){
  await drop('timing','free')
  await submit('beginExam')
  await check('original')
+ assert.deepEqual(await loc('button.option.ans').allInnerTexts(),['A','B','C','D'])
  const verifiedDesktop=!!process.env.FARO_PDF&&width>=1030
  assert.equal(await loc('#paperFrame').count(),verifiedDesktop?1:0)
  if(verifiedDesktop){

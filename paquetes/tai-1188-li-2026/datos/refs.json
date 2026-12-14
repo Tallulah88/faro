@@ -3098,10 +3098,6 @@
   "label": "IEEE 802.1w · Reconfiguración rápida",
   "url": "https://www.ieee802.org/1/pages/802.1w.html"
  },
- "SWIF": {
-  "label": "Apple · SwiftUI",
-  "url": "https://developer.apple.com/xcode/swiftui/"
- },
  "HIB": {
   "label": "Hibernate ORM",
   "url": "https://hibernate.org/orm/"
@@ -3591,5 +3587,221 @@
  "RMAP": {
   "label": "Oracle 19c · Restauración con RMAN",
   "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/rcmrf/RESTORE.html"
+ },
+ "E25": {
+  "label": "La Moncloa · Presentación de España Digital 2025",
+  "url": "https://www.lamoncloa.gob.es/presidente/actividades/paginas/2020/230720-sanchezdigital.aspx"
+ },
+ "DNI3": {
+  "label": "Dirección General de la Policía · Características del DNIe 3.0",
+  "url": "https://www.dnielectronico.es/PDFs/CARACTERISTICAS_TECNICAS_DNIe_3.0.pdf#page=1"
+ },
+ "ENIAUD": {
+  "label": "PAe · Guía de auditoría del ENI",
+  "url": "https://administracionelectronica.gob.es/pae_Home/dam/jcr%3Aa859d9ac-9519-4cf9-b525-cc7238b5271b/Guia_auditoria_ENI_PDF_1ed_2016.pdf#page=5"
+ },
+ "EVIS": {
+  "label": "PAe · eVisor",
+  "url": "https://administracionelectronica.gob.es/ctt/evisor"
+ },
+ "NED": {
+  "label": "PAe · NEDAES",
+  "url": "https://administracionelectronica.gob.es/ctt/nedaes"
+ },
+ "ARMC": {
+  "label": "Arm · Manual de arquitectura ARMv7",
+  "url": "https://support.arm.com/documentation/ddi0406/c/Application-Level-Architecture/Introduction-to-the-ARM-Architecture/About-the-ARM-architecture?lang=en"
+ },
+ "USB4": {
+  "label": "USB-IF · USB4 y velocidades",
+  "url": "https://usb.org/usb4"
+ },
+ "THU2": {
+  "label": "Intel · Thunderbolt",
+  "url": "https://www.intel.com/content/www/us/en/architecture-and-technology/thunderbolt/overview.html"
+ },
+ "AV1": {
+  "label": "AOMedia · Especificación AV1",
+  "url": "https://aomedia.org/specifications/av1/"
+ },
+ "NCODD": {
+  "label": "Universidad de Nuevo México · Reglas de Codd",
+  "url": "https://www.cs.unm.edu/~amitabh/pubs/Roorkee/CODDSRulespdf.pdf#page=14"
+ },
+ "NHI": {
+  "label": "NHibernate · Mapeo objeto-relacional para .NET",
+  "url": "https://nhibernate.info/index.html"
+ },
+ "CDO": {
+  "label": "Microsoft · Bucle do-while de C++",
+  "url": "https://learn.microsoft.com/es-es/cpp/cpp/do-while-statement-cpp?view=msvc-170"
+ },
+ "CSSPRE": {
+  "label": "MDN · Preprocesadores de CSS",
+  "url": "https://developer.mozilla.org/en-US/docs/Glossary/CSS_preprocessor"
+ },
+ "OSAVE": {
+  "label": "Oracle 10g · SAVEPOINT",
+  "url": "https://docs.oracle.com/cd/B13789_01/appdev.101/b10807/13_elems043.htm"
+ },
+ "NUGET": {
+  "label": "Microsoft · NuGet",
+  "url": "https://learn.microsoft.com/es-es/nuget"
+ },
+ "STAX": {
+  "label": "Oracle · API StAX",
+  "url": "https://docs.oracle.com/javase/tutorial/jaxp/intro/streaming.html"
+ },
+ "RAILS": {
+  "label": "Ruby on Rails · MVC",
+  "url": "https://guides.rubyonrails.org/action_controller_overview.html"
+ },
+ "ORCH": {
+  "label": "Microsoft · Orquestación y coreografía",
+  "url": "https://learn.microsoft.com/es-es/azure/architecture/patterns/saga"
+ },
+ "NETACC": {
+  "label": "Microsoft · Órdenes net de Windows",
+  "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/net-commands-on-operating-systems"
+ },
+ "ITIL": {
+  "label": "PeopleCert · Gestión de servicios ITIL",
+  "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-service-version-5-4181"
+ },
+ "GOST": {
+  "label": "RFC 9215 · Firmas GOST",
+  "url": "https://www.rfc-editor.org/rfc/rfc9215.html"
+ },
+ "GOSTB": {
+  "label": "RFC 5830 · Cifrado GOST 28147-89",
+  "url": "https://www.rfc-editor.org/rfc/rfc5830.html"
+ },
+ "IGRP": {
+  "label": "Cisco · Interior Gateway Routing Protocol",
+  "url": "https://www.cisco.com/c/en/us/support/docs/ip/interior-gateway-routing-protocol-igrp/26825-5.pdf#page=2"
+ },
+ "BYOD": {
+  "label": "NIST · BYOD",
+  "url": "https://csrc.nist.gov/glossary/term/bring_your_own_device"
+ },
+ "MARIA": {
+  "label": "CCN-CERT · Integración de MARÍA en ADA",
+  "url": "https://www.ccn-cert.cni.es/es/seguridad-al-dia/actualidad-ccn/11910-el-ccn-cert-integra-las-capacidades-de-la-solucion-maria-en-ada.html"
+ },
+ "L2TP": {
+  "label": "RFC 2661 · L2TP",
+  "url": "https://www.rfc-editor.org/rfc/rfc2661.html"
+ },
+ "SCAT": {
+  "label": "Bluetooth SIG · Redes del controlador clásico",
+  "url": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v7.0/out/en/br-edr-controller/baseband--bb--specification.html"
+ },
+ "HARV": {
+  "label": "Arm · Cortex-M3 y arquitectura Harvard",
+  "url": "https://developer.arm.com/community/arm-community-blogs/b/architectures-and-processors-blog/posts/a-tour-of-the-cortex-m3-core"
+ },
+ "FAC": {
+  "label": "AEPD · Facilita RGPD",
+  "url": "https://www.aepd.es/guias-y-herramientas/herramientas/facilita-rgpd"
+ },
+ "PREPS": {
+  "label": "Java SE 17 · PreparedStatement",
+  "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/java/sql/PreparedStatement.html"
+ },
+ "FIRSTJS": {
+  "label": "MDN · Funciones en JavaScript",
+  "url": "https://developer.mozilla.org/es/docs/Web/JavaScript"
+ },
+ "BKFX": {
+  "label": "MDN · Conceptos de Flexbox",
+  "url": "https://developer.mozilla.org/es/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts"
+ },
+ "SELD": {
+  "label": "MDN · Combinador de hijo",
+  "url": "https://developer.mozilla.org/es/docs/Web/CSS/Reference/Selectors/Child_combinator"
+ },
+ "KER": {
+  "label": "Keras · API de aprendizaje profundo",
+  "url": "https://keras.io/getting_started/about/"
+ },
+ "WEP": {
+  "label": "INCIBE · Protección de redes inalámbricas",
+  "url": "https://www.incibe.es/sites/default/files/contenidos/guias/doc/guia_glosario_ciberseguridad_metad.pdf#page=38"
+ },
+ "JEST": {
+  "label": "Jest · Pruebas JavaScript",
+  "url": "https://jestjs.io/index.html"
+ },
+ "DJAN": {
+  "label": "Django · Documentación de instalación",
+  "url": "https://docs.djangoproject.com/en/6.1/topics/install/"
+ },
+ "DOCP": {
+  "label": "MDN · nodeValue",
+  "url": "https://developer.mozilla.org/es/docs/Web/API/Node/nodeValue"
+ },
+ "MUSING": {
+  "label": "Microsoft · Using en C#",
+  "url": "https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/using"
+ },
+ "SOLROUTE": {
+  "label": "Oracle Solaris · Rutas persistentes",
+  "url": "https://docs.oracle.com/cd/E37838_01/html/E60994/ipconfig-138.html"
+ },
+ "VVER": {
+  "label": "Oracle 19c · V$VERSION",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/V-VERSION.html"
+ },
+ "RHVER": {
+  "label": "Red Hat · Versiones de RHEL",
+  "url": "https://access.redhat.com/kb/red-hat-enterprise-linux-release-dates"
+ },
+ "DPS": {
+  "label": "Docker · Lista de contenedores",
+  "url": "https://docs.docker.com/reference/cli/docker/container/ls/"
+ },
+ "DRUN": {
+  "label": "Docker · Crear y arrancar contenedores",
+  "url": "https://docs.docker.com/engine/containers/run/"
+ },
+ "WCON": {
+  "label": "Microsoft · Compatibilidad de contenedores Windows",
+  "url": "https://learn.microsoft.com/es-es/virtualization/windowscontainers/deploy-containers/version-compatibility"
+ },
+ "WBF": {
+  "label": "Microsoft · Firewall de Windows",
+  "url": "https://learn.microsoft.com/es-es/windows/security/operating-system-security/network-security/windows-firewall/configure"
+ },
+ "WBIT": {
+  "label": "Microsoft · Recuperación de BitLocker",
+  "url": "https://learn.microsoft.com/es-es/windows/security/operating-system-security/data-protection/bitlocker/recovery-process"
+ },
+ "NBAN": {
+  "label": "NIST SP 800-94 · Sistemas de prevención y detección",
+  "url": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=50951#page=21"
+ },
+ "CAT8": {
+  "label": "Fluke Networks · Categoría 8",
+  "url": "https://www.flukenetworks.com/knowledge-base/applicationstandards-articles-copper/category-8-cabling-fact-sheet"
+ },
+ "POEB": {
+  "label": "Cisco · Potencia de PoE",
+  "url": "https://www.cisco.com/c/en/us/products/collateral/networking/wireless/frw-wifi7-smart-switches-panduit-infra-wp.html"
+ },
+ "SHD": {
+  "label": "Manual de Linux · Datos de cuentas locales",
+  "url": "https://man7.org/linux/man-pages/man5/shadow.5.html"
+ },
+ "TRIGOR": {
+  "label": "Oracle · CREATE TRIGGER",
+  "url": "https://docs.oracle.com/html/B28370_05/create_trigger.htm"
+ },
+ "SBULD": {
+  "label": "Java SE 17 · StringBuilder",
+  "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/StringBuilder.html"
+ },
+ "SWIF": {
+  "label": "Apple · SwiftUI",
+  "url": "https://developer.apple.com/documentation/swiftui"
  }
 }

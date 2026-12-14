@@ -49,10 +49,10 @@ export function base(ctx){
  function citation(q){
   if(!q.src)return q.id.startsWith('mine')?'Tarjeta personal · sin verificación editorial':link('Fuentes del tema','tema',q.t,'BookOpen')
   const [ids,...extra]=q.src.split(' ')
-  const locator=extra.join(' '),m=locator.match(/^arts?\.\s*(\d+)/i)
-  return ctx.changedRefs(ids.split(','))+concat(ids.split(','),k=>{
+  const list=ids.split(','),locator=extra.join(' '),m=list.length===1?locator.match(/^arts?\.\s*(\d+)/i):null
+  return ctx.changedRefs(list)+concat(list,(k,i)=>{
     const ref=D.refs[k],anchor=m&&ref.anchors?.[m[1]]
-    return `<div class="small mt8">${external(ref.label+(locator?' · '+locator:''),ref.url+(anchor?'#'+anchor:''))}</div>`
+    return `<div class="small mt8">${external(ref.label+(locator&&i===0?' · '+locator:''),ref.url+(anchor?'#'+anchor:''))}</div>`
   })
  }
  const identity=()=>`<button class="brand" ${act('go','hoy')} aria-label="Faro, inicio">
