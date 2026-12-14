@@ -61,6 +61,36 @@ export function ajustes(ctx){
   stopMeasure();downloadJSON(ctx.db,'Faro-progreso-'+dayISO(dayOf())+'-'+Date.now());startMeasure()
   toast('Se ha solicitado la descarga de la copia de todos los perfiles.')
  }
+ actions.linkBackup=async()=>{
+  if(typeof window.showSaveFilePicker!=='function')return toast('Tu navegador no admite guardado directo en archivo. Usa «Descargar copia».')
+  try{
+   stopMeasure()
+   const handle=await window.showSaveFilePicker({
+    suggestedName:'Faro-'+cfg.id+'-progreso.json',
+    types:[{description:'Copia JSON de Faro',accept:{'application/json':['.json']}}]
+   })
+   const w=await handle.createWritable()
+   await w.write(JSON.stringify(ctx.db))
+   await w.close()
+   ctx.backupHandle=handle
+   render()
+   toast('Copia guardada en «'+handle.name+'».')
+  }catch(err){if(err?.name!=='AbortError')toast('No se pudo escribir el archivo elegido.')}
+  finally{startMeasure()}
+ }
+ actions.syncBackup=async()=>{
+  if(!ctx.backupHandle)return actions.linkBackup()
+  try{
+   stopMeasure()
+   const w=await ctx.backupHandle.createWritable()
+   await w.write(JSON.stringify(ctx.db))
+   await w.close()
+   toast('Archivo «'+ctx.backupHandle.name+'» actualizado.')
+  }catch(err){
+   ctx.backupHandle=null;render()
+   toast('Se perdió el permiso del archivo. Vuelve a vincularlo o descarga una copia.')
+  }finally{startMeasure()}
+ }
  actions.loadBackup=()=>{get('pick').value='';get('pick').dataset.mode='backup';get('pick').click()}
  actions.loadAudit=()=>{get('pick').value='';get('pick').dataset.mode='audit';get('pick').click()}
  get('pick').addEventListener('change',async e=>{
@@ -100,8 +130,9 @@ export function ajustes(ctx){
   <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16">${deco('Archive','sky')}<h2>Datos y copias</h2>
   <p class="hint">El progreso se guarda en este navegador para esta ruta de archivo. Cambiar de carpeta o dispositivo, usar modo privado o borrar los datos del navegador puede dejarte sin el historial.</p>
   ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
+  ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
   <p class="dim">La copia JSON incluye los perfiles, respuestas y notas sin cifrar. Guárdala en un lugar privado. Antes de mover o actualizar el HTML, descarga una copia.</p></section>
-  <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Copia el HTML y tu respaldo. En Android abre el archivo completo en un navegador que permita JavaScript y almacenamiento local, e importa el JSON. Las vistas previas de archivos pueden bloquear la ejecución o el guardado.</p><p class="hint">Al volver, exporta la versión más reciente e impórtala en el equipo de destino. La transferencia es manual.</p></section>
+  <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Puedes abrir el HTML directamente o usar «Abrir Faro en servidor local.cmd» en Windows para acceder con una dirección estable (y desde Android en tu misma Wi-Fi con la opción <code>--lan</code>). Si abres el HTML suelto en Android, usa un navegador que permita JavaScript y almacenamiento local, fuera de la vista previa.</p><p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino (o guarda el archivo vinculado en una carpeta sincronizada).</p></section>
   <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p>${link('Créditos y licencias','licenses','','ExternalLink')}</section>
   </div></div>`
  }

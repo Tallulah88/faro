@@ -45,13 +45,16 @@ if(/<\/script/i.test(script))throw Error('Script sin escapar')
 new Function(script)
 const hash=createHash('sha256').update(script).digest('base64')
 const html='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+
-'<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+hash+'\'; style-src \'unsafe-inline\'; font-src data:; img-src data: blob:; frame-src blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
+'<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+hash+'\'; style-src \'unsafe-inline\'; font-src data:; img-src \'self\' data: blob:; manifest-src \'self\'; frame-src blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
 '<meta name="theme-color" content="#103f40"><title>Faro</title><style>'+fonts+raw('src/estilo.css')+'</style></head><body>'+
 '<a class="skip" href="#main">Ir al contenido</a><div id="app"><p style="padding:2em">Abre el archivo completo en Microsoft Edge o Chrome con JavaScript habilitado. Una vista previa puede impedir que se inicie Faro.</p></div>'+
 '<aside id="visor" hidden aria-label="Lector del documento oficial"></aside><dialog id="modal" aria-labelledby="modal-title"></dialog><div role="status" id="toast"></div><input hidden type="file" id="pick" accept=".json,application/json"><template id="licencias"><pre>'+esc(licenses)+'</pre></template>'+
 '<script>'+script+'</script></body></html>'
-fs.mkdirSync('dist',{recursive:true})
+fs.mkdirSync('dist/soporte',{recursive:true})
 fs.writeFileSync('dist/'+index.filename,html)
+fs.copyFileSync('scripts/servir.mjs','dist/soporte/servir.mjs')
+const serveCmd='@echo off\r\nchcp 65001 >nul\r\nwhere node >nul 2>nul\r\nif errorlevel 1 (\r\n  echo Se necesita Node.js para iniciar el servidor local. Tambien puedes abrir "'+index.filename+'" directamente en Edge o Chrome.\r\n  pause\r\n  exit /b 1\r\n)\r\nnode "%~dp0soporte\\servir.mjs" "%~dp0'+index.filename+'" %*\r\npause\r\n'
+fs.writeFileSync('dist/Abrir Faro en servidor local.cmd',serveCmd)
 for(const data of compiled){
  const {monitor}=await import(packURL(data.cfg.id,'compilar.mjs'))
  if(monitor)buildAudit(data,monitor(data),data===D?'':'-'+data.cfg.id)

@@ -67,6 +67,7 @@ export function base(ctx){
  ctx.tagSaved=''
  ctx.toastId=null
  ctx.recoverSource=null
+ ctx.backupHandle=null
  const actions={},forms={},hooks={}
  const slot=(key,...args)=>hooks[key]?.(...args)??''
  ctx.page='hoy'
