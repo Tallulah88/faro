@@ -228,6 +228,20 @@ async function official(width){
  await drop('timing','free')
  await submit('beginExam')
  await check('original')
+ const verifiedDesktop=!!process.env.FARO_PDF&&width>=1030
+ assert.equal(await loc('#paperFrame').count(),verifiedDesktop?1:0)
+ if(verifiedDesktop){
+  assert.match(await loc('#paperFrame').getAttribute('src'),/#page=1&/)
+  await hit('compare');await hit('route','4')
+  assert.match(await loc('#paperFrame').getAttribute('src'),/#page=12&/)
+  await hit('seePdf','case')
+  assert.match(await loc('#paperFrame').getAttribute('src'),/#page=11&/)
+  await hit('seePdf','pos')
+  await hit('embed','off')
+  assert.equal(await loc('#paperFrame').count(),0)
+  await hit('embed','on')
+  await hit('examSide','T')
+ }
  const h=D.papers['23A']
  await loc('[name=autoNext]').check()
  await hit('examPick','abcd'.indexOf(h.key[0]))

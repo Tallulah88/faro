@@ -16,7 +16,7 @@ function reviewExamRow(e,side,row,i,part){
  const prompt=atExam(cfg,side,i),chosen=row.chosen,key=row.key
  const result=chosen<0?'En blanco':letters[chosen]
  const lesson=t!=='X0'?link('Estudiar '+tid(t),'tema',t,'BookOpen'):''
- const src=h?`<div class="row">${external('Original · pág. '+h.pg[ix],h.q.url+'#page='+h.pg[ix],'link')}${external('Plantilla definitiva',h.k.url,'link')}</div>`:''
+ const src=h?`<div class="row">${external('Original · pág. '+h.pg[ix],questionSource(h,e.paper,ix),'link')}${external('Plantilla definitiva',h.k.url,'link')}</div>`:''
  return `<article class="reviewrow">
  <div class="row mb8"><b>${sideName(side)} · ${prompt}</b>${tag(status[row.state],row.state==='wrong'?'rose':row.state==='right'?'tint':'sand')}${flag?tag('Señalada','sand','Flag'):''}${tag(topicLabel(t))}</div>
  ${q?`<p class="pre"><b>${esc(q.q)}</b></p>`:''}

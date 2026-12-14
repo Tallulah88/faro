@@ -122,6 +122,7 @@ function render(reset=false){
   const found=[...app.querySelectorAll('button[data-do]')].find(el=>!el.disabled&&el.offsetWidth&&el.dataset.do===keepButton[0]&&el.dataset.x===keepButton[1]&&el.dataset.y===keepButton[2])
   found?.focus({preventScroll:true})
  }else if(keepField)[...app.querySelectorAll('select')].find(el=>el.name===keepField)?.focus({preventScroll:true})
+ syncReader()
  if(page==='study')startMeasure()
 }
 function go(next,id=''){

@@ -21,16 +21,18 @@ views.simulacros=()=>{
  })}</div>
  <p class="dim mt12">35 minutos es una propuesta para entrenar cada caso por separado. El tiempo oficial de 120 minutos corresponde al ejercicio completo. Se guarda un caso por ruta para el primer simulacro.</p></section>
  <section class="mt32">${sectionHead('Archivo del INAP',link('Análisis histórico','go','historia'))}
- <p class="hint mb">Siete cuadernillos y cinco juegos de preguntas. Usa el PDF original en otra ventana o en papel. Faro reproduce la hoja de práctica y corrige con la plantilla definitiva. La estructura y la normativa histórica pueden diferir de las actuales.</p>
+ <p class="hint mb">Siete cuadernillos y cinco juegos de preguntas. Puedes cargar el PDF local para verlo junto a las respuestas en un ordenador, abrirlo aparte o utilizar papel. Faro reproduce la hoja de práctica y corrige con la plantilla definitiva. La estructura y la normativa histórica pueden diferir de las actuales.</p>
  <div class="card">${concat(Object.entries(D.papers),([id,h])=>`<div class="reviewrow" style="border-top:0;border-bottom:1px solid var(--line)"><div class="between wrap">
  <div><h3>${esc(h.title)}</h3><p class="dim mt8">${esc(h.caption.join(' · '))}</p></div><div class="row">${seenPaper(h)?tag('Visto o equivalente','sand'):tag('Sin intentos','tint')}${btn('Practicar','examIntro',id,'small','ClipboardCheck')}</div></div>
  <details class="mt8"><summary class="small">Documentos oficiales y baremo</summary>${paperSources(h)}<p class="dim mt8">${esc(h.years)} Mínimos generales publicados · ${h.cut.map(x=>num(x)).join(' y ')}. ${external('Sede del proceso',h.site)}</p></details></div>`)}</div>
  <p class="dim mt12">Para un formato anterior con dos ejercicios separados, consulta la ${external('OEP 2018',D.sources.old)}. ${external('Primer ejercicio',D.sources.oldq)} · ${external('Soluciones',D.sources.oldk)} · ${external('Segundo ejercicio',D.sources.oldq2)} · ${external('Soluciones',D.sources.oldk2)}.</p></section>`
 }
 actions.caseFilter=r=>{filters.route=r;render()}
-function clearLocalBook(){if(localBook){URL.revokeObjectURL(localBook.url);localBook=null}}
+function clearLocalBook(){if(localBook){URL.revokeObjectURL(localBook.url);localBook=null;embedded=true}}
 function importPaper(id){
- return `<label class="field mt12">O abre tu copia íntegra del PDF del INAP<input type="file" accept=".pdf,application/pdf" id="book" data-id="${esc(id)}"></label><p class="dim mt8" role="status" id="bookStatus">${localBook?.id===id?'PDF verificado para esta pestaña.':'Opcional. Comprobamos la huella SHA-256 en el dispositivo. El PDF se conserva solo en esta pestaña.'}</p>`
+ const h=historical(id),yr=h.title.match(/20\d{2}/)[0]
+ const expected=yr+' - '+(id==='25E'?'Extraordinario':h.buddy?'Modelo '+id.slice(-1):'Unico')+' - Cuestionario.pdf'
+ return `<label class="field mt12">Abrir cuestionario local en Faro<span class="dim">${esc(expected)}</span><input type="file" accept=".pdf,application/pdf" id="book" data-id="${esc(id)}"></label><p class="dim mt8" role="status" id="bookStatus">${localBook?.id===id?'PDF verificado para esta pestaña.':'Opcional. Busca el cuestionario en «Originales INAP» junto a Faro. Comprobamos su huella SHA-256 aquí y solo se conserva en esta pestaña. En una pantalla ancha se muestra al lado de las respuestas.'}</p>`
 }
 document.addEventListener('change',async ev=>{
  if(ev.target.id!=='book')return
@@ -54,7 +56,7 @@ actions.examIntro=id=>{
  if(localBook?.id!==id)clearLocalBook()
  const seen=c&&bank.some(q=>q.cs===id&&(p.seen[q.id]||p.exposed?.[q.id]))
  dialog(c?c.name:paper?paper.title:'Simulacro completo',`<form id="beginExam" class="stack g16">
- ${paper?`<div class="note"><b>Antes de arrancar el reloj</b><p class="mt8">Abre o imprime el PDF original. En Faro registra las letras sin consultar la plantilla. Usarás las reglas históricas de esta convocatoria.</p><div class="mt12">${external('Abrir PDF del INAP',paper.q.url,'btn main')}</div>${importPaper(id)}</div>
+ ${paper?`<div class="note"><b>Antes de arrancar el reloj</b><p class="mt8">Selecciona el cuestionario local, abre el PDF enlazado o imprímelo. Registra las letras sin consultar la plantilla. La corrección usa las reglas históricas.</p><div class="mt12">${external('Abrir PDF del INAP',paper.q.url,'btn main')}</div>${importPaper(id)}</div>
  ${paper.buddy?empty('Los modelos A y B del mismo año reordenan las mismas preguntas. '+(seenPaper(paper)?'Ya has trabajado esta prueba o su equivalente.':'Reserva uno de los dos para una medición independiente de otros años.')):''}`:
  c?`<p>${esc(c.intro)}</p><p class="dim">${esc(cfg.routes[c.route])} · 20 preguntas y 5 reservas · material didáctico.</p>${c.hold&&!seen?empty('Se reservó para un simulacro nuevo. Si lo abres ahora, el contenido ya te resultará conocido.'):''}`:`<p>Se priorizan preguntas inéditas de los cuatro bloques y se ofrecen dos casos para elegir uno. Practica también las reservas.</p><p class="hint">El reparto por bloques es orientativo. Cada error resta un tercio y los blancos no penalizan. Los mínimos de la CPS de 2026 no están fijados aquí.</p>`}
  ${select('timing','Reloj',{'normal':minutes+' minutos'+(c?' · propuesta':' · tiempo del ejercicio'),'free':'Sin límite · entrenamiento','custom':'Tiempo personalizado · entrenamiento'},'normal')}
@@ -107,13 +109,13 @@ function examBlock(e){
  if(q){p.exposed??={};p.exposed[q.id]=true}
  const isR=i>=(k==='T'?cfg.countT:cfg.countP)
  const pg=h?h.pg[i+paperOffset(k)]:0
- const url=h&&(localBook?.id===e.paper?localBook.url:h.q.url)
+ const url=h&&(localBook?.id===e.paper?localBook.url:h.q.url),reading=readerActive(e)
  return `<section class="card">
  <div class="between wrap mb12"><h2>${isR?'Reserva ':'Pregunta '}${atExam(cfg,k,i)} <span class="dim">· ${sideName(k)}</span></h2>
  ${btn(flag?'Señalada':'Revisar después','flagExam','',flag?'small soft':'small','Flag')}</div>
  ${k!=='T'&&!h?`<details class="note mb" ${e.collapse?'':'open'} id="caseContext"><summary>Enunciado del caso</summary>${contextText(e,k)}</details>`:''}
- ${h?`<div class="note"><p><b>Cuadernillo INAP · pág. ${pg}</b></p><p class="small mt8">Responde la pregunta ${atExam(cfg,k,i)} de ${sideName(k).toLowerCase()} en el documento original. Puedes trabajar con ambas ventanas en paralelo.</p>
- <div class="row mt12">${external(localBook?.id===e.paper?'Ver PDF local':'Ver PDF del INAP',url+'#page='+pg,'btn')}${link('Usar copia local','addBook','','Paperclip')}</div></div>
+ ${h?`<div class="note ${reading?'in-reader':''}"><p><b>Cuadernillo INAP · pág. ${pg}</b></p>${reading?'<p class="small">Si has movido el PDF, vuelve con el botón de pregunta del visor.</p>':`<p class="small mt8">Responde la pregunta ${atExam(cfg,k,i)} de ${sideName(k).toLowerCase()} en el documento original. Puedes trabajar con ambas ventanas en paralelo.</p>
+ <div class="row mt12">${external(localBook?.id===e.paper?'Ver PDF local':'Ver PDF del INAP',url+'#page='+pg,'btn')}${localBook?.id===e.paper?(desk.matches?link('Mostrar visor','embed','on','BookOpen'):''):link('Usar copia local','addBook','','Paperclip')}</div>`}</div>
  <div class="row mt mb">${concat([...letters],(x,j)=>`<button class="option ans ${chosen===j?'active':''}" ${act('examPick',j)} aria-pressed="${chosen===j}">${x}</button>`)}</div>
  ${tick('autoNext','Avanzar tras marcar una letra',e.autoNext)}`:
  `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,chosen,false,'examPick')}`}

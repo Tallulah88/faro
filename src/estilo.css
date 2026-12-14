@@ -220,6 +220,20 @@ dialog::backdrop{background:#06242aad;backdrop-filter:blur(3px)}
 .dialog-top{background:var(--card);padding:17px 24px 12px;position:sticky;top:0;z-index:1}
 .dialog-body{padding:8px 24px 24px}
 @media(min-width:1650px){:root{--nav:260px}}
+#visor[hidden]{display:none}
+.reading{--examw:clamp(374px,30vw,460px)}
+#visor{position:fixed;inset:12px var(--examw) 12px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.paper-tools{padding:9px 14px}
+#paperFrame{display:block;width:100%;height:100%;border:0;background:#495057}
+.reading main.focus{max-width:var(--examw);margin-left:auto;margin-right:0;padding:10px 14px 36px}
+.reading .grid-exam{grid-template-columns:minmax(0,1fr);gap:14px}
+.reading .grid-exam aside.side{position:static;max-height:none;overflow:visible}
+.reading .grid-exam .card{padding:16px}
+.reading .stickyhead{padding-top:6px;gap:8px}
+.reading .grid-exam .in-reader{padding:9px 14px}
+.reading .desktop{display:none!important}
+.reading .grid-exam .ans{width:53px;height:53px}
+.reading .choicesheet{grid-template-columns:repeat(7,1fr)}
 @media(max-width:1180px){
 :root{--nav:213px;--pad:26px}.nav{padding-inline:13px}.workgrid{grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr)}.stat .ico{width:38px;height:38px}.stat{gap:10px}.hero .copy{width:64%}.hero .art{width:55%}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){

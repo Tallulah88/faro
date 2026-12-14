@@ -22,17 +22,17 @@ for(const [pkg,name] of [['manrope','Manrope'],['source-sans-3','Source Sans 3']
  licenses+=name+'\n'+raw(folder+'/LICENSE')+'\n'
 }
 licenses+='Lucide\n'+raw('node_modules/lucide/LICENSE')
-const modules=['motor','respaldo','generador','base','laboratorio','principal','estudio','examen','resultados','seguimiento','fuentes','ajustes','inicio']
+const modules=['motor','respaldo','generador','base','laboratorio','principal','estudio','lector','examen','resultados','seguimiento','fuentes','ajustes','inicio']
 const js=modules.filter(k=>fs.existsSync('src/'+k+'.mjs')).map(k=>raw('src/'+k+'.mjs').replace(/^export /gm,'')).join('\n;\n')
 const script='"use strict";(()=>{\nconst D='+json(D)+', icons='+json(symbols)+',scene='+json(raw('src/faro.svg'))+';\n'+js+'\n})();'
 if(/<\/script/i.test(script))throw Error('Script sin escapar')
 new Function(script)
 const hash=createHash('sha256').update(script).digest('base64')
 const html='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'+
-'<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+hash+'\'; style-src \'unsafe-inline\'; font-src data:; img-src data: blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
+'<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+hash+'\'; style-src \'unsafe-inline\'; font-src data:; img-src data: blob:; frame-src blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
 '<meta name="theme-color" content="#103f40"><title>Faro · TAI 2026</title><style>'+fonts+raw('src/estilo.css')+'</style></head><body>'+
 '<a class="skip" href="#main">Ir al contenido</a><div id="app"><p style="padding:2em">Abre el archivo completo en Microsoft Edge o Chrome con JavaScript habilitado. Una vista previa puede impedir que se inicie Faro.</p></div>'+
-'<dialog id="modal" aria-labelledby="modal-title"></dialog><div role="status" id="toast"></div><input hidden type="file" id="pick" accept=".json,application/json"><template id="licencias"><pre>'+esc(licenses)+'</pre></template>'+
+'<aside id="visor" hidden aria-label="Lector del documento oficial"></aside><dialog id="modal" aria-labelledby="modal-title"></dialog><div role="status" id="toast"></div><input hidden type="file" id="pick" accept=".json,application/json"><template id="licencias"><pre>'+esc(licenses)+'</pre></template>'+
 '<script>'+script+'</script></body></html>'
 fs.mkdirSync('dist',{recursive:true})
 fs.writeFileSync('dist/Faro TAI.html',html)
