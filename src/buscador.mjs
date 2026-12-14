@@ -16,6 +16,7 @@ export function buscador(ctx){
    return normal([topicLabel(t),th.scope,...th.notes.flat()].join(' ')).includes(q)
   }).slice(0,6)
   const contrasts=(D.contrasts||[]).filter(c=>normal([c.title,...c.options,...c.items.map(i=>i.prompt+' '+i.why)].join(' ')).includes(q)).slice(0,4)
+  const drills=(D.drills||[]).filter(d=>normal([d.prompt,d.cat,...d.answers,d.why].join(' ')).includes(q)).slice(0,4)
   const notes=Object.entries(ctx.p.notes||{}).filter(([id,text])=>{
    const label=id.startsWith('t')?topicLabel(id.slice(1)):(ctx.qBy[id]?.q||'')
    return normal(text+' '+label).includes(q)
@@ -28,6 +29,9 @@ export function buscador(ctx){
   }
   if(contrasts.length){
    sections.push(`<div><div class="eyebrow mb8">Duelos de contraste · ${contrasts.length}</div><div class="list">${concat(contrasts,c=>item('ArrowLeftRight',c.title,c.options.join(' vs ')+' · '+tid(c.t),'startDuel',c.id,'sky'))}</div></div>`)
+  }
+  if(drills.length){
+   sections.push(`<div><div class="eyebrow mb8">Memoria exacta · ${drills.length}</div><div class="list">${concat(drills,d=>item('Sparkles',d.prompt.slice(0,95),d.cat+' · '+tid(d.t),'startDrill','one:'+d.id,'sand'))}</div></div>`)
   }
   if(notes.length){
    sections.push(`<div><div class="eyebrow mb8">Tus notas · ${notes.length}</div><div class="list">${concat(notes,([id,text])=>{

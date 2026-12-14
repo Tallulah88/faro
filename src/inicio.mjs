@@ -50,7 +50,7 @@ export function inicio(ctx){
    else if(k==='arrowright'){e.preventDefault();actions.conf(Math.min(2,r.conf+1))}
    else if(n>=0&&n<q.a.length)actions.choose(n)
    else if(k==='enter'){e.preventDefault();actions.answer()}
-  }else if(ctx.duelKey?.(k,n)){e.preventDefault()}
+  }else if(ctx.duelKey?.(k,n)||ctx.drillKey?.(k)){e.preventDefault()}
   else hooks.keyboard?.(k,n)
  })
  window.addEventListener('storage',e=>{

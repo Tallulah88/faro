@@ -15,7 +15,7 @@ export function principal(ctx){
  function weekView(day){
   const dow=(new Date(day*86400000).getUTCDay()+6)%7
   const days=Array.from({length:7},(_,i)=>day-dow+i)
-  const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0))}
+  const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)+(s.drills||0))}
   const n=days.filter(active).length
   return `<div class="card">
     ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
@@ -74,12 +74,13 @@ export function principal(ctx){
   ${slot('homeErrors',day)}
   ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):slot('homeAlternative')}
   ${ctx.duelHomeItem?.()||''}
+  ${ctx.drillHomeItem?.()||''}
   ${slot('homeMore')}
   </div></div>
   ${weekView(day)}</div>
   ${backupBanner}
   ${slot('deadline',day)}
-  <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
+  <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)+(d.drills||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
  }
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  function topicGrid(){

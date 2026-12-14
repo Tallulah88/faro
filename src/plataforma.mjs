@@ -2,6 +2,7 @@ import {base} from './base.mjs'
 import {principal} from './principal.mjs'
 import {estudio} from './estudio.mjs'
 import {contrastes} from './contrastes.mjs'
+import {rapido} from './rapido.mjs'
 import {buscador} from './buscador.mjs'
 import {semana} from './semana.mjs'
 import {seguimiento} from './seguimiento.mjs'
@@ -29,7 +30,7 @@ export function mount(available,fallback,assets){
  const D={...active.data,rules:active.rules}
  document.title='Faro · '+D.cfg.title
  const ctx={...assets,D,catalog,changePack}
- for(const install of [base,principal,estudio,contrastes,buscador,semana,seguimiento,ajustes,resources,active.install,inicio])install(ctx)
+ for(const install of [base,principal,estudio,contrastes,rapido,buscador,semana,seguimiento,ajustes,resources,active.install,inicio])install(ctx)
 }
 function resources(ctx){
  const {D,views,heading,sourceList,btn,esc,concat,external,link}=ctx

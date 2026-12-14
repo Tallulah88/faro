@@ -53,6 +53,16 @@ export function validateContent(data,id){
    cids.add(c.id)
   }
  }
+ if(data.drills!==undefined){
+  assert(Array.isArray(data.drills),'Retos de memoria exacta no válidos')
+  const dids=new Set()
+  for(const d of data.drills){
+   assert(d&&allowedKey(d.id)&&!dids.has(d.id)&&Object.hasOwn(topics,d.t)&&string(d.cat)&&string(d.prompt)&&string(d.hint)&&string(d.why),'Reto de memoria no válido '+(d?.id||''))
+   assert(Array.isArray(d.answers)&&d.answers.length>=1&&d.answers.every(string),'Respuestas de reto no válidas '+d.id)
+   if(d.src)assert(d.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en reto '+d.id)
+   dids.add(d.id)
+  }
+ }
  assert(rules&&Object.values(rules).every(x=>typeof x==='function'),'Reglas no válidas')
  return data
 }

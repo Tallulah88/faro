@@ -181,7 +181,7 @@ export function standardWeek(data,p,day){
  const rows=Array.from({length:7},(_,i)=>{
    const d=day+i,stat=dayStat(p,d)
    const status=d>=cap?'end':days.includes(localWeekday(d))?'study':'rest'
-   return {d,status,answers:stat.n+stat.labs+stat.official+(stat.retried||0)+(stat.duels||0),ids:[],due:0,ms:0}
+   return {d,status,answers:stat.n+stat.labs+stat.official+(stat.retried||0)+(stat.duels||0)+(stat.drills||0),ids:[],due:0,ms:0}
  })
  const work=rows.filter(v=>v.status==='study')
  const done=new Set(),focus=new Set(),blocks={}
@@ -288,7 +288,7 @@ export function topicMastery(data,p,day=dayOf()){
 export function learningMilestones(data,p,day=dayOf()){
  const mastery=Object.values(topicMastery(data,p,day))
  const days=Object.values(p.daily)
- const activeDays=days.filter(d=>d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)>0).length
+ const activeDays=days.filter(d=>d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)+(d.drills||0)>0).length
  const delayedHits=days.reduce((a,d)=>a+d.remembered,0)
  const seenCount=Object.keys(p.seen).length
  const repairs=Object.values(p.seen).reduce((a,m)=>a+(m.repairs||0),0)
@@ -308,6 +308,10 @@ export function learningMilestones(data,p,day=dayOf()){
  ]
  if(data.contrasts?.length){
   list.push({id:'duels',title:'Ojo discriminativo',desc:'Supera 3 rondas de duelos de contraste con al menos 75 % de aciertos.',done:duelGood>=3,now:Math.min(duelGood,3),goal:3})
+ }
+ if(data.drills?.length){
+  const dailyDone=Object.keys(p.drills?.daily||{}).length
+  list.push({id:'drills',title:'Memoria exacta',desc:'Completa 3 retos diarios de recuperación exacta sin opciones.',done:dailyDone>=3,now:Math.min(dailyDone,3),goal:3})
  }
  return list
 }

@@ -91,7 +91,7 @@ export function seguimiento(ctx){
   const dow=(new Date(today*86400000).getUTCDay()+6)%7,start=today-dow-21
   const cells=Array.from({length:28},(_,i)=>{
    const d=start+i,future=d>today,s=future?null:dayStat(ctx.p,d)
-   const n=s?(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)):0
+   const n=s?(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)+(s.drills||0)):0
    const lvl=future?-1:n===0?0:n<10?1:n<25?2:n<50?3:4
    return {d,future,n,lvl,isToday:d===today}
   })
@@ -179,6 +179,7 @@ export function seguimiento(ctx){
    ${bar(m.now,m.goal)}
   </article>`)}</div></section>
   ${ctx.duelProgress?.()||''}
+  ${ctx.drillProgress?.()||''}
   <section class="card mt">${sectionHead('Cobertura del programa',tag(probed+' / '+by.length+' temas','tint'))}
   ${concat(cfg.blocks,(n,i)=>{
    const b=blockStatus(i)

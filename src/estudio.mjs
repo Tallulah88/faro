@@ -54,6 +54,7 @@ export function estudio(ctx){
   ${actionCard('Repasos de hoy',due?due+' actividades pendientes. Hasta 25 por tanda.':'Sin repasos vencidos. Puedes adelantar con un test a medida.','Repeat2',due?'start':'filterCustom',due?'due':'','',due?'Repasar':'Elegir temas')}
   ${actionCard('Recuerdo libre','Responde sin pistas y contrasta tu respuesta con la explicación.','Brain','start','flash','sky')}
   ${ctx.duelCard?.()||''}
+  ${ctx.drillCard?.()||''}
   ${slot('challenge')}
   ${actionCard('Mis errores',pending()?pending()+' actividades para volver a intentar.':'Aquí se reunirán los fallos para practicarlos de nuevo.','NotebookPen',pending()?'start':'go',pending()?'errors':'cuaderno','sand',pending()?'Corregir':'Ver cuaderno')}
   ${slot('examPractice')}
