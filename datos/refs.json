@@ -2430,5 +2430,45 @@
  "SIR": {
   "label": "PAe · Sistema de Interconexión de Registros",
   "url": "https://administracionelectronica.gob.es/ctt/sir"
+ },
+ "ORA": {
+  "label": "Oracle Database 19c · Referencia SQL",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/"
+ },
+ "ORAR": {
+  "label": "Oracle 19c · ROW_NUMBER",
+  "url": "https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/ROW_NUMBER.html"
+ },
+ "SB": {
+  "label": "Spring Boot 3.2.12 · Desarrollo",
+  "url": "https://docs.spring.io/spring-boot/docs/3.2.12/reference/html/using.html"
+ },
+ "SPR": {
+  "label": "Spring Framework · Respuesta de un controlador web",
+  "url": "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html"
+ },
+ "RH": {
+  "label": "Red Hat Enterprise Linux 9 · Gestión de red",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_networking/index"
+ },
+ "DNF": {
+  "label": "Red Hat Enterprise Linux 9 · DNF",
+  "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_software_with_the_dnf_tool/index"
+ },
+ "J17": {
+  "label": "Java SE 17 · Lenguaje",
+  "url": "https://docs.oracle.com/javase/specs/jls/se17/html/index.html"
+ },
+ "API17": {
+  "label": "Java SE 17 · API",
+  "url": "https://docs.oracle.com/en/java/javase/17/docs/api/index.html"
+ },
+ "POW": {
+  "label": "Microsoft · Módulo de red NetTCPIP",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/"
+ },
+ "IANA6": {
+  "label": "IANA · Direcciones de uso especial en IPv6",
+  "url": "https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml"
  }
 }

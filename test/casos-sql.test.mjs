@@ -1,0 +1,67 @@
+// Comprobación independiente de cálculos relacionales en SQL común.
+// No simula la concurrencia ni pretende certificar la sintaxis propia de cada motor.
+import { DatabaseSync } from 'node:sqlite'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { content } from '../scripts/datos.mjs'
+const D=content()
+const getQ=id=>D.bank.find(x=>x.id===id)
+const solution=id=>getQ(id).a[0]
+const values=(db,s)=>db.prepare(s).all().map(row=>Object.values(row))
+test('Ediciones · resolver las versiones que se pueden servir y reconstruir descargas',()=>{
+ const db=new DatabaseSync(':memory:')
+ db.exec("CREATE TABLE Edicion(doc INTEGER,rev INTEGER,estado TEXT,kib INTEGER,PRIMARY KEY(doc,rev)); CREATE TABLE Descarga(doc INTEGER,rev INTEGER,dia INTEGER,FOREIGN KEY(doc,rev) REFERENCES Edicion(doc,rev));")
+ for(const line of D.cases['3c'].context.split('\n')){
+   if(/^\d\d \d [PB] /.test(line))db.prepare('INSERT INTO Edicion VALUES(?,?,?,?)').run(...line.split(' '))
+   if(/^\d\d \d \d$/.test(line))db.prepare('INSERT INTO Descarga VALUES(?,?,?)').run(...line.split(' '))
+ }
+ const selected='SELECT doc, MAX(rev) AS rev FROM Edicion WHERE estado=\'P\' GROUP BY doc ORDER BY doc'
+ assert.equal(values(db,selected).map(r=>'('+r.join(',')+')').join(', '),solution('p3c-2'))
+ assert.equal(String(values(db,'SELECT count(*) FROM Edicion JOIN Descarga USING(doc) WHERE doc=10')[0][0]),solution('p3c-4'))
+ assert.equal(String(values(db,'SELECT sum(kib) FROM Edicion JOIN Descarga USING(doc,rev)')[0][0]),solution('p3c-5'))
+ const sizes=values(db,'SELECT kib FROM Edicion JOIN ('+selected+') USING(doc,rev) ORDER BY doc').flat()
+ assert.equal(sizes.reduce((a,b)=>a+b*1024,0),Number(solution('p3c-6').replaceAll('.','')))
+ assert.equal(sizes.reduce((a,b)=>a+Math.ceil(b/16),0),Number(solution('p3c-7')))
+ db.close()
+})
+const sql=id=>getQ(id).q.split('\n').slice(1).join('\n')
+test('Agenda · datos iniciales, índice parcial, agregados, nulos, ventanas y subconsultas',()=>{
+ const db=new DatabaseSync(':memory:')
+ db.exec(`CREATE TABLE Oficina(cod TEXT PRIMARY KEY, nombre TEXT);
+ CREATE TABLE Cita(id INTEGER PRIMARY KEY,oficina TEXT NOT NULL REFERENCES Oficina(cod),inicio TEXT,persona INTEGER,estado TEXT);
+ INSERT INTO Oficina VALUES ('A','Norte'),('B','Sur'),('C','Este');`)
+ const rows=D.cases['3a'].context.split('\n').filter(l=>/^\d{3} /.test(l))
+ assert.equal(rows.length,5)
+ for(const line of rows)db.prepare('INSERT INTO Cita VALUES(?,?,?,?,?)').run(...line.split(' '))
+ const counts=values(db,sql('p3a-3'))
+ const format=rs=>rs.map(r=>'('+r.join(',')+')').join(', ')
+ assert.equal(format(counts),solution('p3a-3'))
+ const moved=sql('p3a-3').replace(' AND ',' WHERE ')
+ assert.deepEqual(values(db,moved),counts.slice(0,2))
+ assert.equal(solution('p3a-4'),'Se pierde la fila de C')
+ assert.deepEqual(values(db,sql('p3a-14')),[['C']])
+ assert.equal(solution('p3a-14'),'Solo C')
+ assert.equal(values(db,'SELECT id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY oficina ORDER BY inicio DESC, id DESC) rn FROM Cita) WHERE rn=1 ORDER BY id').flat().join(' y '),solution('p3a-17'))
+ assert.equal(String(values(db,"SELECT COUNT(DISTINCT persona) FROM Cita WHERE oficina='A' AND estado='V'")[0][0]),solution('p3a-21'))
+ db.exec(solution('p3a-2'))
+ db.exec("INSERT INTO Cita VALUES(106,'A','09:00',17,'X'),(107,'A','09:00',18,'X')")
+ assert.throws(()=>db.exec("INSERT INTO Cita VALUES(108,'A','09:00',17,'V')"),/UNIQUE/)
+ db.close()
+})
+test('Expedientes · grano, cardinalidades, medias sin nulos y desempate',()=>{
+ const db=new DatabaseSync(':memory:')
+ db.exec(`CREATE TABLE Exp(id INTEGER PRIMARY KEY,depto TEXT,importe NUMERIC);
+ CREATE TABLE Paso(exp_id INTEGER NOT NULL REFERENCES Exp(id),sec INTEGER CHECK(sec>0),fase TEXT,PRIMARY KEY(exp_id,sec));`)
+ for(const line of D.cases['3b'].context.split('\n')){
+   if(/^\d [NS] /.test(line))db.prepare('INSERT INTO Exp VALUES(?,?,?)').run(...line.split(' ').map(it=>it==='NULL'?null:it))
+   if(/^\d \d /.test(line))db.prepare('INSERT INTO Paso VALUES(?,?,?)').run(...line.split(' '))
+ }
+ assert.throws(()=>db.exec("INSERT INTO Paso VALUES(3,2,'FIN')"),/UNIQUE/)
+ assert.deepEqual(values(db,`SELECT exp_id,fase FROM (SELECT exp_id,fase,${solution('p3b-2')} rn FROM Paso) WHERE rn=1 ORDER BY exp_id`),[[1,'FIN'],[2,'ALTA'],[3,'ESTUDIO'],[4,'FIN']])
+ assert.deepEqual(values(db,"SELECT id FROM Exp WHERE NOT EXISTS(SELECT 1 FROM Paso WHERE exp_id=Exp.id AND fase='FIN') ORDER BY id").flat(),[2,3,5])
+ assert.equal(solution('p3b-3'),'2, 3 y 5')
+ assert.equal(String(values(db,"SELECT AVG(importe) FROM Exp WHERE depto='S'")[0][0]),solution('p3b-4'))
+ assert.equal(String(values(db,"SELECT SUM(e.importe) FROM Exp e JOIN Paso p ON p.exp_id=e.id")[0][0]),solution('p3b-5'))
+ assert.equal(values(db,'SELECT id FROM Exp ORDER BY importe DESC NULLS LAST, id ASC LIMIT 2').flat().join(' y '),solution('p3b-21'))
+ db.close()
+})
