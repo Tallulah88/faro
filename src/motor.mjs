@@ -213,7 +213,8 @@ export function applyExam(data,p,e,day,spent){
        }
      }else{
        const it=e.parts[side][i],q=items[it.id]
-       record(p,q,it.order[row.chosen]??-1,1,spent/Math.max(1,total),day,'exam')
+       const ms=e.time?.[side]===undefined?spent/Math.max(1,total):e.time[side]/Math.max(1,part.n)
+       record(p,q,it.order[row.chosen]??-1,1,ms,day,'exam')
      }
    })
  }
@@ -223,7 +224,7 @@ export function applyExam(data,p,e,day,spent){
    for(const side of Object.keys(parts))for(const it of e.parts[side])p.exposed[it.id]=true
    e.first=Object.keys(parts).every(side=>e.unseen?.[side]??e.first)
  }
- const summary={day,spent,paper:e.paper,mode:e.mode,name:e.name,route:e.route,first:e.first,unseen:e.unseen,custom:!!e.custom,
+ const summary={day,spent,paper:e.paper,mode:e.mode,name:e.name,route:e.route,first:e.first,unseen:e.unseen,custom:!!e.custom,time:e.time||null,
   scores:Object.fromEntries(Object.entries(parts).map(([k,{right,wrong,blank,raw,n}])=>[k,{right,wrong,blank,raw,n}])),stamp:e.start}
  p.history.unshift(summary);p.history=p.history.slice(0,250)
  p.log.unshift({...e,spent});p.log=p.log.slice(0,20)

@@ -1,0 +1,41 @@
+// Calcular cada parte por separado. La unidad entera equivale a 1/penalty de acierto.
+export function partCosts(data,e,parts){
+ const map=new Map(data.bank.map(q=>[q.id,q.t]))
+ const h=data.papers[e.paper],pen=data.cfg.penalty
+ return Object.fromEntries(Object.entries(parts).map(([k,part])=>{
+   const counts={}
+   part.rows.forEach((v,i)=>{
+    if(!v.scored)return
+    const t=h?h.topics[part.offset+i]:map.get(e.parts[k][i].id)
+    const b=counts[t]??={t,n:0,right:0,wrong:0,blank:0,cost:0}
+    b.n++;b[v.state]++
+    b.cost+=v.state==='wrong'?pen+1:v.state==='blank'?pen:0
+   })
+   const rows=Object.values(counts).map(b=>({...b,lost:b.cost/pen,net:(b.right*pen-b.wrong)/pen}))
+   rows.sort((a,b)=>b.cost-a.cost||b.wrong-a.wrong||a.t.localeCompare(b.t))
+   return [k,rows]
+ }))
+}
+export function examTime(e,now=Date.now()){
+ const from=e.lastTiming??e.start
+ const at=Math.max(from,Math.min(e.end??now,now))
+ const ms={T:0,'3':0,'4':0,...e.time}
+ ms[e.side]+=at-from
+ e.lastTiming=at
+ e.time=ms
+ return ms
+}
+export function trainingFocus(data,p,e,parts){
+ const costs=partCosts(data,e,parts),order=['T',e.route].filter(k=>k&&parts[k])
+ const floors=k=>data.cfg.floor*parts[k].n
+ const below=k=>parts[k].raw<floors(k)
+ const deficit=k=>((k==='T'?p.settings.goalT:p.settings.goalP)-parts[k].raw)/parts[k].n
+ // Solo orienta el siguiente entrenamiento, no intenta decidir el resultado oficial.
+ if(e.paper||!parts.T||!below('T'))order.sort((a,b)=>deficit(b)-deficit(a))
+ const found=[]
+ for(const k of order){
+  const best=costs[k].filter(row=>row.cost>0&&data.topics[row.t])
+  if(best[0])found.push({k,...best[0]})
+ }
+ return {costs,found}
+}

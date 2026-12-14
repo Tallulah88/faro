@@ -110,7 +110,7 @@ views.progreso=()=>{
    const s=topicStat(p,t)
    return `<tr><td>${link(topicLabel(t),'tema',t,'ChevronRight')}</td><td>${accurate(s.correct,s.n)}</td><td>${accurate(s.hits,s.delayed)}</td><td>${accurate(s.officialHits,s.official)}</td><td>${s.n?itime(s.ms/s.n):'—'}</td></tr>`
   })}</tbody></table></div></details>`
- })}<p class="dim mt8">${active} actividades distintas en el banco didáctico y personal. El tiempo es aproximado. En simulacros propios se reparte el tiempo entre las preguntas puntuadas.</p></section>
+ })}<p class="dim mt8">${active} actividades distintas en el banco didáctico y personal. El tiempo es aproximado. En simulacros propios se estima a partir del tiempo de la parte y las preguntas puntuadas.</p></section>
  ${historyList()}
  <section class="card mt">${sectionHead('Retos de cálculo',link('Abrir el laboratorio','lab'))}
  ${labs.length?concat(Object.entries(p.lab),([k,s])=>`<div class="between wrap mt8"><strong>${esc(labKinds[k])}</strong>${tag(accurate(s.w,s.n)+' aciertos')}</div>`):empty('Completa una ronda para comparar tu precisión en cálculo.')}</section>`

@@ -58,6 +58,7 @@ export function validDB(data,db){
    assert(object(e)&&one(e.mode,['official','full','case'])&&integer(e.start,1e14)&&(e.end===null||integer(e.end,1e14)))
    assert(text(e.name,200)&&(!e.paper||Object.hasOwn(data.papers,e.paper))&&one(e.route,['',...Object.keys(cfg.routes)])&&object(e.parts)&&Object.hasOwn(e.parts,e.side))
    assert(typeof e.paper==='string'&&!!e.paper===(e.mode==='official')&&object(e.answers)&&object(e.flags)&&object(e.cs)&&typeof e.side==='string'&&['T',e.route].includes(e.side))
+   if(e.time)assert(object(e.time)&&integer(e.lastTiming,1e14)&&e.lastTiming>=e.start&&['T','3','4'].every(k=>integer(e.time[k],1e14)))
    if(e.last)assert(object(e.last)&&Object.entries(e.last).every(([k,v])=>Object.hasOwn(e.parts,k)&&integer(v,e.parts[k].length-1)))
    assert(e.mode==='case'?e.route&&e.parts[e.route]&&Object.keys(e.parts).length===1:e.parts.T&&Object.keys(cfg.routes).every(k=>e.parts[k]))
    for(const [k,list] of Object.entries(e.parts)){

@@ -91,6 +91,7 @@ actions.route=k=>{
 }
 actions.setRoute=k=>{
  const e=p.exam
+ examTime(e)
  if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={}}
  e.route=k;e.side=k;e.pos=0;close();save();render(true)
 }
@@ -138,7 +139,7 @@ views.exam=()=>{
 }
 actions.addBook=()=>dialog('PDF original',importPaper(p.exam.paper))
 actions.leaveExam=()=>confirmBox('¿Salir de la pantalla de examen?',p.exam.end?'Las respuestas se guardan y el reloj sigue corriendo. Se entregará lo marcado al vencer el plazo.':'La prueba quedará abierta para continuar.','Guardar y salir','go','hoy')
-actions.examSide=k=>{const e=p.exam;e.last??={};e.last[e.side]=e.pos;e.side=k;e.pos=e.last[k]||0;save();render(true)}
+actions.examSide=k=>{const e=p.exam;examTime(e);e.last??={};e.last[e.side]=e.pos;e.side=k;e.pos=e.last[k]||0;save();render(true)}
 actions.jump=i=>{const e=p.exam;e.pos=+i;save();render(true)}
 actions.examStep=delta=>{const e=p.exam;actions.jump(Math.max(0,Math.min(e.pos+Number(delta),e.parts[e.side].length-1)))}
 actions.emptyExam=()=>{const e=p.exam;e.answers[e.side][e.pos]=-1;save();render()}
@@ -173,6 +174,7 @@ actions.finishExam=reason=>{
  if(!e)return
  const now=Date.now(),spent=Math.max(0,Math.min(e.end||now,now)-e.start)
  if(reason==='time'||remaining(e,now)===0)e.timedOut=true
+ examTime(e,now)
  applyExam(D,p,e,dayOf(Math.min(now,e.end||now)),spent)
  save();go('result','0')
 }

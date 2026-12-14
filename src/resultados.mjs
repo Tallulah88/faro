@@ -1,3 +1,32 @@
+function readFloor(e,parts){
+ const t=parts.T,s=parts[e.route]
+ if(e.paper||!s||!t)return ''
+ const floorT=t.n*cfg.floor,floorP=s.n*cfg.floor
+ const first=t.raw<floorT,second=s.raw<floorP
+ const txt=first?`La teoría ha quedado por debajo de ${num(floorT)} netas. Con estas reglas la segunda parte no se corregiría. Su resultado se muestra para orientar el trabajo.`:
+   second?`El práctico ha quedado por debajo de ${num(floorP)} netas. Las dos partes son eliminatorias.`:
+   `Las dos directas alcanzan los límites inferiores de las bases. La CPS puede fijar mínimos mayores. Aún no se puede deducir una calificación de aprobado.`
+ return `<p class="note ${first||second?'sand':'tint'} mb12">${esc(txt)}</p>`
+}
+function feedbackMap(e,parts,list){
+ const {costs,found}=trainingFocus(D,p,e,parts)
+ const lost=found[0],timed=e.time
+ return `<section class="card mt" id="map-errors">
+ ${sectionHead('Qué trabajar ahora',tag(lost?'Análisis por tema':'Balance por parte','tint'))}
+ ${lost?`<div class="split g16">${concat(found,v=>`<div><div class="eyebrow mb8">${sideName(v.k)}</div>
+ <h3>${esc(topicLabel(v.t))}</h3>
+ <p class="hint mt8">${quantity(v.wrong,'fallo','fallos')} y ${quantity(v.blank,'blanco','blancos')} en ${quantity(v.n,'pregunta puntuada','preguntas puntuadas')}. Diferencia frente al pleno del tema, ${num(v.lost)} netas.</p>
+ <div class="row mt12">${btn('Repasar la guía','tema',v.t,'small soft','BookOpen')}${link('Ver en la hoja','locateMiss',v.t,'ListChecks',v.k)}</div></div>`)}</div>`:
+ '<p class="hint">No se registraron errores o blancos con equivalente directo en el temario actual. Comprueba también las dudas señaladas y las reservas.</p>'}
+ <details class="mt"><summary>Desglose de aciertos, blancos, tiempo y coste de los fallos</summary>
+ <p class="dim mt12">Cada fallo resta un tercio y deja de aportar el acierto. Frente a acertar la pregunta supone una diferencia de 1,33 netas. Un blanco supone una. Las cifras se calculan antes de redondear y por separado en cada parte. Sirven para detectar dónde se perdieron puntos en este ejercicio.</p>
+ ${concat(list,k=>`<h3 class="mt">${sideName(k)} ${timed?' · '+timeText(Math.floor(timed[k]/1000))+' min:s':''}</h3><div class="scroll mt8" role="region" aria-label="Resultados por tema de ${sideName(k)}" tabindex="0"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Fallos</th><th>Blancos</th><th>Netas</th><th>Hasta el pleno</th></tr></thead><tbody>
+ ${concat(costs[k],v=>`<tr><td>${esc(topicLabel(v.t))}</td><td>${v.right}</td><td>${v.wrong}</td><td>${v.blank}</td><td>${num(v.net)}</td><td>${num(v.lost)}</td></tr>`)}
+ </tbody></table></div>`)}
+ ${timed?`<p class="dim mt12">Tiempo según la parte seleccionada, incluidas las pausas. ${e.route&&timed[e.route==='3'?'4':'3']?'También dedicaste '+itime(timed[e.route==='3'?'4':'3'])+' al supuesto que descartaste.':''}</p>`:''}
+ </details></section>`
+}
+actions.locateMiss=(t,k)=>{filters.score='errors';filters.only={topic:t,side:k};render();get('exam-review')?.scrollIntoView()}
 function rawCard(k,part,h){
  const goal=k==='T'?p.settings.goalT:p.settings.goalP
  return `<article class="card">
@@ -46,6 +75,10 @@ views.result=()=>{
  for(const k of list){
   const part=parts[k]
   part.rows.forEach((v,i)=>{
+   if(filters.only){
+     const key=h?h.topics[part.offset+i]:qBy[e.parts[k][i].id].t
+     if(filters.only.topic!==key||filters.only.side!==k)return
+   }
    if(filter==='all'||filter==='errors'&&v.scored&&v.state!=='right'||filter==='flags'&&e.flags[k][i]||filter==='res'&&(v.reserve||v.state==='void')||filter===k)rows.push(reviewExamRow(e,k,v,i,part))
   })
  }
@@ -53,12 +86,13 @@ views.result=()=>{
  ${e.timedOut?'<p class="note sand mb">Se agotó el tiempo. Se ha corregido lo que estaba marcado.</p>':''}
  <div class="row mb12">${tag(h?'Plantilla definitiva del INAP':'Simulación didáctica',h?'sky':'tint','FileCheck2')}${tag(e.first?'Sin intentos previos registrados':'Contiene material ya practicado','sand')}</div>
  <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>
- ${scoreExplanation(e,parts,h)}
+ ${readFloor(e,parts)}${scoreExplanation(e,parts,h)}${feedbackMap(e,parts,list)}
  <div class="row mt">${h?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
- <section class="card mt"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
+ <section class="card mt" id="exam-review"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
  ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
  <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
+ ${filters.only?`<p class="note mb">Solo ${esc(topicLabel(filters.only.topic))} · ${sideName(filters.only.side)} ${link('Quitar filtro','scoreFilter','errors','X')}</p>`:''}
  ${rows.join('')||empty('Esta selección no tiene preguntas. Prueba otro filtro.')}
  </section>`
 }
-actions.scoreFilter=k=>{filters.score=k;render()}
+actions.scoreFilter=k=>{filters.only=null;filters.score=k;render();get('exam-review')?.scrollIntoView()}
