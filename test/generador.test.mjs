@@ -79,6 +79,24 @@ function recompute(kind,i,q){
    const [a,b,c]=ns
    return i===0?100*a/(a+b):i===1?100*a/(a+c):i===3?a-b:a+b
  }
+ if(kind==='sec'){
+   if(i===0){const n=ns[0];return (n*(n-1))/2}
+   if(i===1)return ns[0]*2
+   if(i===2)return ns[0]/4
+   if(i===3)return ns[0]/8
+   return Math.floor(Math.log2(ns[0]))+1
+ }
+ if(kind==='web'){
+   if(i===0){const bytes=Number(q.match(/codifican (\d+) bytes/)[1]);return Math.ceil(bytes/3)*4}
+   if(i===1){const str=q.match(/«([^»]+)»/)[1];return Buffer.byteLength(str,'utf8')}
+   if(i===2){
+     const hex=q.match(/#([0-9A-F]{6})/)[1]
+     const ch=q.includes('rojo')?0:q.includes('verde')?2:4
+     return parseInt(hex.slice(ch,ch+2),16)
+   }
+   if(i===3){const [,w,h,bpp]=q.match(/mide (\d+) × (\d+) píxeles.*de (\d+) bits/).map(Number);return (w*h*bpp)/(8*1024)}
+   return Buffer.byteLength(q.split('\n')[1],'utf8')
+ }
  if(kind==='flow'){
    const [a,n,j]=ns
    let s=a
@@ -90,7 +108,7 @@ function recompute(kind,i,q){
    return s
  }
 }
-for(const name of ['num','ip','sql','disks','net','sched','ai','flow'])test(name+' · 2500 variantes recalculadas desde el enunciado',()=>{
+for(const name of ['num','ip','sql','disks','net','sched','ai','sec','web','flow'])test(name+' · 2500 variantes recalculadas desde el enunciado',()=>{
  for(let z=0;z<2500;z++){
    const i=z%5,q=labProblem(name,i,rng)
    assert(Number.isSafeInteger(q.answer))

@@ -105,9 +105,10 @@ test('Contrastes TAI · cubren todos los temas y los cuatro bloques con fuentes 
   }
  }
 })
-test('Retos de memoria exacta TAI · 80 datos clave verificados en 4 categorías sin duplicados',()=>{
- assert.equal(drills.length,80)
+test('Retos de memoria exacta TAI · 100 datos clave verificados en 4 categorías cubriendo todos los temas sin duplicados',()=>{
+ assert.equal(drills.length,100)
  assert.equal(new Set(drills.map(d=>d.cat)).size,4)
+ assert.equal(new Set(drills.map(d=>d.t)).size,34)
  const prompts=new Set()
  for(const d of drills){
   assert.ok(topics[d.t],d.id)

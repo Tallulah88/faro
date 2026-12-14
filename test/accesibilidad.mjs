@@ -20,6 +20,8 @@ async function scan(width){
  await hit('go','semana');await review('Agenda')
  await nav('temario');await review('Temario')
  await hit('tema','47');await review('Guía')
+ await hit('toggleRecite');await loc('details.keyfacts summary').click();await review('Guía en lectura activa')
+ await hit('toggleRecite')
  await hit('start','topic','47')
  await loc('[data-do=strike]').first().click()
  await review('Test');await hit('choose',1);await hit('answer')
@@ -52,6 +54,7 @@ async function scan(width){
  await loc('[name=dim]').check()
  await submit('settings');await review('Inicio oscuro')
  await nav('progreso');await review('Progreso oscuro')
+ await nav('temario');await hit('tema','47');await hit('toggleRecite');await loc('details.keyfacts summary').click();await review('Guía oscura en lectura activa')
  await nav('simulacros');await hit('examIntro','25E');await submit('beginExam')
  await hit('compare');await hit('route','4');await hit('sendExam');await hit('finishExam')
  await review('Revisión INAP')
@@ -59,7 +62,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 35 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
+ console.log('Revisados 37 estados de pantalla, incluidos siete en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

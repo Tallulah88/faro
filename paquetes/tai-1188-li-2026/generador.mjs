@@ -1,4 +1,4 @@
-export const labKinds={ip:'Subredes IPv4',num:'Bits y capacidad',disks:'Discos y copias',net:'Redes y transmisión',sched:'CPU y memoria virtual',sql:'SQL y agregación',ai:'Evaluación de IA',flow:'Trazas de código',mixed:'Reto combinado'}
+export const labKinds={ip:'Subredes IPv4',num:'Bits y capacidad',disks:'Discos y copias',net:'Redes y transmisión',sched:'CPU y memoria virtual',sql:'SQL y agregación',ai:'Evaluación de IA',sec:'Criptografía y algoritmos',web:'Web, codificación y multimedia',flow:'Trazas de código',mixed:'Reto combinado'}
 export function labProblem(kind,i,rng=Math.random){
  const int=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1))
  const v=i%5
@@ -112,6 +112,58 @@ export function labProblem(kind,i,rng=Math.random){
   }else if(v===2){q='Un modelo reconoce '+vp+' positivos y deja escapar '+fn+' positivos reales. ¿Cuántos positivos reales había?';answer=vp+fn;why='Los positivos reales se reparten entre verdaderos positivos y falsos negativos.'}
   else if(v===3){q='El modelo emite '+(vp+fp)+' alertas. Se confirman '+vp+'. ¿Cuántos falsos positivos hay?';answer=fp;why='Resta los verdaderos positivos del total de predicciones positivas.'}
   else{q='Con VP = '+vp+', VN = '+vn+', FP = '+fp+' y FN = '+fn+', ¿cuántas clasificaciones son correctas?';answer=vp+vn;why='Suma los dos tipos de aciertos, verdaderos positivos y verdaderos negativos.'}
+ }else if(kind==='sec'){
+  t='45';src='GUARD cifrado simétrico'
+  if(v===0){
+   const n=int(4,24)
+   q='Para cifrar de forma simétrica e independiente todos los pares de nodos de una red de '+n+' servidores, ¿cuántas claves simétricas distintas hacen falta?'
+   answer=(n*(n-1))/2;why='En cifrado simétrico por parejas hacen falta n × (n − 1) / 2 claves: '+n+' × '+(n-1)+' / 2 = '+answer+'.'
+  }else if(v===1){
+   const n=int(5,40)
+   q='En un esquema de criptografía asimétrica (clave pública y privada por participante) con '+n+' usuarios que se comunican entre sí, ¿cuántas claves individuales existen en total?'
+   answer=2*n;why='Cada participante mantiene un único par de claves, por lo que el total crece linealmente: 2 × '+n+' = '+answer+' claves.';src='RSA claves asimétricas'
+  }else if(v===2){
+   const bits=[128,160,224,256,384,512][int(0,5)]
+   q='Un resumen criptográfico (hash) tiene una longitud de '+bits+' bits. ¿Cuántos caracteres hexadecimales ocupa su representación estándar sin separadores?'
+   answer=bits/4;why='Cada dígito hexadecimal codifica 4 bits. Divide '+bits+' entre 4: '+answer+' caracteres.';src='HASH longitud de resumen'
+  }else if(v===3){
+   const bits=[128,192,256,384,512,1024,2048,4096][int(0,7)]
+   q='Una clave criptográfica tiene una longitud de '+bits+' bits. ¿Cuántos bytes completos ocupa en formato binario crudo?'
+   answer=bits/8;why='Cada byte contiene 8 bits. Divide '+bits+' entre 8: '+answer+' bytes.';src='AESN tamaño de clave'
+  }else{
+   const k=int(4,14),m=2**k-1
+   q='Sobre un vector ordenado de '+m+' elementos, ¿cuántas comparaciones como máximo realiza una búsqueda binaria en el peor caso?'
+   answer=k;why='La búsqueda binaria realiza como máximo ⌊log₂(n)⌋ + 1 comparaciones. Como '+m+' = 2^'+k+' − 1, el máximo es '+k+'.';t='23';src='ALG búsqueda binaria'
+  }
+ }else if(kind==='web'){
+  t='37';src='WEB codificación Base64'
+  if(v===0){
+   const bytes=int(4,90)
+   q='Se codifican '+bytes+' bytes binarios en Base64 estándar (con relleno = cuando procede y sin saltos de línea). ¿Cuántos caracteres ASCII produce el resultado?'
+   answer=4*Math.ceil(bytes/3);why='Base64 agrupa bloques de 3 bytes en 4 caracteres ASCII, rellenando el último bloque si queda incompleto: 4 × ceil('+bytes+' / 3) = '+answer+'.'
+  }else if(v===1){
+   const w1=['API','SQL','BOE','DNI','RED','XML','TCP','JWT'][int(0,7)]
+   const w2=['año','día','redacción','técnico','código','gestión','módulo','sesión'][int(0,7)]
+   const euro=int(0,1),str=w1+'-'+w2+(euro?'€':'')
+   const chars=[...str],two=chars.filter(c=>c.codePointAt(0)>127&&c.codePointAt(0)<2048).length,three=chars.filter(c=>c.codePointAt(0)>=2048).length,ascii=chars.length-two-three
+   q='¿Cuántos bytes ocupa exactamente la cadena «'+str+'» codificada en UTF-8 (sin BOM ni salto de línea)?'
+   answer=ascii+two*2+three*3;why='En UTF-8 los caracteres ASCII ocupan 1 byte ('+ascii+'), las tildes y la ñ ocupan 2 bytes ('+two+' × 2 = '+(two*2)+')'+(three?' y el símbolo € ocupa 3 bytes':'')+'. Total: '+answer+' bytes.';t='21';src='UTF codificación UTF-8'
+  }else if(v===2){
+   const r=int(16,255),g=int(16,255),b=int(16,255),ch=int(0,2)
+   const hex='#'+[r,g,b].map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join('')
+   const cname=['rojo (R)','verde (G)','azul (B)'][ch],val=[r,g,b][ch],pair=hex.slice(1+ch*2,3+ch*2)
+   q='En CSS, el color hexadecimal '+hex+' representa tres canales RGB de 8 bits. ¿Qué valor decimal (0 a 255) corresponde al canal '+cname+'?'
+   answer=val;why='El canal '+cname+' corresponde al par hexadecimal '+pair+': '+Math.floor(val/16)+' × 16 + '+(val%16)+' = '+val+'.';src='MDWEB colores RGB'
+  }else if(v===3){
+   const w=[256,512,640,1024,1280][int(0,4)],h=[128,256,384,512,768][int(0,4)],bpp=[8,16,24,32][int(0,3)]
+   q='Una imagen raster sin compresión ni cabecera mide '+w+' × '+h+' píxeles con una profundidad de color de '+bpp+' bits por píxel. ¿Cuántos KiB ocupa exactamente (1 KiB = 1.024 bytes)?'
+   answer=(w*h*(bpp/8))/1024;why='Son '+(w*h)+' píxeles × '+(bpp/8)+' bytes/píxel = '+(w*h*(bpp/8))+' bytes. Dividiendo entre 1.024 bytes/KiB resultan '+answer+' KiB.';t='22';src='IMAGE imagen sin compresión'
+  }else{
+   const id=int(10,9999),ok=int(0,1)?'true':'false',code=['OK','NO','ERR','RUN','FIN'][int(0,4)]
+   const payload='{"id":'+id+',"ok":'+ok+',"st":"'+code+'"}'
+   q='Una API HTTP devuelve este cuerpo JSON exacto en ASCII sin espacios ni salto de línea final:\\n'+payload+'\\n\\n¿Qué valor entero corresponde a la cabecera Content-Length (en bytes)?'
+   answer=payload.length;why='En ASCII cada carácter (incluidas llaves, comillas, comas y dos puntos) ocupa 1 byte. La cadena tiene '+answer+' caracteres, luego Content-Length es '+answer+'.';src='JSON longitud en bytes'
+  }
  }else{
   t='32';src='PY control del flujo'
   const a=int(2,7),n=int(3,7),step=int(2,5)
