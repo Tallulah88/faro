@@ -35,6 +35,7 @@ export function inicio(ctx){
  })
  document.addEventListener('keydown',e=>{
   if(modal.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches('input,textarea,select'))return
+  if(e.key==='?'){e.preventDefault();actions.shortcuts?.();return}
   const k=e.key.toLowerCase(),n=/^[1-9]$/.test(k)?Number(k)-1:letters.toLowerCase().indexOf(k)
   if(e.target.matches('button,a')&&(e.key==='Enter'||e.key===' '))return
   if(ctx.page==='study'&&ctx.p.run){
@@ -45,6 +46,8 @@ export function inicio(ctx){
     if(!r.revealed&&k===' '){e.preventDefault();actions.flip()}
     else if(r.revealed&&n>=0&&n<3)actions.rate(n)
    }else if(ctx.p.settings.hide&&!r.expanded){if(k===' '||k==='enter'){e.preventDefault();actions.expand()}}
+   else if(k==='arrowleft'){e.preventDefault();actions.conf(Math.max(0,r.conf-1))}
+   else if(k==='arrowright'){e.preventDefault();actions.conf(Math.min(2,r.conf+1))}
    else if(n>=0&&n<q.a.length)actions.choose(n)
    else if(k==='enter'){e.preventDefault();actions.answer()}
   }else if(ctx.duelKey?.(k,n)){e.preventDefault()}

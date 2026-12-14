@@ -1,4 +1,4 @@
-import {buildRun,dayOf,getDue,makeQueue,priorityTopics,record,weekPlan} from './motor.mjs'
+import {buildRun,dayOf,dayStat,getDue,makeQueue,priorityTopics,record,weekPlan} from './motor.mjs'
 
 export function estudio(ctx){
  const {
@@ -101,8 +101,13 @@ export function estudio(ctx){
   const r=ctx.p.run,q=ctx.qBy[r.ids[r.i]],a=r.answers[r.i],flash=q.k==='f',n=r.ids.length
   const due=ctx.p.seen[q.id]?.due<=dayOf()
   const reveal=!flash&&(!ctx.p.settings.hide||r.expanded||a)
+  const pips=`<div class="pips" role="progressbar" aria-valuenow="${r.answers.length}" aria-valuemin="0" aria-valuemax="${n}" aria-label="Progreso de la sesión">${concat(r.ids,(_,idx)=>{
+   const ans=r.answers[idx]
+   const cls=ans?(ans.win?'pip-ok':'pip-bad'):idx===r.i?'pip-now':''
+   return `<span class="pip ${cls}"></span>`
+  })}</div>`
   return `<div class="studyhead">${identity()}<span class="small grow">${esc(r.name)}</span>${btn('Guardar y salir','quitRun','','small','Pause')}</div>
-  <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${bar(r.answers.length,n)}
+  <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${pips}
   <article class="card studycard"><div class="between wrap mb">${tag(topicLabel(q.t),'tint')}${markTools(q)}</div>
   ${contextFor(q)}<h1 class="stem mt12 mb">${esc(q.q)}</h1>
   ${flash?(!a?(!r.revealed?`<p class="hint mb">Intenta explicarlo sin mirar. Después comprueba si has recordado todos los elementos importantes.</p>${btn('Ver respuesta','flip','','main','Eye')}`:`<div class="note tint pre">${esc(q.a[0])}</div><h3 class="mt mb12">¿Qué recordaste antes de mirar?</h3><div class="row">${btn('Me faltó la idea','rate','0','','Repeat2')}${btn('Lo esencial','rate','1','soft')}${btn('Todo con claridad','rate','2','main','Check')}</div>`):''):reveal?choices(q,r.orders[r.i],r.choice,a,'choose'):`<div class="note mb">Piensa primero en la solución y después contrástala con las opciones.</div>${btn('Mostrar opciones','expand','','main','Eye')}`}
@@ -111,7 +116,7 @@ export function estudio(ctx){
   <div class="between wrap mt">${link('Dejar en blanco','blank','','ChevronRight')}${btn('Comprobar','answer','','main large','Check','',r.choice===null)}</div></div>`:''}
   ${a?`<div class="between mt wrap"><span class="hint">${a.win?'¿Podrías justificarlo sin mirar?':'Identifica el dato que cambia la solución.'}</span>${btn(r.i===n-1?'Ver resumen':'Siguiente','next','','main large','ArrowRight')}</div>`:''}
   </article>
-  <div class="between wrap mt"><span class="dim desktop">${flash?'Espacio para mostrar · 1, 2 o 3 para valorar':'1–'+q.a.length+' o A–'+letters[q.a.length-1]+' para elegir · Intro para continuar'}</span>${link('Finalizar ahora','endRun','','CircleStop')}</div>`
+  <div class="between wrap mt"><span class="dim desktop">${flash?'Espacio mostrar · 1–3 valorar · ? atajos':'1–'+q.a.length+' o A–'+letters[q.a.length-1]+' elegir · ←/→ confianza · Intro continuar · ? atajos'}</span><div class="row">${link('Atajos','shortcuts','','Keyboard')}${link('Finalizar ahora','endRun','','CircleStop')}</div></div>`
  }
  function rerun(){save();render()}
  actions.choose=pos=>{const r=ctx.p.run;if(!r.answers[r.i]&&Number.isInteger(+pos)&&+pos>=0&&+pos<r.orders[r.i].length){r.choice=r.choice===+pos?null:+pos;rerun()}}
@@ -153,10 +158,13 @@ export function estudio(ctx){
   const missed=[...new Set(a.filter(v=>!v.win||v.conf===0).map(v=>ctx.qBy[v.id].t))]
   const next=missed[0]||priorityTopics(D,ctx.p,()=>0)[0].id
   const delayed=a.filter(v=>v.eligible)
+  const sessionMs=addUp(a,x=>x.ms),dayMs=dayStat(ctx.p,dayOf()).ms||0
+  const breakNote=(sessionMs>=1200000||dayMs>=1500000)?`<div class="note sky mt12"><b>Microdescanso recomendado</b><p class="small mt8">Llevas ${itime(Math.max(sessionMs,dayMs))} de trabajo activo hoy. Una pausa breve de 3 a 5 minutos lejos de la pantalla ayuda a sostener la atención antes de empezar otra tanda.</p></div>`:''
   return `<div class="studyhead">${identity()}${btn('Volver a Hoy','go','hoy','','House')}</div>
   <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
-  <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(addUp(a,x=>x.ms)),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
+  <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(sessionMs),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
   <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
+  ${breakNote}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
   <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${ctx.topicDuelLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
   ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}

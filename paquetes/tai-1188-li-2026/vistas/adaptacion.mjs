@@ -28,7 +28,17 @@ export function adaptacion(ctx){
   if(n>=0&&n<4)actions.examPick(n)
   else if(k==='arrowright')actions.examStep('1')
   else if(k==='arrowleft')actions.examStep('-1')
+  else if(k==='m')actions.flagExam()
+  else if(k==='s')actions.examSkip('blank')
+  else if(k==='0'||k==='backspace'||k==='delete')actions.emptyExam()
  }
+ hooks.extraShortcuts=()=>`<div><div class="eyebrow mb8">Simulacro y examen</div><ul class="keylist">
+  <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd><span>Marcar o desmarcar la respuesta elegida</span></li>
+  <li><kbd>←</kbd> / <kbd>→</kbd><span>Ir a la pregunta anterior o siguiente</span></li>
+  <li><kbd>M</kbd><span>Señalar o quitar marca de revisión (bandera)</span></li>
+  <li><kbd>S</kbd><span>Saltar a la siguiente pregunta en blanco</span></li>
+  <li><kbd>0</kbd> / <kbd>Retroceso</kbd><span>Dejar la pregunta actual en blanco</span></li>
+ </ul></div>`
  hooks.about=()=>`<div class="mt">${btn('Ver convocatoria','go','convocatoria','main','FileCheck2')}</div>`
  hooks.readAudit=s=>readAudit(s)
 

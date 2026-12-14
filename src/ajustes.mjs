@@ -40,6 +40,43 @@ export function ajustes(ctx){
   ctx.p.own.push({id:'mine'+Date.now(),t:f.t,q:f.q.trim(),a:[f.answer.trim()],k:'f'})
   setUser();close();save();render();toast('Tarjeta añadida al cuaderno.')
  }
+ actions.editCard=id=>{
+  const card=ctx.p.own.find(c=>c.id===id)
+  if(!card)return
+  dialog('Editar tarjeta personal',`<form id="editCardForm" class="stack g16"><input type="hidden" name="id" value="${esc(card.id)}">${select('t','Tema',topicsOptions(),card.t)}${area('q','Pregunta',card.q,'required maxlength="650"')}${area('answer','Respuesta o regla',card.a[0],'required maxlength="2400"')}<div class="row">${submit('Guardar cambios','Save')}${btn('Cancelar','close')}</div></form>`)
+ }
+ forms.editCardForm=f=>{
+  const card=ctx.p.own.find(c=>c.id===f.id)
+  if(!card||!f.q.trim()||!f.answer.trim())return
+  card.t=f.t;card.q=f.q.trim();card.a=[f.answer.trim()]
+  setUser();close();save();render();toast('Tarjeta actualizada.')
+ }
+ actions.deleteCardAsk=id=>{
+  if(!ctx.p.own.some(c=>c.id===id))return
+  if(ctx.p.run?.ids.includes(id))return toast('Finaliza o cambia la sesión guardada antes de eliminar esta tarjeta.')
+  confirmBox('¿Eliminar esta tarjeta personal?','Se borrará la tarjeta y su historial de repaso en este perfil.','Eliminar','deleteCard',id,'',true)
+ }
+ actions.deleteCard=id=>{
+  const ix=ctx.p.own.findIndex(c=>c.id===id)
+  if(ix<0)return
+  ctx.p.own.splice(ix,1)
+  delete ctx.p.seen[id];delete ctx.p.marks[id];delete ctx.p.notes[id];delete ctx.p.mistakes[id]
+  setUser();close();save();render();toast('Tarjeta eliminada.')
+ }
+ actions.shortcuts=()=>dialog('Atajos de teclado',`<div class="stack g16">
+  <div><div class="eyebrow mb8">Navegación general</div><ul class="keylist">
+   <li><kbd>Ctrl+K</kbd><span>Abrir buscador global (desactivado en examen)</span></li>
+   <li><kbd>?</kbd><span>Mostrar esta ayuda de atajos</span></li>
+   <li><kbd>Esc</kbd><span>Cerrar el diálogo abierto</span></li>
+  </ul></div>
+  <div><div class="eyebrow mb8">Sesión de práctica y duelos</div><ul class="keylist">
+   <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd><span>Elegir opción de respuesta o categoría de contraste</span></li>
+   <li><kbd>←</kbd> / <kbd>→</kbd><span>Ajustar nivel de confianza (Al azar / Con dudas / Lo sé)</span></li>
+   <li><kbd>Espacio</kbd><span>Mostrar opciones ocultas o girar tarjeta de recuerdo</span></li>
+   <li><kbd>Intro</kbd><span>Comprobar respuesta y pasar a la siguiente</span></li>
+  </ul></div>
+  ${slot('extraShortcuts')}
+ </div>`,true)
  actions.importCards=t=>dialog('Importar tarjetas en lote',`<form id="importCardsForm" class="stack g16">
   ${select('t','Tema de destino',topicsOptions(),t||topicIds[0])}
   ${area('bulk','Una tarjeta por línea: Pregunta | Respuesta (o separadas por tabulador)','','required rows="8" placeholder="¿Plazo de recurso de reposición? | Un mes para interponer y un mes para resolver."')}
@@ -174,7 +211,7 @@ export function ajustes(ctx){
   ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
   <p class="dim">La copia JSON incluye los perfiles, respuestas y notas sin cifrar. Guárdala en un lugar privado. Antes de mover o actualizar el HTML, descarga una copia.</p></section>
   <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Puedes abrir el HTML directamente o usar «Abrir Faro en servidor local.cmd» en Windows para acceder con una dirección estable (y desde Android en tu misma Wi-Fi con la opción <code>--lan</code>). Si abres el HTML suelto en Android, usa un navegador que permita JavaScript y almacenamiento local, fuera de la vista previa.</p><p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino (o guarda el archivo vinculado en una carpeta sincronizada).</p></section>
-  <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p>${link('Créditos y licencias','licenses','','ExternalLink')}</section>
+  <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p><div class="row mt8">${link('Atajos de teclado','shortcuts','','Keyboard')}${link('Créditos y licencias','licenses','','ExternalLink')}</div></section>
   </div></div>`
  }
  forms.settings=f=>{

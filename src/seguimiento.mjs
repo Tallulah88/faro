@@ -1,4 +1,4 @@
-import {buildRun,dayOf,learningMilestones,priorityTopics,topicMastery,topicStat} from './motor.mjs'
+import {buildRun,dayISO,dayOf,dayStat,learningMilestones,priorityTopics,topicMastery,topicStat} from './motor.mjs'
 
 export function seguimiento(ctx){
  const {
@@ -27,8 +27,9 @@ export function seguimiento(ctx){
   <h3 class="pre">${esc(q.q)}</h3>
   ${q.cs?`<details class="mt8"><summary>Enunciado completo</summary>${esc(D.cases[q.cs].context)}</details>`:''}
   ${noteAt(q.id)}
-  <div class="row mt12">
+  <div class="row mt12 no-print">
   ${mark?.paused?btn('Reactivar','mark',q.id,'small','Play','paused'):btn('Intentar de nuevo','drillOne',q.id,'small soft','Repeat2')}
+  ${q.id.startsWith('mine')?btn('Editar','editCard',q.id,'small','Pencil')+btn('Eliminar','deleteCardAsk',q.id,'small','Trash2'):''}
   ${link('Estudiar el tema','tema',q.t,'BookOpen')}</div>
   <details class="mt8"><summary class="small">Solución e historial</summary>
   ${m?.ans>0&&q.k!=='f'?`<p class="bad">Tu última elección · ${esc(q.a[m.ans])}</p>`:''}<p class="pre good"><b>${esc(q.a[0])}</b></p><p class="pre">${esc(q.why)}</p>
@@ -69,6 +70,40 @@ export function seguimiento(ctx){
   }
   const high=Math.max(1,...arr.map(a=>a.n))
   return `<div class="track">${concat(arr,(v,i)=>`<span class="${v.n?'lit':''}"><b>${v.n}</b><i style="height:${v.n/high*58}px"></i>${i===0?'Hoy':prettyDay(v.day)}</span>`)}</div>`
+ }
+ function activityHeatmap(today){
+  const dow=(new Date(today*86400000).getUTCDay()+6)%7,start=today-dow-21
+  const cells=Array.from({length:28},(_,i)=>{
+   const d=start+i,future=d>today,s=future?null:dayStat(ctx.p,d)
+   const n=s?(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)):0
+   const lvl=future?-1:n===0?0:n<10?1:n<25?2:n<50?3:4
+   return {d,future,n,lvl,isToday:d===today}
+  })
+  const activeDays=cells.filter(c=>!c.future&&c.n>0).length
+  const totalResp=addUp(cells,c=>c.n)
+  return `<section class="card">${sectionHead('Actividad · últimas 4 semanas',tag(activeDays+' días · '+totalResp+' resp.',activeDays?'tint':''))}
+  <div class="heathead" aria-hidden="true">${concat(['L','M','X','J','V','S','D'],x=>`<span>${x}</span>`)}</div>
+  <div class="heatmap">${concat(cells,c=>`<span class="hcell ${c.future?'future':'l'+c.lvl} ${c.isToday?'today':''}" role="img" title="${esc(prettyDay(c.d)+(c.future?'':' · '+c.n+' respuestas'))}" aria-label="${esc(prettyDay(c.d)+(c.future?', día futuro':', '+c.n+' respuestas'))}">${+dayISO(c.d).slice(-2)}</span>`)}</div>
+  <p class="dim mt12">Constancia real sin penalizar descansos. Más intensidad indica mayor volumen diario de práctica.</p></section>`
+ }
+ function mistakeSummary(){
+  const counts={}
+  for(const cause of Object.values(ctx.p.mistakes||{}))if(cause)counts[cause]=(counts[cause]||0)+1
+  const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1])
+  const total=addUp(rows,r=>r[1])
+  const advice={
+   'Concepto':['Prioriza leer la síntesis de la guía y redactar una tarjeta con tus propias palabras.',link('Explorar temario','go','temario','BookOpen')],
+   'Confundí opciones':['Alternar conceptos parecidos afila el criterio frente a distractores.',D.contrasts?.length?link('Entrenar duelos de contraste','duels','','ArrowLeftRight'):link('Ir a práctica','go','practica','Layers')],
+   'Leí mal':['Activa «Pensar antes de mostrar las opciones» en Mi plan para frenar la lectura impulsiva.',link('Ajustar en Mi plan','go','ajustes','SlidersHorizontal')],
+   'Cálculo':['Anota unidades y pasos intermedios antes de responder y practica con datos variables.',link('Ir a práctica','go','practica','Zap')],
+   'Falta de tiempo':['Controlar el ritmo por bloques y dejar en blanco dudas largas evita perder netas.',link('Ver agenda','go','semana','CalendarDays')],
+   'Norma o versión':['Comprueba el artículo consolidado o la versión exacta antes de memorizar.',link('Revisar fuentes','go','fuentes','Library')]
+  }
+  const top=rows[0]?.[0],tip=advice[top]
+  return `<section class="card">${sectionHead('Patrón de errores',tag(total?total+' etiquetados':'Sin etiquetas',total?'sand':''))}
+  ${total?`<div class="stack tight">${concat(rows,([name,n])=>`<div><div class="between mb8 small"><b>${esc(name)}</b><span class="dim">${n} · ${pct(n,total)}</span></div>${bar(n,total,name===top?'warn':'')}</div>`)}</div>
+  ${tip?`<div class="note mt12"><p class="small">${esc(tip[0])}</p><div class="mt8">${tip[1]}</div></div>`:''}`:
+  '<p class="hint">Al etiquetar el motivo de tus fallos («Concepto», «Confundí opciones», «Leí mal»…), aquí aparecerá tu causa dominante con una recomendación práctica.</p>'}</section>`
  }
  views.progreso=()=>{
   const all=Object.values(ctx.p.daily),by=priorityTopics(D,ctx.p,()=>0)
@@ -116,6 +151,8 @@ export function seguimiento(ctx){
    const n=addUp(all,d=>d.confidence[i]),hits=addUp(all,d=>d.right[i])
    return `<div class="between mb8 mt12"><b>${name}</b><span class="dim">${accurate(hits,n)} · ${pct(hits,n)}</span></div>${bar(hits,n,i===2&&hits<n?'warn':'')}`
   })}<p class="dim mt12">Solo test de práctica con respuesta marcada. Si fallas al estar seguro, revisa la regla antes de repetir.</p></section>
+  ${activityHeatmap(day)}
+  ${mistakeSummary()}
   ${slot('compare')}
   </div>
   <section class="card mt">${sectionHead('Hitos de aprendizaje',tag(doneMilestones+' / '+milestones.length,doneMilestones?'tint':''))}
