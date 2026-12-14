@@ -24,6 +24,10 @@ export function validDB(data,db){
   for(const k of ['history','log','own'])assert(Array.isArray(p[k]))
   assert(p.history.length<=250&&p.log.length<=20&&p.own.length<=4000)
   if(p.exposed)assert(object(p.exposed)&&Object.entries(p.exposed).every(([k,v])=>ids.has(k)&&typeof v==='boolean'))
+  if(p.duels!==undefined){
+   const cids=new Set(['mixed',...(data.contrasts||[]).map(c=>c.id)])
+   assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs===undefined||v.bestMs===null||integer(v.bestMs,1e10))))
+  }
   const s=p.settings
   if(s.weekdays!==undefined)assert(Array.isArray(s.weekdays)&&s.weekdays.length===s.days&&s.weekdays.every((n,i)=>integer(n,6)&&(!i||n>s.weekdays[i-1])))
   assert(integer(s.minutes,240)&&s.minutes>0&&integer(s.days,7)&&s.days>0&&text(s.cue,250)&&text(s.date,10)&&(!s.date||/^\d{4}-\d\d-\d\d$/.test(s.date))&&integer(s.scale,140)&&s.scale>=80)
@@ -41,7 +45,7 @@ export function validDB(data,db){
     assert(all.has(id)&&object(m)&&['n','correct','streak','gap','due','last','err','delayed','hits','repairs'].every(k=>integer(m[k])))
     assert(m.due<=100000&&m.last<=100000&&m.n===m.correct+m.err&&m.hits<=m.delayed&&m.delayed<=m.n&&integer(m.conf,2)&&answer(m.ans,all.get(id))&&typeof m.open==='boolean')
   }
-  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
+  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,d.duels??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
   for(const [k,t] of Object.entries(p.topics))assert((Object.hasOwn(data.topics,k)||cfg.extraTopics?.includes(k))&&object(t)&&['n','correct','delayed','hits','blanks','high','ms','pn','pc','first','fc','official','officialHits'].every(j=>integer(t[j],1e13)))
   for(const t of Object.values(p.topics)){
    assert(integer(t.excluded??0,t.official)&&integer(t.excludedHits??0,Math.min(t.officialHits,t.excluded??0)))

@@ -15,7 +15,7 @@ export function principal(ctx){
  function weekView(day){
   const dow=(new Date(day*86400000).getUTCDay()+6)%7
   const days=Array.from({length:7},(_,i)=>day-dow+i)
-  const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0))}
+  const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0))}
   const n=days.filter(active).length
   return `<div class="card">
     ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
@@ -71,11 +71,12 @@ export function principal(ctx){
   ${due.length?item('Repeat2','Repasar lo pendiente',quantity(due.length,'actividad','actividades')+' para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar el temario':topicLabel(top.id),first?topicIds.length+' temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
   ${slot('homeErrors',day)}
   ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):slot('homeAlternative')}
+  ${ctx.duelHomeItem?.()||''}
   ${slot('homeMore')}
   </div></div>
   ${weekView(day)}</div>
   ${slot('deadline',day)}
-  <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
+  <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
  }
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  function topicGrid(){
@@ -119,6 +120,7 @@ export function principal(ctx){
   <div class="stack tight">
   ${btn('Test del tema','start','topic','main','ListChecks',t)}
   ${btn('Recuerdo libre','start','flash','','Layers',t)}
+  ${ctx.topicDuelLink?.(t)||''}
   ${due?btn('Repasar '+due+' pendientes','start','dueTopic','soft','Repeat2',t):''}
   </div><hr>
   <div class="between"><b>Primer intento</b>${tag(pct(s.fc,s.first))}</div><p class="dim">${accurate(s.fc,s.first)}</p><div class="between mt12"><b>Recuerdo diferido</b>${tag(pct(s.hits,s.delayed),'tint')}</div><p class="dim">${accurate(s.hits,s.delayed)}</p>

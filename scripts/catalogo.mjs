@@ -38,6 +38,21 @@ export function validateContent(data,id){
   if(q.src)assert(q.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en '+q.id)
   ids.add(q.id)
  }
+ if(data.contrasts!==undefined){
+  assert(Array.isArray(data.contrasts),'Contrastes no válidos')
+  const cids=new Set()
+  for(const c of data.contrasts){
+   assert(c&&allowedKey(c.id)&&!cids.has(c.id)&&c.id!=='mixed','Identificador de contraste no válido')
+   assert(Object.hasOwn(topics,c.t)&&string(c.title),'Tema o título de contraste no válido '+c.id)
+   assert(Array.isArray(c.options)&&c.options.length>=2&&c.options.length<=4&&c.options.every(string)&&new Set(c.options).size===c.options.length,'Opciones de contraste no válidas '+c.id)
+   if(c.src)assert(c.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en contraste '+c.id)
+   assert(Array.isArray(c.items)&&c.items.length>=2,'Faltan casos en contraste '+c.id)
+   for(const it of c.items){
+    assert(it&&string(it.prompt)&&string(it.why)&&Number.isInteger(it.answer)&&it.answer>=0&&it.answer<c.options.length,'Caso de contraste no válido '+c.id)
+   }
+   cids.add(c.id)
+  }
+ }
  assert(rules&&Object.values(rules).every(x=>typeof x==='function'),'Reglas no válidas')
  return data
 }

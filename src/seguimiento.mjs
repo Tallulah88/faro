@@ -1,4 +1,4 @@
-import {buildRun,dayOf,priorityTopics,topicStat} from './motor.mjs'
+import {buildRun,dayOf,learningMilestones,priorityTopics,topicMastery,topicStat} from './motor.mjs'
 
 export function seguimiento(ctx){
  const {
@@ -76,6 +76,12 @@ export function seguimiento(ctx){
   const probed=by.filter(s=>s.exposure>0).length
 
   const areas=by.filter(v=>v.exposure>0).slice(0,3)
+  const day=dayOf(),mastery=topicMastery(ctx.allData(),ctx.p,day),milestones=learningMilestones(ctx.allData(),ctx.p,day)
+  const doneMilestones=milestones.filter(m=>m.done).length
+  const mState={solid:'Consolidado',progress:'En práctica',risk:'Con fallos abiertos',untouched:'Sin explorar'}
+  const mMark={solid:'✓',progress:'•',risk:'!',untouched:'—'}
+  const mCounts={solid:0,progress:0,risk:0,untouched:0}
+  for(const row of Object.values(mastery))mCounts[row.state]++
 
   return heading('Progreso','Cuenta qué recuerdas cuando vuelves y cómo rindes al aplicar lo aprendido.',btn('Descargar copia','backup','','','Download'))+
   `<div class="statbox mb">${plusStat('Target','',pct(fc,first),'','Primer intento · '+first)}${plusStat('Repeat2','sky',pct(good,late),'','Recuerdo diferido · '+late)}${plusStat('CheckCheck','sand',repairs,'','Recuperaciones')}</div>
@@ -95,6 +101,29 @@ export function seguimiento(ctx){
   })}<p class="dim mt12">Solo test de práctica con respuesta marcada. Si fallas al estar seguro, revisa la regla antes de repetir.</p></section>
   ${slot('compare')}
   </div>
+  <section class="card mt">${sectionHead('Mapa de dominio',tag(mCounts.solid+' / '+by.length+' consolidados','tint'))}
+  <p class="dim mb12">Cada casilla refleja tu estado real en ese tema según práctica, fallos abiertos y recuerdo diferido. Pulsa cualquier tema para abrir su guía.</p>
+  <div class="row mb12 small">
+   <span class="mleg solid"><b>✓</b> Consolidado · ${mCounts.solid}</span>
+   <span class="mleg progress"><b>•</b> En práctica · ${mCounts.progress}</span>
+   <span class="mleg risk"><b>!</b> Con fallos · ${mCounts.risk}</span>
+   <span class="mleg untouched"><b>—</b> Sin explorar · ${mCounts.untouched}</span>
+  </div>
+  <div class="stack g16">${concat(cfg.blocks,(n,i)=>{
+   const b=blockStatus(i)
+   return `<div><div class="eyebrow mb8">${roman[i]} · ${esc(n)}</div><div class="mastery-grid">${concat(b.list,t=>{
+    const m=mastery[t]
+    return `<button class="mcell ${m.state}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
+   })}</div></div>`
+  })}</div></section>
+  <section class="card mt">${sectionHead('Hitos de aprendizaje',tag(doneMilestones+' / '+milestones.length,doneMilestones?'tint':''))}
+  <p class="dim mb12">Metas basadas en evidencias de estudio real: recuerdo diferido, recuperación tras fallo y constancia sin penalizar descansos.</p>
+  <div class="milestones">${concat(milestones,m=>`<article class="milestone ${m.done?'done':''}">
+   <div class="between wrap g6"><b>${esc(m.title)}</b>${tag(m.done?'Conseguido':m.now+' / '+m.goal,m.done?'tint':'')}</div>
+   <p class="dim mt8">${esc(m.desc)}</p>
+   ${bar(m.now,m.goal)}
+  </article>`)}</div></section>
+  ${ctx.duelProgress?.()||''}
   <section class="card mt">${sectionHead('Cobertura del programa',tag(probed+' / '+by.length+' temas','tint'))}
   ${concat(cfg.blocks,(n,i)=>{
    const b=blockStatus(i)

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 import {selectPackage} from '../src/plataforma.mjs'
-import {initDB,storageKey,weekPlan,record,makeQueue,buildRun,priorityTopics} from '../src/motor.mjs'
+import {initDB,storageKey,weekPlan,record,makeQueue,buildRun,priorityTopics,topicMastery,learningMilestones} from '../src/motor.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
 import {index,validateContent,validateIndex,packURL} from '../scripts/catalogo.mjs'
 import {content} from '../scripts/datos.mjs'
@@ -67,5 +67,35 @@ test('Un paquete con huecos o referencias incoherentes no se publica',()=>{
   mutate(data)
   assert.throws(()=>validateContent(data,'test'))
  }
+})
+test('Núcleo · contrastes opcionales, mapa de dominio e hitos sin depender del paquete',()=>{
+ const data=sample('neutro')
+ data.contrasts=[{
+  id:'par1',t:'a',title:'Alfa vs Beta',options:['Alfa','Beta'],src:'ref art. 1',
+  items:[
+   {prompt:'Rasgo propio de Alfa',answer:0,why:'Diferencia clara entre Alfa y Beta.'},
+   {prompt:'Rasgo propio de Beta',answer:1,why:'Beta actúa en este otro caso.'}
+  ]
+ }]
+ validateContent(data,'neutro')
+ const db=initDB(data),p=db.users[0].state
+ const m0=topicMastery(data,p,21000)
+ assert.equal(m0.a.state,'untouched')
+ assert.ok(learningMilestones(data,p,21000).some(x=>x.id==='duels'))
+ assert.ok(!learningMilestones(sample('sin-duelos'),p,21000).some(x=>x.id==='duels'))
+ // Simula consolidación real en tema 'a' con 3 recuerdos diferidos sin fallos abiertos
+ for(const q of data.bank.filter(x=>x.t==='a').slice(0,3)){
+  record(p,q,0,2,10000,21000)
+  record(p,q,0,2,10000,21001)
+ }
+ assert.equal(topicMastery(data,p,21001).a.state,'solid')
+ p.duels={mixed:{n:8,w:7,rounds:1,goodRounds:1,bestMs:22000},par1:{n:4,w:4,rounds:1,goodRounds:1}}
+ p.daily[21001].duels=12
+ assert.deepEqual(parseBackup(data,JSON.stringify(db)),db)
+ p.duels.inexistente={n:1,w:1}
+ assert.throws(()=>parseBackup(data,JSON.stringify(db)))
+ const bad=sample('malo')
+ bad.contrasts=[{id:'mixed',t:'a',title:'X',options:['1','2'],items:[{prompt:'p',answer:0,why:'w'},{prompt:'q',answer:1,why:'w'}]}]
+ assert.throws(()=>validateContent(bad,'malo'))
 })
 

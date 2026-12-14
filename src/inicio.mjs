@@ -47,7 +47,8 @@ export function inicio(ctx){
    }else if(ctx.p.settings.hide&&!r.expanded){if(k===' '||k==='enter'){e.preventDefault();actions.expand()}}
    else if(n>=0&&n<q.a.length)actions.choose(n)
    else if(k==='enter'){e.preventDefault();actions.answer()}
-  }else hooks.keyboard?.(k,n)
+  }else if(ctx.duelKey?.(k,n)){e.preventDefault()}
+  else hooks.keyboard?.(k,n)
  })
  window.addEventListener('storage',e=>{
   if(e.key!==storeKey&&e.key!==null)return

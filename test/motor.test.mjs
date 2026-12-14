@@ -30,6 +30,16 @@ test('Alta confianza · 1, 3, 7, 17 y sin aumento por repeticiones adelantadas',
  }
  const b=stepMemory(m,true,2,now,dayISO(now+6))
  assert.equal(b.m.due,now+5)
+ // Una actividad con fallos acumulados expande de forma más prudente al recuperarse
+ let hard
+ hard=stepMemory(hard,false,2,day).m
+ hard=stepMemory(hard,false,1,day+1).m
+ hard=stepMemory(hard,false,1,day+2).m
+ let t=day+3
+ hard=stepMemory(hard,true,2,t).m;t=hard.due
+ hard=stepMemory(hard,true,2,t).m;t=hard.due
+ hard=stepMemory(hard,true,2,t).m
+ assert.ok(hard.gap<7&&hard.gap>=4)
 })
 test('Fallo seguro, repetición al instante, azar y recuperación genuina',()=>{
  const p=p0(),q=q0

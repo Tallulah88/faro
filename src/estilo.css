@@ -315,3 +315,27 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .plan-row.off{color:var(--muted);padding-block:15px}
 .plan-row.off h3{font-size:.98rem}
 @media(max-width:680px){.plan-row{display:grid;gap:9px}.plan-day{display:flex;gap:8px;align-items:center}.plan-row.now{padding:14px}}
+.duel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.duel-opt{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:700;font-size:1.02rem;text-align:left}
+.duel-opt .letter{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--light);color:var(--muted);font:800 .86rem var(--title);flex-shrink:0}
+.duel-opt:not(:disabled):hover{border-color:var(--sea);background:var(--light)}
+.duel-opt.ok{border-color:var(--sea);background:var(--wash);color:var(--teal)}
+.duel-opt.ok .letter{background:var(--sea);color:var(--card)}
+.duel-opt.fail{border-color:var(--red);background:var(--rose);color:var(--red)}
+.duel-opt.fail .letter{background:var(--red);color:var(--card)}
+.duel-opt:disabled{opacity:1}
+.mastery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.mcell{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:var(--light);color:var(--muted);font:700 .86rem var(--title);min-height:42px}
+.mcell:hover{border-color:var(--sea)}
+.mcell.progress{background:var(--sky);border-color:transparent;color:var(--blue)}
+.mcell.risk{background:var(--sand);border-color:transparent;color:var(--ochre)}
+.mcell.solid{background:var(--wash);border-color:transparent;color:var(--teal)}
+.mstate{font-weight:800;font-size:.9rem}
+.mleg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--light);color:var(--muted);font-weight:600}
+.mleg.progress{background:var(--sky);color:var(--blue)}
+.mleg.risk{background:var(--sand);color:var(--ochre)}
+.mleg.solid{background:var(--wash);color:var(--teal)}
+.milestones{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.milestone{display:flex;flex-direction:column;gap:8px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.milestone.done{background:var(--light);border-color:var(--wash)}
+.milestone .progress{margin-top:auto}

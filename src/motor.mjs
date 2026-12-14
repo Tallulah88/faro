@@ -16,7 +16,7 @@ export function shuffled(list,random=Math.random){
 export function profile(data){
  const defaults=data.rules?.defaults?.()??{}
  const settings={minutes:25,days:5,date:'',cue:'',hide:false,scale:100,dim:false,...defaults.settings}
- return {seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},audit:null,...defaults,settings}
+ return {seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},duels:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},audit:null,...defaults,settings}
 }
 export const storageKey=id=>'faro.'+id+'.v1'
 export function initDB(data){
@@ -55,7 +55,9 @@ export function stepMemory(prev,win,conf,day,target){
  }else if(!prev||eligible){
   if(m.open&&later&&conf>0){m.open=false;m.repairs++;m.urgent=false}
   m.streak++
-  const factor=conf===2?2.45:1.75
+  // Las actividades con fallos previos crecen de forma más prudente para consolidarse mejor.
+  const drag=Math.min(.45,m.err*.12)
+  const factor=Math.max(1.35,(conf===2?2.45:1.75)-drag)
   let gap=m.streak===1?1:m.streak===2?(conf===2?3:2):Math.min(60,Math.round(m.gap*factor))
   if(goal>1&&goal<=gap+1)gap=goal-1
   m.due=day+gap
@@ -179,7 +181,7 @@ export function standardWeek(data,p,day){
  const rows=Array.from({length:7},(_,i)=>{
    const d=day+i,stat=dayStat(p,d)
    const status=d>=cap?'end':days.includes(localWeekday(d))?'study':'rest'
-   return {d,status,answers:stat.n+stat.labs+stat.official+(stat.retried||0),ids:[],due:0,ms:0}
+   return {d,status,answers:stat.n+stat.labs+stat.official+(stat.retried||0)+(stat.duels||0),ids:[],due:0,ms:0}
  })
  const work=rows.filter(v=>v.status==='study')
  const done=new Set(),focus=new Set(),blocks={}
@@ -257,4 +259,55 @@ export function standardWeek(data,p,day){
 
 export function buildRun(queue,name='Sesión de práctica',random=Math.random){
  return {name,ids:queue.map(q=>q.id),orders:queue.map(q=>shuffled(q.a.map((_,i)=>i),random)),i:0,answers:[],choice:null,conf:1,revealed:false,expanded:false,elapsed:0}
+}
+export function topicMastery(data,p,day=dayOf()){
+ const byTopic={}
+ for(const id of Object.keys(data.topics))byTopic[id]={id,total:0,firm:0,open:0,due:0}
+ for(const q of data.bank){
+  const slot=byTopic[q.t]
+  if(!slot||p.marks[q.id]?.paused)continue
+  slot.total++
+  const m=p.seen[q.id]
+  if(!m)continue
+  if(m.open)slot.open++
+  const st=statusOf(m,day)
+  if(st==='firm')slot.firm++
+  if(st==='due')slot.due++
+ }
+ for(const [id,row] of Object.entries(byTopic)){
+  const s=topicStat(p,id)
+  row.exposure=s.n+s.official
+  row.delayed=s.delayed
+  row.hits=s.hits
+  row.state=row.exposure===0?'untouched':
+   (row.open>0||(row.delayed>0&&row.hits/row.delayed<0.65))?'risk':
+   (row.firm>=3||(row.delayed>=3&&row.hits/row.delayed>=0.8))?'solid':'progress'
+ }
+ return byTopic
+}
+export function learningMilestones(data,p,day=dayOf()){
+ const mastery=Object.values(topicMastery(data,p,day))
+ const days=Object.values(p.daily)
+ const activeDays=days.filter(d=>d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)>0).length
+ const delayedHits=days.reduce((a,d)=>a+d.remembered,0)
+ const seenCount=Object.keys(p.seen).length
+ const repairs=Object.values(p.seen).reduce((a,m)=>a+(m.repairs||0),0)
+ const solidTopics=mastery.filter(x=>x.state==='solid').length
+ const probedTopics=mastery.filter(x=>x.exposure>0).length
+ const totalTopics=mastery.length
+ const ownWork=Object.keys(p.notes).length+p.own.length
+ const duelGood=Object.values(p.duels||{}).reduce((a,s)=>a+(s.goodRounds||0),0)
+ const list=[
+  {id:'start',title:'Punto de partida',desc:'Completa tus primeras 12 actividades distintas.',done:seenCount>=12,now:Math.min(seenCount,12),goal:12},
+  {id:'habit',title:'Ritmo sostenible',desc:'Acumula 5 días distintos de estudio a tu ritmo.',done:activeDays>=5,now:Math.min(activeDays,5),goal:5},
+  {id:'delayed',title:'Recuerdo que perdura',desc:'Logra 10 aciertos diferidos al vencer el repaso, sin marcar al azar.',done:delayedHits>=10,now:Math.min(delayedHits,10),goal:10},
+  {id:'repair',title:'Errores superados',desc:'Recupera 3 fallos en días posteriores al error.',done:repairs>=3,now:Math.min(repairs,3),goal:3},
+  {id:'notes',title:'Elaboración propia',desc:'Guarda 3 notas o tarjetas redactadas con tus palabras.',done:ownWork>=3,now:Math.min(ownWork,3),goal:3},
+  {id:'solid',title:'Primer tema consolidado',desc:'Consolida un tema completo en el mapa de dominio.',done:solidTopics>=1,now:Math.min(solidTopics,1),goal:1},
+  {id:'coverage',title:'Programa recorrido',desc:'Practica al menos una actividad en cada tema del programa.',done:totalTopics>0&&probedTopics>=totalTopics,now:probedTopics,goal:totalTopics}
+ ]
+ if(data.contrasts?.length){
+  list.push({id:'duels',title:'Ojo discriminativo',desc:'Supera 3 rondas de duelos de contraste con al menos 75 % de aciertos.',done:duelGood>=3,now:Math.min(duelGood,3),goal:3})
+ }
+ return list
 }
