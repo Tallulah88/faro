@@ -16,7 +16,8 @@ function auditView(){
 function readAudit(s){
  let obj
  try{obj=JSON.parse(s.replace(/^\uFEFF/,''))}catch{throw Error('Se esperaba el informe JSON de la utilidad de fuentes.')}
- if(obj?.type!=='faro-audit-1'||obj.pack!==cfg.id||typeof obj.when!=='string'||obj.when.length>40||!Array.isArray(obj.items)||!obj.items.length||obj.items.length>300||!obj.items.every(x=>x&&typeof x.id==='string'&&trail(x.id)&&['igual','cambio','error'].includes(x.result)))throw Error('El archivo no corresponde a una revisión de fuentes de esta convocatoria.')
+ if(obj?.type!=='faro-audit-1'||obj.pack!==cfg.id||obj.reviewed!==cfg.reviewed||!validAudit(D,obj))throw Error('El archivo no corresponde a una revisión de fuentes de esta convocatoria.')
+ if(p.audit&&Date.parse(p.audit.when)>Date.parse(obj.when))throw Error('Ya tienes un informe más reciente en este perfil.')
  p.audit={when:obj.when,items:obj.items.map(({id,result})=>({id,result}))}
  save();go('fuentes');get('monitor')?.scrollIntoView()
 }
@@ -32,7 +33,7 @@ views.fuentes=()=>heading('Fuentes y método','Revisión editorial del 14 de dic
  <ol class="hint"><li>En Windows ejecuta <b>Comprobar fuentes.cmd</b> junto al archivo HTML. Necesita conexión y Node.js. Solo consulta direcciones públicas incluidas en la utilidad.</li>
  <li>Importa el archivo <b>Faro-revision.json</b> que genera. Se señalarán posibles cambios en las fuentes vigiladas y en las guías relacionadas.</li>
  <li>Abre cada fuente señalada, contrasta su fecha de aplicación y aparta con la bandera las preguntas afectadas hasta verificar la regla.</li></ol>
- <p class="dim">La utilidad compara una selección de fuentes. Puede advertir cambios de presentación y pasar por alto otros. Un fallo de conexión queda sin comprobar. Nunca modifica por sí sola el contenido. Para la UE, revisa además la última consolidación en EUR-Lex y la tramitación de medidas nacionales.</p>
+ <p class="dim">La utilidad compara ${D.watched.length} fuentes. Los textos consolidados del BOE se contrastan por fecha de actualización. Para el INAP, las bases y los recursos técnicos se comparan huellas de contenido. Se sobrescribe el informe anterior en la misma carpeta. Puede advertir cambios de presentación y pasar por alto otros. Un fallo de conexión queda sin comprobar. Nunca modifica por sí sola el contenido. Para la UE, revisa además la última consolidación en EUR-Lex y la tramitación de medidas nacionales.</p>
  <div class="row">${btn('Importar revisión','loadAudit','','main','Upload')}${external('Mi BOE','https://www.boe.es/mi_boe/','link')}</div></section>
  <aside class="card"><h2 class="mb">Accesos oficiales</h2>${busyLinks()}<hr><p class="hint">El BOE y las publicaciones de la CPS contienen las reglas. Las guías, ejercicios, asignación de temas y metas de Faro son material independiente. Los originales se consultan en el INAP.</p></aside></div>`
 const stepsIPS={req:'He comprobado requisitos, turno, provincia y adaptaciones.',ips:'He registrado la solicitud y conservado el justificante de IPS.',lists:'He verificado mi inclusión en las listas provisionales y la subsanación, si procede.',site:'He comprobado las listas definitivas, la fecha, la hora y mi sede.'}

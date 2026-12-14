@@ -24,7 +24,9 @@ const external=(label,url,cls='')=>`<a class="${cls}" href="${esc(url)}" target=
 const tag=(str,c='',i='')=>`<span class="tag ${c}">${i?ic(i,14):''}${esc(str)}</span>`
 const bar=(n,max,c='')=>`<div class="progress ${c}" role="img" aria-label="${esc(pct(n,max))}"><span style="width:${max?Math.min(100,Math.max(0,n*100/max)):0}%"></span></div>`
 const option=(value,label,current)=>`<option value="${esc(value)}" ${String(value)===String(current)?'selected':''}>${esc(label)}</option>`
-const options=(xs,value)=>Object.entries(xs).map(([v,t])=>option(v,t,value)).join('')
+const inTopicOrder=(a,b)=>(a==='40'?50:+a)-(b==='40'?50:+b)
+const topicIds=Object.keys(D.topics).sort(inTopicOrder)
+const options=(xs,value)=>Object.entries(xs).sort(([a],[b])=>xs['11']&&xs['40']?inTopicOrder(a,b):0).map(([v,t])=>option(v,t,value)).join('')
 const select=(name,label,xs,value)=>`<label class="field">${esc(label)}<select name="${name}">${options(xs,value)}</select></label>`
 const field=(name,label,value,extra='')=>`<label class="field">${esc(label)}<input name="${name}" value="${esc(value)}" ${extra}></label>`
 const area=(name,label,value,extra='')=>`<label class="field">${esc(label)}<textarea name="${name}" ${extra}>${esc(value)}</textarea></label>`
@@ -39,7 +41,7 @@ function citation(q){
  if(!q.src)return q.id.startsWith('mine')?'Tarjeta personal · sin verificación editorial':link('Fuentes del tema','tema',q.t,'BookOpen')
  const [ids,...extra]=q.src.split(' ')
  const locator=extra.join(' '),m=locator.match(/^arts?\.\s*(\d+)/i)
- return concat(ids.split(','),k=>{
+ return changedRefs(ids.split(','))+concat(ids.split(','),k=>{
    const ref=D.refs[k],anchor=m&&ref.anchors?.[m[1]]
    return `<div class="small mt8">${external(ref.label+(locator?' · '+locator:''),ref.url+(anchor?'#'+anchor:''))}</div>`
  })

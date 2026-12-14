@@ -1,6 +1,6 @@
 const blockIcon=['BookText','Binary','CodeXml','Server'],blockClass=['','sky','sand','']
 const blocks=()=>Object.fromEntries(cfg.blocks.map((n,i)=>[String(i+1),roman[i]+' · '+n]))
-const topicsOptions=()=>Object.fromEntries(Object.keys(D.topics).map(t=>[t,topicLabel(t)]))
+const topicsOptions=()=>Object.fromEntries(topicIds.map(t=>[t,topicLabel(t)]))
 const allData=()=>({...D,bank})
 const addUp=(arr,f)=>arr.reduce((v,x)=>v+f(x),0)
 function weekView(day){
@@ -14,6 +14,12 @@ function weekView(day){
    <div class="between small mb8"><b>${n} de ${p.settings.days} días</b><span class="muted">Meta flexible</span></div>${bar(n,p.settings.days)}
    <p class="hint mt12">${esc(p.settings.cue||(n>=p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
  </div>`
+}
+function auditAlert(){
+ const sources=p.audit?.items.filter(x=>x.result!=='igual')||[]
+ if(!sources.length)return ''
+ const main=sources.some(x=>['sede','boe','anexo','guide','codigo'].includes(x.id))
+ return `<div class="note sand between mb wrap"><div><b>${main?'Comprueba la convocatoria y sus novedades':'Fuentes con novedades o sin verificar'}</b><p class="small">La última revisión tiene ${sources.length} ${sources.length===1?'fuente pendiente':'fuentes pendientes'}. Verifica los datos antes de estudiar.</p></div>${link('Ver revisión','go','fuentes')}</div>`
 }
 function deadline(day){
  const days=isoDay(cfg.deadline)-day
@@ -33,13 +39,13 @@ function activeRun(){
  return p.run?`<div class="note between wrap mb"><div><b>${esc(p.run.name)}</b><p class="dim">${p.run.answers.length} de ${p.run.ids.length} respondidas · sesión guardada</p></div>${btn('Continuar','go','study','main','Play')}</div>`:''
 }
 function blockStatus(i){
- const list=Object.keys(D.topics).filter(t=>+t[0]===i+1)
+ const list=topicIds.filter(t=>+t[0]===i+1)
  const sampled=list.filter(t=>{const s=topicStat(p,t);return s.n+s.official>0}).length
  return {list,sampled,n:list.length}
 }
 views.hoy=()=>{
  const day=dayOf(),d=dayStat(p,day),due=getDue(bank,p,day)
- const tested=Object.keys(D.topics).filter(t=>{const s=topicStat(p,t);return s.n+s.official>0}).length
+ const tested=topicIds.filter(t=>{const s=topicStat(p,t);return s.n+s.official>0}).length
  const first=!Object.keys(p.seen).length&&!p.history.length
  const todo=first?'diagnostic':'daily'
  const run=p.run
@@ -49,7 +55,7 @@ views.hoy=()=>{
  const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':first?'Responde 12 preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':due.length?'Tienes '+due.length+' repasos pendientes. Empezaremos por los fallos más importantes y alternaremos con preguntas nuevas.':'Tu sesión de '+p.settings.minutes+' minutos da prioridad a los temas menos practicados y a los que más te cuestan.'
  const learnt=Object.values(p.seen).filter(m=>statusOf(m,day)==='firm').length
  const days=Object.values(p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
- return heading('Tu estudio de hoy','',btn(p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+`
+ return heading('Tu estudio de hoy','',btn(p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+auditAlert()+`
  <section class="hero"><div class="art">${scene.replace('<svg ','<svg preserveAspectRatio="xMaxYMax meet" ')}</div><div class="copy">
  <div class="eyebrow mb12">${run?'Sesión guardada':first?'Diagnóstico inicial':'Sesión recomendada'}</div>
  <h2>${esc(headline)}</h2>
@@ -57,7 +63,7 @@ views.hoy=()=>{
  <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):btn(first?'Empezar diagnóstico':'Empezar sesión','start',todo,'sun large','Play')}
  ${first?`<span class="inline-flex small">${ic('Clock',17)} 10–15 min</span>`:link('Solo 5 preguntas','start','short','ArrowRight')}</div></div></section>
  <div class="statbox">
- ${plusStat('BookOpen','',tested,' / '+Object.keys(D.topics).length,'Temas practicados')}
+ ${plusStat('BookOpen','',tested,' / '+topicIds.length,'Temas practicados')}
  ${plusStat('Repeat2','sand',due.length,'','Repasos pendientes')}
  ${plusStat('Brain','sky',dueTest?pct(dueHits,dueTest):'—','',dueTest?'Recuerdo diferido · '+dueTest:'Recuerdo diferido')}
  </div>
@@ -95,9 +101,9 @@ actions.filterBlock=v=>{filters.block=v;render()}
 actions.tema=t=>go('tema',t)
 const noteAt=k=>p.notes[k]?`<div class="note mt12 pre">${esc(p.notes[k])}</div>`:''
 views.tema=()=>{
- const t=arg,theme=D.topics[t],s=topicStat(p,t),idx=Object.keys(D.topics).indexOf(t),next=Object.keys(D.topics)[idx+1]
+ const t=arg,theme=D.topics[t],s=topicStat(p,t),idx=topicIds.indexOf(t),next=topicIds[idx+1]
  const due=getDue(bank.filter(q=>q.t===t),p).length
- const alert=changedRefs(theme.refs)
+ const alert=changedRefs(theme.refs.concat(D.bank.filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
  return `<div class="mb12 between">${link('Temario','go','temario','ChevronLeft')}${next?link('Siguiente tema','tema',next,'ChevronRight'):''}</div>`+
  heading(theme.title,theme.scope,'',tid(t)+' · '+cfg.blocks[+t[0]-1])+`
  ${alert}

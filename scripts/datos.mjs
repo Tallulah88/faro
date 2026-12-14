@@ -70,5 +70,5 @@ export function content(){
  }
  const evidence=[]
  lines('evidencia.txt',p=>{assert.equal(p.length,4);evidence.push(p)})
- return {cfg,refs,sources,papers,topics,bank,cases,evidence}
+ return {cfg,refs,sources,papers,topics,bank,cases,evidence,watched:Object.keys(json('monitor'))}
 }

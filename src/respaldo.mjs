@@ -1,4 +1,9 @@
 // Validación estricta de campos usados para seleccionar y puntuar. Ninguna URL se lee de una copia.
+export function validAudit(data,report){
+ const items=report?.items
+ return Array.isArray(items)&&items.length===data.watched.length&&typeof report.when==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(report.when)&&Number.isFinite(Date.parse(report.when))&&
+   items.every(x=>x&&data.watched.includes(x.id)&&['igual','cambio','error'].includes(x.result))&&new Set(items.map(x=>x.id)).size===items.length
+}
 export function validDB(data,db){
  const {cfg}=data
  const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
@@ -54,7 +59,7 @@ export function validDB(data,db){
    assert(integer(e.pos,e.parts[e.side].length-1))
   }
   for(const h of p.history)assert(object(h)&&integer(h.day)&&text(h.name,200)&&object(h.scores)&&Object.values(h.scores).every(x=>Number.isFinite(x.raw)&&integer(x.n)))
-  if(p.audit)assert(object(p.audit)&&Array.isArray(p.audit.items)&&text(p.audit.when,40)&&p.audit.items.every(x=>text(x.id,45)&&text(x.result,50)))
+  if(p.audit)assert(validAudit(data,p.audit))
  }
  return db
 }
