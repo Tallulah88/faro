@@ -22,7 +22,7 @@ for(const [pkg,name] of [['manrope','Manrope'],['source-sans-3','Source Sans 3']
  licenses+=name+'\n'+raw(folder+'/LICENSE')+'\n'
 }
 licenses+='Lucide\n'+raw('node_modules/lucide/LICENSE')
-const modules=['motor','balance','respaldo','generador','base','laboratorio','principal','estudio','lector','examen','resultados','seguimiento','fuentes','ajustes','inicio']
+const modules=['motor','balance','respaldo','generador','base','laboratorio','principal','semana','estudio','lector','examen','resultados','seguimiento','fuentes','ajustes','inicio']
 const js=modules.filter(k=>fs.existsSync('src/'+k+'.mjs')).map(k=>raw('src/'+k+'.mjs').replace(/^export /gm,'')).join('\n;\n')
 const script='"use strict";(()=>{\nconst D='+json(D)+', icons='+json(symbols)+',scene='+json(raw('src/faro.svg'))+';\n'+js+'\n})();'
 if(/<\/script/i.test(script))throw Error('Script sin escapar')

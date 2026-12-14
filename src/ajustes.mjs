@@ -87,7 +87,7 @@ views.ajustes=()=>{
  <hr class="no"><h3>Lectura</h3>
  ${select('scale','Tamaño de texto',{95:'Compacto',100:'Normal',110:'Grande',120:'Muy grande'},s.scale)}
  ${tick('dim','Usar tema oscuro',s.dim)}${submit('Guardar plan','Save')}</form>
- <div class="stack"><section class="card stack g16">${deco('Archive','sky')}<h2>Datos y copias</h2>
+ <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16">${deco('Archive','sky')}<h2>Datos y copias</h2>
  <p class="hint">El progreso se guarda en este navegador para esta ruta de archivo. Cambiar de carpeta o dispositivo, usar modo privado o borrar los datos del navegador puede dejarte sin el historial.</p>
  ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
  <p class="dim">La copia JSON incluye los perfiles, respuestas y notas sin cifrar. Guárdala en un lugar privado. Antes de mover o actualizar el HTML, descarga una copia.</p></section>
@@ -98,6 +98,7 @@ views.ajustes=()=>{
 forms.settings=f=>{
  if(!f.name.trim())return toast('Escribe un nombre o alias.')
  who.name=f.name.trim()
+ if(p.settings.days!==+f.days)delete p.settings.weekdays
  Object.assign(p.settings,{minutes:+f.minutes,days:+f.days,date:f.date,goalT:+f.goalT,goalP:+f.goalP,cue:f.cue.trim(),route:f.route,scale:+f.scale,dim:!!f.dim,hide:!!f.hide,shownDeadline:!!f.shownDeadline})
  setUser();save();go('hoy');if(!saveError)toast('Plan guardado.')
 }

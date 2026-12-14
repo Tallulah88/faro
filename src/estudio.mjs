@@ -24,6 +24,7 @@ actions.launchRun=()=>{
  stopMeasure();p.run=runDraft;runDraft=null;save();go('study')
 }
 actions.start=(type,t)=>{
+ if(type==='diagnostic'&&page==='hoy'&&!p.run&&weekPlan(allData(),p).rows[0].kind==='diagnostic')return actions.weekStart(dayOf())
  const config={
   diagnostic:[{type,count:12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Cinco preguntas'],
   due:[{type,count:25},'Repasos pendientes'],errors:[{type,count:15},'Recuperación de fallos'],stars:[{type,count:18},'Guardadas'],

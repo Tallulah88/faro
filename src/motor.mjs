@@ -100,13 +100,14 @@ export function priorityTopics(data,p,random=Math.random){
 export function getDue(bank,p,day=dayOf()){
  return bank.filter(q=>p.seen[q.id]?.due<=day&&!p.marks[q.id]?.paused)
 }
-export function expectedMs(p,q){
+export function expectedMs(p,q,initial=false){
  const s=topicStat(p,q.t)
  const base=q.k==='f'?42000:q.k==='p'?95000:65000
- return Math.max(.60*base,Math.min(2*base,(s.ms+5*base)/(s.n+5)))
+ const feedback=initial?10000:q.k==='f'?18000:30000
+ return Math.max(.60*base,Math.min(2*base,(s.ms+5*base)/(s.n+5)))+feedback
 }
 export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0,minutes=p.settings.minutes,day=dayOf(),random=Math.random}={}){
- const limits=count||Math.min(50,Math.max(3,Math.round(minutes*60000/60000)))
+ const limits=count||Math.min(50,Math.max(3,Math.round(minutes)))
  const topics=Object.fromEntries(priorityTopics(data,p,random).map(t=>[t.id,t.score]))
  const due=[],fresh=[],extras=[]
  const manual=['errors','stars','topic','custom','recent'].includes(type)
@@ -140,7 +141,7 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
   })
   const {q}=pool.splice(at,1)[0]
   used[q.t]=(used[q.t]||0)+1;byBlock[q.t[0]]=(byBlock[q.t[0]]||0)+1;byKind[q.k]=(byKind[q.k]||0)+1
-  queue.push(q);ms+=expectedMs(p,q)
+  queue.push(q);ms+=expectedMs(p,q,type==='diagnostic')
   return true
  }
  const capped=count||type==='diagnostic'?limits:50
@@ -157,6 +158,115 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
 export function diagnostic(data,p,day,random=Math.random){
  return makeQueue(data,p,{type:'diagnostic',count:12,day,random})
 }
+// Plan de siete días. Solo se asignan vencimientos conocidos, sin asumir aciertos futuros.
+export function studyWeekdays(s){
+ const defaultDays=[[],[0],[0,3],[0,2,4],[0,1,3,5],[0,1,2,3,4],[0,1,2,3,4,5],[0,1,2,3,4,5,6]]
+ return s.weekdays?.length===s.days?s.weekdays:defaultDays[s.days]
+}
+export function localWeekday(day){return ((day+3)%7+7)%7}
+export function weekPlan(data,p,day=dayOf()){
+ const s=p.settings,days=studyWeekdays(s)
+ const until=s.date?isoDay(s.date):null
+ const cap=until!==null&&until>=day?until:Infinity
+ const rows=Array.from({length:7},(_,i)=>{
+   const d=day+i,stat=dayStat(p,d)
+   const status=d>=cap?'end':days.includes(localWeekday(d))?'study':'rest'
+   return {d,status,answers:stat.n+stat.labs+stat.official,ids:[],due:0,ms:0}
+ })
+ const work=rows.filter(v=>v.status==='study')
+ const done=new Set(),focus=new Set(),blocks={}
+ const avail=data.bank.filter(q=>!p.marks[q.id]?.paused)
+ const allDue=avail.filter(q=>p.seen[q.id]?.due<=Math.min(day+6,cap-1))
+ const wait=q=>p.seen[q.id]
+ const rank=Object.fromEntries(priorityTopics(data,p,()=>0).map(x=>[x.id,x.score]))
+ const topicKeys=Object.keys(data.topics)
+ const touched=topicKeys.filter(t=>{const stat=topicStat(p,t);return stat.n+stat.official>0}).length
+ const practical=p.history.filter(h=>h.scores[h.route])
+ const count=k=>practical.filter(h=>h.route===k).length+avail.filter(q=>q.cs?.[0]===k&&wait(q)).length/(data.cfg.countP||20)
+ const routes=Object.keys(data.cfg.routes).filter(k=>s.route==='0'||k===s.route).sort((a,b)=>count(a)-count(b))
+ const lastPract=practical[0]?.day??-Infinity
+ const lastFull=practical.find(h=>h.scores.T)?.day??-Infinity
+ const sample=!Object.keys(p.seen).length&&!p.history.length
+ const canFull=s.minutes>=data.cfg.minutes&&day-lastFull>=14&&touched>=Math.ceil(.7*topicKeys.length)&&practical.length>=1&&
+    avail.filter(q=>q.k==='q').length>=data.cfg.countT+data.cfg.reserves&&Object.keys(data.cfg.routes).every(k=>
+     Object.keys(data.cases).some(id=>id[0]===k&&avail.filter(q=>q.cs===id).length===data.cfg.countP+data.cfg.reserves))
+ const slot=d=>days.indexOf(localWeekday(d))
+ // Las posiciones se fijan en la semana natural para que una ventana móvil no aplace siempre el supuesto.
+ const fullIndex=canFull?work.findIndex(r=>slot(r.d)===days.length-1&&cap-r.d>2):-1
+ const caseDays=new Map(),middle=Math.floor((days.length-1)/2)
+ for(const [i,row] of work.entries()){
+   if(sample&&i===0||i===fullIndex||cap-row.d<=1||row.d-lastPract<2)continue
+   const j=slot(row.d)
+   if(j===middle)caseDays.set(i,routes[0])
+   if(j===days.length-1&&(!caseDays.size||days.length>=4&&routes.length>1)){
+     const prior=caseDays.values().next().value
+     caseDays.set(i,routes.find(k=>k!==prior)||routes[0])
+   }
+ }
+ const fresh=avail.filter(q=>!wait(q)&&q.k!=='p'&&!q.hold)
+ const urgency=(q,d)=>{
+   const m=wait(q)
+   return 2*!!m.urgent+1.25*!!m.open+Math.min(3,(d-m.due)/Math.max(1,m.gap))+.35*(m.conf===0)+rank[q.t]
+ }
+ for(const [i,row] of work.entries()){
+   const d=row.d,deadline=cap-d
+   if(i===fullIndex){row.kind='full';row.ms=data.cfg.minutes*60000;continue}
+   const ceiling=Math.min(s.minutes,deadline<=1?20:240)*60000
+   const cost=q=>expectedMs(p,q,i===0&&sample)
+   const canAdd=q=>!done.has(q.id)&&row.ids.length<50&&row.ms+cost(q)<=ceiling
+   const add=q=>{
+     done.add(q.id);row.ids.push(q.id);row.ms+=cost(q)
+     if(wait(q))row.due++
+   }
+   if(i===0&&sample&&deadline>1){
+     const diagnosticPool=diagnostic(data,p,d,()=>.5)
+     for(const q of diagnosticPool){if(canAdd(q))add(q)}
+     if(row.ids.length>=4){
+      row.kind='diagnostic'
+      continue
+     }
+   }
+   const due=allDue.filter(q=>wait(q).due<=d&&!done.has(q.id)).sort((a,b)=>urgency(b,d)-urgency(a,d))
+   const nextCase=caseDays.get(i)
+   const share=deadline<=2?1:nextCase ? .45:.64
+   for(const q of due){
+     if(row.ms>=ceiling*share)break
+     if(canAdd(q))add(q)
+   }
+   if(nextCase){
+     const eligible=avail.filter(q=>q.cs?.[0]===nextCase&&!q.hold&&!wait(q)&&canAdd(q))
+     const id=eligible[0]?.cs
+     if(id){
+       row.cs=id
+       for(const q of eligible.filter(q=>q.cs===id).slice(0,7))if(canAdd(q))add(q)
+     }
+   }
+   if(!row.cs&&deadline>1){
+     const order=t=>rank[t]-(blocks[t[0]]||0)*.24-(focus.has(t) ? .8:0)
+     const ids=topicKeys.filter(t=>fresh.some(q=>q.t===t&&canAdd(q))).sort((a,b)=>order(b)-order(a))
+     const chosen=ids[0]
+     if(chosen){
+       row.topic=chosen;focus.add(chosen);blocks[chosen[0]]=(blocks[chosen[0]]||0)+1
+       for(const q of fresh.filter(q=>q.t===chosen&&canAdd(q)).slice(0,6))if(canAdd(q))add(q)
+     }
+   }
+   for(const q of due)if(canAdd(q))add(q)
+   if(deadline>1){
+     const count={}
+     while(row.ids.length<50){
+       const mixes=fresh.filter(q=>canAdd(q))
+       if(!mixes.length)break
+       const score=q=>rank[q.t]-(count[q.t]||0)*.7-(q.t===row.topic ? .55:0)
+       const q=mixes.reduce((a,b)=>score(a)>=score(b)?a:b)
+       add(q);count[q.t]=(count[q.t]||0)+1
+     }
+   }
+   row.kind=row.cs?'case':row.topic?'focus':row.due?'review':row.ids.length?'mix':'light'
+ }
+ const outstanding=allDue.filter(q=>!done.has(q.id))
+ return {rows,days,until,touched,known:allDue.length,unplanned:outstanding.length,ms:work.reduce((n,r)=>n+r.ms,0)}
+}
+
 export function buildRun(queue,name='Sesión de práctica',random=Math.random){
  return {name,ids:queue.map(q=>q.id),orders:queue.map(q=>shuffled(q.a.map((_,i)=>i),random)),i:0,answers:[],choice:null,conf:1,revealed:false,expanded:false,elapsed:0}
 }

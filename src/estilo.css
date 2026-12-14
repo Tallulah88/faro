@@ -306,3 +306,12 @@ main.focus{padding-top:10px;padding-bottom:35px}
 @media(max-width:380px){:root{--pad:11px}.navlink{font-size:.63rem}.nav{padding-inline:4px}.four{gap:9px}.hero .art{right:-32px;width:180px;opacity:.76}.week b{width:26px;height:26px}.stat{padding-inline:4px}.choicesheet{grid-template-columns:repeat(6,1fr)}.topic-num{min-width:38px}button.ans{width:49px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.nav,.mobile,.btn,.icon,.chip,#toast,.skip,.no-print{display:none!important}main,main.focus{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}.workgrid,.grid-exam,.split{display:block}details>summary{display:none}.reviewrow,section{break-inside:avoid}aside.side{position:relative;overflow:visible;max-height:none}*{print-color-adjust:exact}}
+
+.plan-row{display:flex;align-items:flex-start;gap:22px;border-top:1px solid var(--line);padding:20px 2px}
+.plan-day{display:grid;min-width:94px;gap:2px}
+.plan-row.now{border:1px solid var(--line);border-radius:16px;background:var(--light);padding:19px;margin-bottom:16px}
+.plan-row.now+.plan-row{border:0}
+.plan-row.now .plan-day{min-width:77px;color:var(--teal)}
+.plan-row.off{color:var(--muted);padding-block:15px}
+.plan-row.off h3{font-size:.98rem}
+@media(max-width:680px){.plan-row{display:grid;gap:9px}.plan-day{display:flex;gap:8px;align-items:center}.plan-row.now{padding:14px}}

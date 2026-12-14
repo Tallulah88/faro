@@ -27,6 +27,7 @@ export function validDB(data,db){
   assert(Object.entries(p.lab).every(([k,v])=>['ip','num','disks','sql','ai','flow','mixed'].includes(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)))
   assert(Object.entries(p.stats).every(([k,v])=>/^weak(?:[1-4]\d|X0)$/.test(k)&&integer(v,4)))
   const s=p.settings
+  if(s.weekdays!==undefined)assert(Array.isArray(s.weekdays)&&s.weekdays.length===s.days&&s.weekdays.every((n,i)=>integer(n,6)&&(!i||n>s.weekdays[i-1])))
   assert(integer(s.minutes,240)&&s.minutes>0&&integer(s.days,7)&&s.days>0&&one(s.route,['0',...Object.keys(cfg.routes)])&&text(s.cue,250)&&text(s.date,10)&&(!s.date||/^\d{4}-\d\d-\d\d$/.test(s.date))&&integer(s.scale,140)&&s.scale>=80)
   assert(Number.isFinite(s.goalP)&&s.goalP>=0&&s.goalP<=cfg.countP&&Number.isFinite(s.goalT)&&s.goalT>=0&&s.goalT<=cfg.countT)
   assert(!s.date||Number.isFinite(Date.parse(s.date))&&new Date(s.date+'T00:00:00Z').toISOString().slice(0,10)===s.date)

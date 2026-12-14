@@ -99,7 +99,7 @@ function confirmBox(title,text,yes,fn,x='',y='',danger=false){
  dialog(title,`<p>${esc(text)}</p><div class="row mt end">${btn('Volver','close')}${btn(yes,fn,x,danger?'danger':'main','',y)}</div>`)
 }
 const navItems=[['hoy','House','Hoy'],['temario','BookOpen','Temario'],['practica','Layers','Práctica'],['simulacros','ClipboardCheck','Simulacros'],['cuaderno','NotebookPen','Cuaderno'],['progreso','ChartNoAxesCombined','Progreso'],['fuentes','Library','Fuentes'],['ajustes','SlidersHorizontal','Mi plan']]
-const activeNav=()=>({tema:'temario',lab:'practica',result:'simulacros',metodo:'fuentes',convocatoria:'fuentes',historia:'fuentes',catalogo:'fuentes'}[page]||page)
+const activeNav=()=>({semana:'ajustes',tema:'temario',lab:'practica',result:'simulacros',metodo:'fuentes',convocatoria:'fuentes',historia:'fuentes',catalogo:'fuentes'}[page]||page)
 const navBtn=([id,icon,label],short=false)=>`<button ${act('go',id)} class="navlink ${activeNav()===id?'active':''}" ${activeNav()===id?'aria-current="page"':''}>${ic(icon,short?22:20)}${short&&id==='simulacros'?'Examen':label}${!short&&id==='cuaderno'&&pending()?`<span class="count">${pending()}</span>`:''}</button>`
 const pending=()=>Object.entries(p.seen).filter(([id,m])=>m.open&&!p.marks[id]?.paused).length
 const avatar=()=>`<span class="avatar" aria-hidden="true">${esc(who.name.trim().slice(0,1))}</span>`

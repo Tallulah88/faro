@@ -9,7 +9,7 @@ function weekView(day){
  const active=d=>{const s=dayStat(p,d);return !!(s.n+s.official+s.labs)}
  const n=days.filter(active).length
  return `<div class="card">
-   ${sectionHead('Esta semana',link('Ajustar','go','ajustes','SlidersHorizontal'))}
+   ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
    <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b role="img" title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
    <div class="between small mb8"><b>${n} de ${p.settings.days} días</b><span class="muted">Meta flexible</span></div>${bar(n,p.settings.days)}
    <p class="hint mt12">${esc(p.settings.cue||(n>=p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
@@ -51,8 +51,13 @@ views.hoy=()=>{
  const run=p.run
  const top=priorityTopics(D,p,()=>0)[0]
  const date=p.settings.date?isoDay(p.settings.date)-day:null
- const headline=run?'Continúa tu sesión':first?'Descubre tu punto de partida':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
- const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':first?'Responde 12 preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':due.length?'Tienes '+quantity(due.length,'repaso pendiente','repasos pendientes')+'. Empezaremos por los fallos más importantes y alternaremos con preguntas nuevas.':'Tu sesión de '+p.settings.minutes+' minutos da prioridad a los temas menos practicados y a los que más te cuestan.'
+ const plan=!run?weekPlan(allData(),p,day).rows[0]:null
+ const ready=!!plan?.ids.length
+ const full=plan?.kind==='full'
+ const initial=first&&(!plan?.kind||plan.kind==='diagnostic')
+ const starter=initial&&(ready?plan.ids.length:12)
+ const headline=run?'Continúa tu sesión':initial?'Descubre tu punto de partida':full?'Practica el ejercicio completo':plan?.cs?'Aplica lo aprendido':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
+ const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':initial?'Responde '+starter+' preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':full?'Tu agenda propone un simulacro de dos horas. Elige un supuesto y gestiona el tiempo de las dos partes antes de corregir.':ready?(plan.cs?'Caso de '+(plan.cs[0]==='3'?'desarrollo':'sistemas')+' · ':plan.topic?'Hoy reforzamos '+topicLabel(plan.topic)+'. ':'')+describePlan(plan)[1]+'.':plan?.kind==='light'||plan?.status==='end'?'Puedes revisar una nota, practicar algo breve o descansar. Tu agenda guarda los repasos pendientes.':'Si quieres estudiar hoy, tu sesión de '+p.settings.minutes+' minutos da prioridad a los repasos y a los temas menos practicados.'
  const learnt=Object.values(p.seen).filter(m=>statusOf(m,day)==='firm').length
  const days=Object.values(p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
  return heading('Tu estudio de hoy','',btn(p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+auditAlert()+`
@@ -60,8 +65,8 @@ views.hoy=()=>{
  <div class="eyebrow mb12">${run?'Sesión guardada':first?'Diagnóstico inicial':'Sesión recomendada'}</div>
  <h2>${esc(headline)}</h2>
  <p class="mt12">${esc(heroText)}</p>
- <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):btn(first?'Empezar diagnóstico':'Empezar sesión','start',todo,'sun large','Play')}
- ${first?`<span class="inline-flex small">${ic('Clock',17)} 10–15 min</span>`:link('Solo 5 preguntas','start','short','ArrowRight')}</div></div></section>
+ <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):full?btn('Configurar simulacro','examIntro','full','sun large','Play'):initial?btn('Empezar diagnóstico','start','diagnostic','sun large','Play'):ready?btn('Empezar sesión','weekStart',day,'sun large','Play'):plan?.kind==='light'||plan?.status==='end'?btn('Revisar cuaderno','go','cuaderno','sun large','BookOpen'):btn('Empezar sesión','start',todo,'sun large','Play')}
+ ${initial?`<span class="inline-flex small">${ic('Clock',17)} ${starter===12?'10–15 min':'≈ '+Math.ceil(plan.ms/60000)+' min'}</span>`:link('Solo 5 preguntas','start','short','ArrowRight')}</div></div></section>
  <div class="statbox">
  ${plusStat('BookOpen','',tested,' / '+topicIds.length,'Temas practicados')}
  ${plusStat('Repeat2','sand',due.length,'','Repasos pendientes')}

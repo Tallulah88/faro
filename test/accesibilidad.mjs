@@ -15,6 +15,7 @@ async function scan(width){
   }
  }
  await review('Inicio')
+ await hit('go','semana');await review('Agenda')
  await nav('temario');await review('Temario')
  await hit('tema','47');await review('Guía')
  await hit('start','topic','47')
@@ -38,7 +39,7 @@ async function scan(width){
  await submit('settings');await review('Inicio oscuro')
  await nav('progreso');await review('Progreso oscuro')
  await close()
- console.log('Revisadas 18 pantallas y dos estados de tema oscuro a '+width+' px')
+ console.log('Revisadas 19 pantallas y dos estados de tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

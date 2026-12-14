@@ -355,8 +355,43 @@ async function commentary(width){
  await close()
  console.log('✓ Comentarios después de entregar, correspondencia modelo '+id+' y ruta '+route,width)
 }
+async function planning(width){
+ const {p,hit,loc,body,nav,state,fill,submit,drop,check,reload,close,snap}=await windowTest(browser,width)
+ await p.clock.setFixedTime(new Date('2026-12-14T13:00:00Z'))
+ await nav('hoy')
+ await hit('go','semana');await check('agenda')
+ assert.equal(await loc('.plan-row').count(),7)
+ assert.match(await body(),/Se alternan las dos rutas/)
+ await snap('agenda')
+ await hit('toggleDay',5);await hit('toggleDay',2)
+ assert.deepEqual((await state()).settings.weekdays,[0,1,3,4,5])
+ await hit('go','ajustes')
+ await fill('minutes',5);await drop('route','3');await fill('date','2026-12-23')
+ await submit('settings');await reload()
+ assert.deepEqual((await state()).settings.weekdays,[0,1,3,4,5])
+ assert.match(await body(),/Responde 4 preguntas/)
+ await hit('go','semana');await hit('weekStart')
+ const r=(await state()).run
+ assert.equal(r.ids.length,4)
+ for(let i=0;i<4;i++){await hit('choose',r.orders[i].indexOf(0));await hit('answer');await hit('next')}
+ await hit('go','hoy')
+ await p.clock.setFixedTime(new Date('2026-12-15T13:00:00Z'))
+ await nav('hoy');await hit('go','semana')
+ await check('agenda recalculada')
+ assert.match(await body(),/repasos/)
+ await hit('weekStart')
+ assert.ok((await state()).run.ids.some(id=>r.ids.includes(id)))
+ await hit('quitRun')
+ await nav('ajustes');await fill('days',3);await drop('scale',120);await submit('settings')
+ assert.equal((await state()).settings.weekdays,undefined)
+ await hit('go','semana');await check('agenda con texto aumentado')
+ assert.match(await body(),/Se refuerza II \+ III/)
+ await snap('agenda-ampliada')
+ await close()
+ console.log('✓ Agenda, días elegidos, ajuste de minutos, repaso del día siguiente y reanudación',width)
+}
 // Entrada de la suite
-const scenarios={diagnostic,library,simulation,official,commentary,labProfile,clock,collision}
+const scenarios={diagnostic,library,simulation,official,commentary,planning,labProfile,clock,collision}
 try{
  for(const [name,fn] of Object.entries(scenarios)){
    if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue
