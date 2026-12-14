@@ -98,8 +98,35 @@ export function adaptacion(ctx){
   ${concat(official.slice(0,4),e=>item('ClipboardCheck',e.name,prettyDay(dayOf(e.start))+' · ver corrección y blancos','go','result','sky','',ctx.p.log.indexOf(e)))}</section>`:''}
  `
  }
+ function trendChart(title,series,maxVal,goal,colorVar){
+  if(series.length<2)return ''
+  const W=340,H=126,padL=32,padR=14,padT=14,padB=24,cw=W-padL-padR,ch=H-padT-padB
+  const yOf=v=>padT+ch*(1-Math.max(0,Math.min(maxVal,v))/maxVal)
+  const xOf=i=>padL+(series.length===1?cw/2:i*cw/(series.length-1))
+  const pts=series.map((s,i)=>`${xOf(i).toFixed(1)},${yOf(s.v).toFixed(1)}`).join(' ')
+  const goalY=yOf(goal)
+  const latest=series.at(-1).v,best=Math.max(...series.map(s=>s.v))
+  return `<div class="trendbox"><div class="between mb8 small"><b>${esc(title)}</b><span class="dim">Última ${num(latest)} · Mejor ${num(best)} / ${maxVal}</span></div>
+  <svg viewBox="0 0 ${W} ${H}" class="trendsvg" role="img" aria-label="${esc(title+': '+series.length+' pruebas, última '+num(latest)+' de '+maxVal+', mejor '+num(best)+', meta personal '+num(goal))}">
+   <line x1="${padL}" y1="${padT}" x2="${W-padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
+   <line x1="${padL}" y1="${padT+ch/2}" x2="${W-padR}" y2="${padT+ch/2}" stroke="var(--line)" stroke-width="1"/>
+   <line x1="${padL}" y1="${padT+ch}" x2="${W-padR}" y2="${padT+ch}" stroke="var(--line)" stroke-width="1"/>
+   <text x="${padL-6}" y="${padT+4}" text-anchor="end" fill="var(--muted)" font-size="10">${maxVal}</text>
+   <text x="${padL-6}" y="${padT+ch/2+4}" text-anchor="end" fill="var(--muted)" font-size="10">${maxVal/2}</text>
+   <text x="${padL-6}" y="${padT+ch+4}" text-anchor="end" fill="var(--muted)" font-size="10">0</text>
+   <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W-padR}" y2="${goalY.toFixed(1)}" stroke="var(--ochre)" stroke-width="1.2" stroke-dasharray="4 3"/>
+   <text x="${W-padR}" y="${Math.max(10,goalY-4).toFixed(1)}" text-anchor="end" fill="var(--ochre)" font-size="9.5" font-weight="700">Meta ${num(goal)}</text>
+   <polyline fill="none" stroke="${colorVar}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+   ${concat(series,(s,i)=>`<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(s.v).toFixed(1)}" r="4" fill="${colorVar}" stroke="var(--card)" stroke-width="1.5"><title>${esc(s.label+': '+num(s.v)+' / '+maxVal)}</title></circle><text x="${xOf(i).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="var(--muted)" font-size="9.5">${i+1}</text>`)}
+  </svg></div>`
+ }
  function historyList(){
+  const chrono=[...ctx.p.history].slice(0,12).reverse()
+  const tSeries=chrono.filter(h=>h.scores.T).map(h=>({v:h.scores.T.raw,label:dayISO(h.day)+' · '+h.name}))
+  const pSeries=chrono.filter(h=>h.scores[h.route]).map(h=>({v:h.scores[h.route].raw,label:dayISO(h.day)+' · '+h.name}))
+  const charts=[trendChart('Evolución Teoría (/80)',tSeries,80,ctx.p.settings.goalT,'var(--sea)'),trendChart('Evolución Práctico (/20)',pSeries,20,ctx.p.settings.goalP,'var(--blue)')].filter(Boolean)
   return `<section class="card mt">${sectionHead('Historial de pruebas',link('Simulacros','go','simulacros'))}
+  ${charts.length?`<div class="${charts.length>1?'split':'grid'} g16 mb">${charts.join('')}</div>`:''}
   ${!ctx.p.history.length?empty('Cuando entregues una prueba verás por separado las netas de teoría y del supuesto.'):
   `<div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Teoría</th><th>Práctico</th><th>Tiempo</th><th>Detalle</th></tr></thead><tbody>
   ${concat(ctx.p.history.slice(0,ctx.filters.history||12),h=>{

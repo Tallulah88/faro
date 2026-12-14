@@ -159,6 +159,8 @@ export function examen(ctx){
   const idx=+i
   if(!Number.isInteger(idx)||idx<0||idx>=4)return
   const e=ctx.p.exam,a=e.answers[e.side]
+  const curId=e.parts[e.side][e.pos]?.id
+  if(curId)ctx.struck?.get('exam:'+curId)?.delete(idx)
   a[e.pos]=a[e.pos]===idx?-1:idx
   if(e.autoNext&&a[e.pos]>=0&&e.pos<a.length-1)return actions.examStep(1)
   save();render()

@@ -116,12 +116,12 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
  if(data.rules?.queue)return data.rules.queue(data,p,{type,topic,block,kind,count,minutes,day,random})
  const topics=Object.fromEntries(priorityTopics(data,p,random).map(t=>[t.id,t.score]))
  const due=[],fresh=[],extras=[]
- const manual=['errors','stars','topic','custom','recent'].includes(type)
+ const manual=['errors','stars','topic','custom','recent','unseen','urgent'].includes(type)
  for(const q of data.bank){
   const m=p.seen[q.id],mark=p.marks[q.id]
   if(mark?.paused||topic&&q.t!==topic||block&&data.topics[q.t].block!==block||kind&&q.k!==kind)continue
   if(q.hold&&!m&&!p.exposed?.[q.id])continue
-  if(type==='errors'&&!m?.open||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
+  if(type==='errors'&&!m?.open||type==='urgent'&&(!m?.open||!m?.urgent)||type==='unseen'&&m||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
   if(type==='due'&&(!m||m.due>day))continue
   if(type==='diagnostic'&&(m||!(data.rules?.diagnostic?.(q)??q.k==='q')))continue
   if(!m&&kind!==q.k&&data.rules?.grouped?.(q))continue

@@ -1,9 +1,10 @@
 import {validAudit} from '../../../src/respaldo.mjs'
+import {topicMastery} from '../../../src/motor.mjs'
 
 export function fuentes(ctx){
  const {
-  D,actionCard,btn,cfg,concat,esc,external,get,go,heading,link,num,paperSources,render,save,select,
-  sourceList,tag,tick,topicsOptions,
+  D,actionCard,actions,allData,bar,btn,cfg,chip,concat,esc,external,get,go,heading,link,num,paperSources,render,roman,save,select,
+  sourceList,tag,tick,topicIds,topicLabel,topicsOptions,
   views
  }=ctx
  const portal={cupo:'Nota de la CPS · Incapacidad permanente y cupo de discapacidad',sede:'Sede del INAP · novedades',boe:'BOE de la convocatoria',anexo:'Anexo V del INAP',codigo:'Código TAI del BOE',pag:'Punto de Acceso General',ips:'Inscripción en IPS',guide:'Guía de inscripción del INAP',boe25:'Convocatoria de 2025',inap:'Procesos del INAP'}
@@ -68,8 +69,25 @@ export function fuentes(ctx){
   <section class="card"><h3 class="mb">Fuentes de la convocatoria</h3>${busyLinks()}</section>
   <section class="card"><h3 class="mb8">Novedades frente a 2025</h3><p class="hint">El bloque II entra en ambos supuestos. Se explicitan IA y su marco europeo, BI y OLAP, videoconferencia, guías 800, integración continua y nube. Estudia las cuatro áreas para la primera parte.</p>${link('Ver temario','go','temario')}</section></aside></div>`
  document.addEventListener('change',e=>{if(e.target.name?.startsWith('ips-')){ctx.p.check[e.target.name.slice(4)]=e.target.checked;save()}})
+ actions.histBlock=b=>{ctx.filters.histBlock=b;render()}
  views.historia=()=>{
   const games=Object.values(D.papers).filter(h=>!h.map)
+  const counts=Object.fromEntries(topicIds.map(id=>[id,{id,t:0,p:0}]))
+  for(const h of games){
+   h.topics.forEach((t,i)=>{
+    if(!counts[t]||h.key[i]==='X')return
+    if(i<85)counts[t].t++;else counts[t].p++
+   })
+  }
+  const mastery=topicMastery(allData(),ctx.p)
+  const new26=new Set(['17','18','22','26','39','43'])
+  const mText={solid:['Consolidado','tint'],progress:['En práctica','sky'],risk:['Con fallos','sand'],untouched:['Sin explorar','']}
+  const hb=ctx.filters.histBlock||''
+  const rows=Object.values(counts)
+   .map(v=>({...v,tot:v.t+v.p}))
+   .filter(v=>!hb||D.topics[v.id].block===hb)
+   .sort((a,b)=>b.tot-a.tot||D.topics[a.id].order-D.topics[b.id].order)
+  const peak=Math.max(1,...Object.values(counts).map(v=>v.t+v.p))
   return returnLink()+heading('Qué enseñan los exámenes','Análisis propio de los originales y plantillas definitivas disponibles en la sede del INAP.',btn('Ir al archivo','go','simulacros','main','History'))+`
   <section class="card">
   <h2>Distribución de las 80 principales</h2>
@@ -80,6 +98,15 @@ export function fuentes(ctx){
   <hr><h2>Cómo convertirlo en práctica</h2>
   <div class="split mt"><div><h3>Bloques II y III</h3><p class="mt8">En el ordinario de 2025 hubo que relacionar restricciones y consultas con código de aplicación, plataformas, web y accesibilidad. Practica leer un esquema, seguir cambios en datos y detectar errores semánticos entre cuatro fragmentos parecidos.</p></div><div><h3>Bloques II y IV</h3><p class="mt8">En el mismo examen se combinaron prefijos, servicios en sistemas concretos, operaciones con contenedores, copias y administración de dominio. Practica la diferencia entre configurar, arrancar, comprobar y recuperar.</p></div></div>
   <p class="note sand mt">Aquellos supuestos correspondían a III o IV. Desde la convocatoria 2026 se incluye II en ambos itinerarios. Que un tema nuevo tenga pocos antecedentes no reduce su importancia.</p></section>
+  <section class="card mt" id="hist-topics">
+  <div class="between wrap mb8"><h2>Peso histórico por tema (2021–2025)</h2>${tag('663 posiciones válidas','tint')}</div>
+  <p class="hint mb12">Frecuencia acumulada en los cinco procesos base (excluidas anuladas), cruzada con tu estado actual de dominio. Los temas señalados como <b>Novedad 2026</b> se han ampliado en el Anexo V vigente y pueden cobrar mucho más peso que en convocatorias previas.</p>
+  <div class="row mb12">${chip('Todos','histBlock','',!hb)}${concat(roman,(x,i)=>chip('Bloque '+x,'histBlock',String(i+1),hb===String(i+1)))}</div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Frecuencia histórica por tema"><table><thead><tr><th>Tema</th><th>Teoría</th><th>Práctico</th><th>Total</th><th>Tu dominio</th></tr></thead><tbody>
+  ${concat(rows,r=>{
+   const st=mText[mastery[r.id]?.state||'untouched']
+   return `<tr><td><div class="row g6">${link(topicLabel(r.id),'tema',r.id)}${new26.has(r.id)?tag('Novedad 2026','sky'):''}</div></td><td>${r.t}</td><td>${r.p}</td><td style="min-width:110px"><b>${r.tot}</b>${bar(r.tot,peak)}</td><td>${tag(st[0],st[1])}</td></tr>`
+  })}</tbody></table></div></section>
   <section class="card mt"><h2 class="mb">Los cortes no son intercambiables</h2>
   ${concat(games.filter(h=>h!==D.papers['25E']),h=>`<div class="reviewrow"><h3>${esc(h.title)} · ${h.cut.map(x=>num(x)).join(' y ')} ${h.cut.length===1?'sobre 160':'por partes'}</h3><p class="hint">${esc(h.years)} ${h.cut.length===1?'El cálculo fue teoría más cuatro veces la directa del caso.':''}</p>${paperSources(h)}</div>`)}
   <p class="dim">Cifras de acceso general. Son referencias históricas. Las fuentes y etiquetas por pregunta también están disponibles en cada tema.</p></section>`

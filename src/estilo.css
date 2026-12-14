@@ -368,4 +368,14 @@ html.dark .hcell.l2{background:#184742;color:#b8eed8}
 html.dark .hcell.l3{background:#246a61;color:#eefbf5}
 html.dark .hcell.l4{background:#48bfa6;color:#072420}
 .hcell.future{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.choice-row{display:flex;align-items:stretch;gap:7px}
+.choice-row>.choice{flex:1;min-width:0}
+.strike-btn{width:42px;min-height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.strike-btn:hover{border-color:var(--sea);color:var(--sea)}
+.strike-btn.active{background:var(--light);border-color:var(--sea);color:var(--teal)}
+.choice.eliminated{background:var(--light);border-style:dashed;color:var(--muted)}
+.choice.eliminated .grow{text-decoration:line-through}
+.choice.eliminated .letter{background:var(--card);color:var(--muted)}
+.trendbox{padding:14px;border-radius:14px;background:var(--light);border:1px solid var(--line)}
+.trendsvg{display:block;width:100%;height:auto}
 .hcell.today{box-shadow:0 0 0 2px var(--focus)}
