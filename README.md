@@ -1,0 +1,60 @@
+# Faro · Plataforma de preparación de oposiciones
+
+Faro es una plataforma local, privada y autocontenida para preparar oposiciones con rigor documental y métodos de estudio basados en evidencia cognitiva.
+
+El núcleo de Faro (`src/`) es **neutro e independiente de cualquier convocatoria**: gestiona la planificación semanal, el motor de memoria espaciada adaptativa, las sesiones de recuperación activa, los duelos de contraste discriminativo, el cuaderno de errores, el mapa de dominio, los hitos reales y las copias de seguridad validadas. Cada oposición se desarrolla como un paquete independiente bajo `paquetes/`.
+
+La edición actual incorpora como primer y único programa **Técnicos Auxiliares de Informática de la Administración del Estado (TAI · ingreso libre 2026, código 1188, INAP)** en [`paquetes/tai-1188-li-2026/`](paquetes/tai-1188-li-2026/).
+
+## Qué incluye esta distribución (TAI 2026)
+
+* **34 guías didácticas** estructuradas por bloques del Anexo V (`BOE-A-2026-24839`) con enlaces directos a textos oficiales consolidados y documentación técnica.
+* **932 actividades didácticas propias**: 680 preguntas tipo test (20 por tema, con 3 reservadas por tema para simulacros inéditos), 102 tarjetas de recuerdo libre y 6 supuestos prácticos completos (150 preguntas combinando el bloque II con III o IV).
+* **16 duelos de contraste (64 casos discriminativos)** sobre trampas y confundibles habituales de los cuatro bloques, con modo entrenamiento y modo reflejos cronometrado.
+* **Laboratorio de cálculo paramétrico** (subredes IPv4, bits/capacidad, RAID/copias, SQL, métricas de IA, trazas Python y mixto) con modo contrarreloj opcional.
+* **Archivo histórico del INAP** (7 cuadernillos / 5 exámenes base de 2021 a 2025): hoja de respuestas, corrección exacta con anulaciones y reservas, visor local verificado por SHA-256 sin redistribuir enunciados, **663 explicaciones didácticas independientes**, avisos de vigencia normativa y recuperación a ciegas de fallos históricos.
+* **Comprobador de vigencia de 50 fuentes públicas** desde Windows sin enviar ningún dato de estudio.
+
+## Uso rápido
+
+### Windows (sin instalación)
+1. Abre `Faro TAI.html` en Microsoft Edge o Chrome.
+2. Completa el diagnóstico inicial desde **Hoy**.
+3. En **Mi plan**, configura tiempo, días y (opcionalmente) vincula un archivo `.json` local para actualizar tu respaldo en un clic.
+
+### Windows y Android con origen estable (opcional)
+Si quieres un origen HTTP local estable (evitando que mover el HTML o abrirlo desde una vista previa de Android aísle `localStorage`), ejecuta `Abrir Faro en servidor local.cmd` (requiere Node.js). Para acceder desde Android en tu misma Wi-Fi doméstica, ejecútalo con `--lan`:
+
+```powershell
+node soporte/servir.mjs "Faro TAI.html" --lan
+```
+
+El servidor es estrictamente de solo lectura y solo sirve el HTML compilado, el manifiesto web y el icono. Tus respuestas siguen almacenándose en el navegador de cada dispositivo y se trasladan mediante copias JSON.
+
+### Comprobar vigencia de fuentes (Windows)
+Ejecuta `Comprobar fuentes.cmd` (requiere conexión a Internet, Node.js y `curl`) e importa el archivo `Faro-revision.json` resultante en **Fuentes → Importar revisión**.
+
+## Desarrollo y verificación
+
+Requisitos: Node.js `>= 22.13` y Microsoft Edge (para pruebas visuales y de accesibilidad).
+
+```powershell
+npm install
+npm run build       # Compila dist/Faro TAI.html, monitor de fuentes y servidor local
+npm test            # Ejecuta todas las pruebas unitarias y de contenido
+npm run test:ui     # Ejecuta pruebas de interfaz, núcleo aislado y migración en Edge
+npm run test:a11y   # Audita accesibilidad automática WCAG A y AA con axe-core
+npm run check       # Ejecuta build + test + test:ui + test:a11y
+```
+
+Variables opcionales para pruebas ampliadas:
+* `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
+* `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro TAI.html` para verificar compatibilidad de copias y `localStorage`.
+* `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
+
+## Documentación técnica y pedagógica
+
+* [Arquitectura y contrato de paquetes](docs/arquitectura.md)
+* [Método pedagógico y evidencia científica](docs/metodo.md)
+* [Análisis oficial de la convocatoria TAI 2026](docs/convocatoria.md)
+* [Estrategia de validación y pruebas](docs/validacion.md)

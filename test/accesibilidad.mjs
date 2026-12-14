@@ -48,7 +48,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 25 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
+ console.log('Revisados 28 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])
