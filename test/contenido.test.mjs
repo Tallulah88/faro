@@ -5,7 +5,7 @@ import {content} from '../scripts/datos.mjs'
 test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
  const expected=[9,6,9,10].flatMap((n,i)=>Array.from({length:n},(_,j)=>String(i+1)+(j+1)%10))
  assert.deepEqual(Object.keys(topics).sort(),expected.sort())
- assert.equal(bank.length,1150)
+ assert.equal(bank.length,1218)
  assert.equal(new Set(bank.map(q=>q.q.toLowerCase().replace(/\s+/g,' '))).size,bank.length)
  for(const [id,t] of Object.entries(topics)){
   assert.ok(t.scope.length>=45,id)
@@ -13,7 +13,7 @@ test('Programa TAI · temas oficiales y amplitud mínima de la guía',()=>{
   assert.ok(t.notes.every(([title,n])=>title.length>2&&n.length>=100),id)
   const qs=bank.filter(q=>q.t===id&&q.k==='q')
   assert.equal(bank.filter(q=>q.t===id&&q.k==='f').length,5,id)
-  assert.equal(qs.length,20,id)
+  assert.equal(qs.length,22,id)
   assert.equal(qs.filter(q=>q.hold).length,3,id)
   assert.ok(t.refs.length>0&&t.refs.every(k=>refs[k]))
  }
