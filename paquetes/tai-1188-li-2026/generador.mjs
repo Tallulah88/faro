@@ -1,4 +1,4 @@
-export const labKinds={ip:'Subredes IPv4',num:'Bits y capacidad',disks:'Discos y copias',sql:'SQL y agregación',ai:'Evaluación de IA',flow:'Trazas de código',mixed:'Reto combinado'}
+export const labKinds={ip:'Subredes IPv4',num:'Bits y capacidad',disks:'Discos y copias',net:'Redes y transmisión',sched:'CPU y memoria virtual',sql:'SQL y agregación',ai:'Evaluación de IA',flow:'Trazas de código',mixed:'Reto combinado'}
 export function labProblem(kind,i,rng=Math.random){
  const int=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1))
  const v=i%5
@@ -31,6 +31,66 @@ export function labProblem(kind,i,rng=Math.random){
   }else{
    q='Hay una copia completa y después '+days+' incrementales consecutivas, cada una desde la copia anterior. ¿Cuántos conjuntos necesitas en total para recuperar el último estado?'
    answer=days+1;why='La base completa más todas las incrementales forman la cadena. Con diferenciales respecto de la completa bastarían la completa y la última diferencial.';src='DR recuperación'
+  }
+ }else if(kind==='net'){
+  t='46';src='NETS tiempo de transmisión'
+  if(v===0){
+   const rate=[10,20,40,50,100,200][int(0,5)],m=int(1,15),kb=(rate/2)*m
+   q='Un enlace de '+rate+' Mbit/s transmite '+kb+' KB decimales (1 KB = 1.000 bytes) sin sobrecarga. ¿Cuántos milisegundos tarda el tiempo de transmisión?'
+   answer=4*m;why=kb+' KB decimales son '+(kb*8)+' kbit. A '+rate+' kbit/ms ('+rate+' Mbit/s), '+(kb*8)+' / '+rate+' = '+answer+' ms.'
+  }else if(v===1){
+   const dist=100*int(2,35)
+   q='Un enlace de fibra de '+dist+' km propaga la señal a 200.000 km/s. Sin contar transmisión ni colas, ¿cuántos milisegundos tarda la propagación de ida y vuelta (RTT)?'
+   answer=dist/100;why='La distancia de ida y vuelta es '+(2*dist)+' km. A 200 km/ms, el RTT de propagación es '+(2*dist)+' / 200 = '+answer+' ms.';src='NETS retardo de propagación'
+  }else if(v===2){
+   const bw=[10,20,40,50,80,100][int(0,5)],rtt=4*int(1,15)
+   q='Un enlace TCP tiene un ancho de banda de '+bw+' Mbit/s y un RTT de '+rtt+' ms. ¿Cuántos KB decimales (1 KB = 1.000 bytes) corresponden al producto ancho de banda por retardo (BDP)?'
+   answer=(bw*rtt)/8;why='En vuelo caben '+bw+' Mbit/s × '+rtt+' ms = '+(bw*rtt)+' kbit. Al dividir entre 8 bits por byte resultan '+answer+' KB decimales.';src='TCP ventana y BDP'
+  }else if(v===3){
+   const mtu=[500,576,620,1000,1400,1500][int(0,5)],max=Math.floor((mtu-20)/8)*8,payload=int(1200,5200)
+   q='Un datagrama IPv4 lleva '+payload+' bytes de carga útil (cabecera estándar de 20 bytes) y atraviesa un enlace con MTU de '+mtu+' bytes. ¿En cuántos fragmentos IPv4 se divide?'
+   answer=Math.ceil(payload/max);why='Descontando 20 bytes de cabecera quedan '+(mtu-20)+' bytes; ajustando al múltiplo de 8 bytes exigido por IPv4 caben '+max+' bytes de datos por fragmento. ceil('+payload+' / '+max+') = '+answer+'.';t='47';src='IP fragmentación'
+  }else{
+   const cap=int(6,80),stream=[250,400,500,800,1200,1500,2000][int(0,6)]
+   q='Un enlace dispone de '+cap+' Mbit/s útiles y cada videollamada consume '+stream+' kbit/s (1 Mbit/s = 1.000 kbit/s). ¿Cuántas videollamadas completas caben a la vez?'
+   answer=Math.floor((cap*1000)/stream);why=cap+' Mbit/s equivalen a '+(cap*1000)+' kbit/s. Dividiendo entre '+stream+' kbit/s y tomando la parte entera caben '+answer+' sesiones completas.';src='NETS ancho de banda'
+  }
+ }else if(kind==='sched'){
+  t='24';src='ARCH paginación'
+  if(v===0){
+   const bits=[24,32,36,48][int(0,3)],k=int(0,5),pg=2**k
+   q='Un sistema usa direcciones virtuales de '+bits+' bits y páginas de '+pg+' KiB. ¿Cuántos bits se dedican al número de página virtual (VPN)?'
+   answer=bits-(10+k);why=pg+' KiB = 2^'+(10+k)+' bytes, así que el desplazamiento consume '+(10+k)+' bits. Restándolos a '+bits+' quedan '+answer+' bits de VPN.'
+  }else if(v===1){
+   const ram=int(2,32),pg=2**int(1,5)
+   q='Una memoria física de '+ram+' MiB se divide en marcos de '+pg+' KiB. ¿Cuántos marcos físicos contiene en total?'
+   answer=(ram*1024)/pg;why=ram+' MiB equivalen a '+(ram*1024)+' KiB. Al dividir entre '+pg+' KiB por marco resultan '+answer+' marcos.';src='ARCH memoria virtual'
+  }else if(v===2){
+   const pg=[2,4,8,16][int(0,3)],pte=[4,8][int(0,1)],space=pg*int(2,16)
+   q='Un proceso tiene un espacio virtual de '+space+' MiB con páginas de '+pg+' KiB, y cada entrada de su tabla de páginas ocupa '+pte+' bytes. ¿Cuántos KiB ocupa la tabla de páginas completa de un nivel?'
+   answer=(space*pte)/pg;why='Hay ('+space+' × 1.024) / '+pg+' = '+((space*1024)/pg)+' entradas. Multiplicando por '+pte+' bytes y dividiendo entre 1.024 bytes/KiB se obtienen '+answer+' KiB.';src='ARCH tablas de páginas'
+  }else if(v===3){
+   const qtm=int(2,5),b1=int(qtm+1,3*qtm),b2=int(2,3*qtm),b3=int(2,3*qtm)
+   const rem=[b1,b2,b3],done=[0,0,0],trace=[]
+   let clk=0
+   while(rem.some(x=>x>0))for(let idx=0;idx<3;idx++)if(rem[idx]>0){
+    const s=Math.min(qtm,rem[idx])
+    trace.push('P'+(idx+1)+'('+clk+'-'+(clk+s)+')')
+    clk+=s;rem[idx]-=s
+    if(!rem[idx])done[idx]=clk
+   }
+   q='Tres procesos llegan en t = 0 en orden P1, P2 y P3 con ráfagas de CPU de '+b1+', '+b2+' y '+b3+' ms. Con planificación Round Robin de cuanto '+qtm+' ms (sin coste de cambio de contexto), ¿en qué instante en ms termina P1?'
+   answer=done[0];why='Turnos Round Robin: '+trace.join(' → ')+'. P1 finaliza en t = '+done[0]+' ms.';src='OSW planificación Round Robin'
+  }else{
+   const frames=3,seq=Array.from({length:7},()=>int(1,5)),cache=[],steps=[]
+   let faults=0
+   for(const pg of seq){
+    const ix=cache.indexOf(pg)
+    if(ix>=0){cache.splice(ix,1);cache.push(pg);steps.push(pg+'(A)')}
+    else{faults++;if(cache.length===frames)cache.shift();cache.push(pg);steps.push(pg+'(F)')}
+   }
+   q='Con '+frames+' marcos físicos inicialmente vacíos y reemplazo LRU, se accede a esta secuencia de páginas:\\n'+seq.join(', ')+'\\n\\n¿Cuántos fallos de página se producen en total?'
+   answer=faults;why='Traza (F = fallo, A = acierto): '+steps.join(', ')+'. Total: '+faults+' fallos.';src='ARCH reemplazo LRU'
   }
  }else if(kind==='sql'){
   t='33';src='PGF agregados'

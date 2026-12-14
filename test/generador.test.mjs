@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {labProblem} from '../paquetes/tai-1188-li-2026/generador.mjs'
+const refs=JSON.parse(readFileSync(new URL('../paquetes/tai-1188-li-2026/datos/refs.json',import.meta.url),'utf8'))
 let seed=47
 const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32}
 function recompute(kind,i,q){
@@ -28,6 +30,47 @@ function recompute(kind,i,q){
    const [r,n,c]=ns
    return n*c-({0:0,5:c,6:c*2,10:n*c/2})[r]
  }
+ if(kind==='net'){
+   if(i===0){const [,rate,kb]=q.match(/de (\d+) Mbit\/s transmite (\d+) KB/).map(Number);return (kb*8000)/(rate*1000)}
+   if(i===1){const dist=Number(q.match(/fibra de (\d+) km/)[1]);return (2*dist)/200}
+   if(i===2){const [,bw,rtt]=q.match(/banda de (\d+) Mbit\/s y un RTT de (\d+) ms/).map(Number);return (bw*1000*rtt)/8000}
+   if(i===3){const [,payload,mtu]=q.match(/lleva (\d+) bytes de carga útil.*MTU de (\d+) bytes/).map(Number);const max=Math.floor((mtu-20)/8)*8;return Math.ceil(payload/max)}
+   const [,cap,stream]=q.match(/dispone de (\d+) Mbit\/s útiles y cada videollamada consume (\d+) kbit\/s/).map(Number)
+   return Math.floor((cap*1000)/stream)
+ }
+ if(kind==='sched'){
+   if(i===0){const [,bits,pg]=q.match(/virtuales de (\d+) bits y páginas de (\d+) KiB/).map(Number);return bits-Math.log2(pg*1024)}
+   if(i===1){const [,ram,pg]=q.match(/física de (\d+) MiB.*marcos de (\d+) KiB/).map(Number);return (ram*1024)/pg}
+   if(i===2){const [,space,pg,pte]=q.match(/virtual de (\d+) MiB con páginas de (\d+) KiB.*ocupa (\d+) bytes/).map(Number);return ((space*1024)/pg)*pte/1024}
+   if(i===3){
+     const [,b1,b2,b3,qtm]=q.match(/CPU de (\d+), (\d+) y (\d+) ms.*cuanto (\d+) ms/).map(Number)
+     const qlist=[[0,b1],[1,b2],[2,b3]]
+     let t=0
+     while(qlist.length){
+       const [id,left]=qlist.shift(),run=Math.min(qtm,left)
+       t+=run
+       if(left>run)qlist.push([id,left-run])
+       else if(id===0)return t
+     }
+   }
+   const frames=Number(q.match(/Con (\d+) marcos/)[1])
+   const seq=q.split('\n')[1].split(', ').map(Number)
+   const seen=new Map()
+   let faults=0
+   for(let step=0;step<seq.length;step++){
+     const pg=seq[step]
+     if(!seen.has(pg)){
+       faults++
+       if(seen.size===frames){
+         let victim=null,oldest=Infinity
+         for(const [k,last] of seen)if(last<oldest){oldest=last;victim=k}
+         seen.delete(victim)
+       }
+     }
+     seen.set(pg,step)
+   }
+   return faults
+ }
  if(kind==='sql'){
    const list=q.split('\n')[1].split(', '),valid=list.filter(x=>x!=='NULL').map(Number)
    return [list.length,valid.length,new Set(valid).size,valid.reduce((a,b)=>a+b),valid.sort((a,b)=>b-a)[0]][i]
@@ -47,10 +90,11 @@ function recompute(kind,i,q){
    return s
  }
 }
-for(const name of ['num','ip','sql','disks','ai','flow'])test(name+' · 2500 variantes recalculadas desde el enunciado',()=>{
+for(const name of ['num','ip','sql','disks','net','sched','ai','flow'])test(name+' · 2500 variantes recalculadas desde el enunciado',()=>{
  for(let z=0;z<2500;z++){
    const i=z%5,q=labProblem(name,i,rng)
    assert(Number.isSafeInteger(q.answer))
+   assert.ok(Object.hasOwn(refs,q.src.split(' ')[0]),q.src)
    assert.equal(q.answer,recompute(name,i,q.q),q.q)
  }
 })
