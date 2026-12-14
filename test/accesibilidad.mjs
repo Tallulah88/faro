@@ -21,6 +21,7 @@ async function scan(width){
  await nav('temario');await review('Temario')
  await hit('tema','47');await review('Guía')
  await hit('start','topic','47')
+ await loc('[data-do=strike]').first().click()
  await review('Test');await hit('choose',1);await hit('answer')
  await review('Corrección')
  await hit('quitRun')
@@ -41,6 +42,8 @@ async function scan(width){
  await loc('[data-do=editCard]').first().click();await review('Editar tarjeta');await hit('close')
  await nav('progreso');await review('Progreso')
  await nav('fuentes');await review('Fuentes')
+ await hit('go','historia');await review('Exámenes históricos')
+ await nav('fuentes')
  await hit('go','convocatoria');await review('Convocatoria')
  await nav('ajustes');await review('Plan')
  await loc('[name=dim]').check()
@@ -53,7 +56,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 32 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
+ console.log('Revisados 33 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])
