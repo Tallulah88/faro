@@ -65,3 +65,28 @@ test('Expedientes · grano, cardinalidades, medias sin nulos y desempate',()=>{
  assert.equal(values(db,'SELECT id FROM Exp ORDER BY importe DESC NULLS LAST, id ASC LIMIT 2').flat().join(' y '),solution('p3b-21'))
  db.close()
 })
+test('Becas · LEFT JOIN con COALESCE, HAVING, AVG con NULL, NOT EXISTS, ventanas y métricas',()=>{
+ const db=new DatabaseSync(':memory:')
+ db.exec(`CREATE TABLE Linea(cod TEXT PRIMARY KEY, presupuesto INTEGER);
+ CREATE TABLE Solicitud(id INTEGER PRIMARY KEY, linea TEXT NOT NULL REFERENCES Linea(cod), solicitante INTEGER, importe INTEGER, estado TEXT);`)
+ for(const line of D.cases['3d'].context.split('\n')){
+  if(/^L\d /.test(line))db.prepare('INSERT INTO Linea VALUES(?,?)').run(...line.split(' '))
+  if(/^20\d /.test(line))db.prepare('INSERT INTO Solicitud VALUES(?,?,?,?,?)').run(...line.split(' ').map(v=>v==='NULL'?null:v))
+ }
+ const format=rs=>rs.map(r=>'('+r.join(',')+')').join(', ')
+ assert.equal(format(values(db,sql('p3d-1'))),solution('p3d-1'))
+ assert.deepEqual(values(db,sql('p3d-2')),[['L1']])
+ assert.equal(solution('p3d-2'),'Solo L1')
+ assert.equal(String(values(db,"SELECT AVG(importe) FROM Solicitud WHERE linea='L2'")[0][0]),solution('p3d-3'))
+ assert.deepEqual(values(db,sql('p3d-4')),[['L3']])
+ assert.equal(solution('p3d-4'),'Solo L3')
+ assert.equal(30*100/50+' %',solution('p3d-8'))
+ assert.equal(4*1024/512,Number(solution('p3d-9')))
+ const arr=[400,300,200,150]
+ let sum=0
+ for(let i=0;i<arr.length;i++){if(i===2)continue;if(arr[i]>=300)sum+=arr[i]}
+ assert.equal(String(sum),solution('p3d-13'))
+ assert.equal(values(db,solution('p3d-22')).length,4)
+ assert.equal(30*100/(30+10)+' %',solution('p3d-24'))
+ db.close()
+})
