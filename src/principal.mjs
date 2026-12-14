@@ -6,7 +6,7 @@ const addUp=(arr,f)=>arr.reduce((v,x)=>v+f(x),0)
 function weekView(day){
  const dow=(new Date(day*86400000).getUTCDay()+6)%7
  const days=Array.from({length:7},(_,i)=>day-dow+i)
- const active=d=>{const s=dayStat(p,d);return !!(s.n+s.official+s.labs)}
+ const active=d=>{const s=dayStat(p,d);return !!(s.n+s.official+s.labs+(s.retried||0))}
  const n=days.filter(active).length
  return `<div class="card">
    ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
@@ -58,6 +58,7 @@ views.hoy=()=>{
  const starter=initial&&(ready?plan.ids.length:12)
  const headline=run?'Continúa tu sesión':initial?'Descubre tu punto de partida':full?'Practica el ejercicio completo':plan?.cs?'Aplica lo aprendido':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
  const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':initial?'Responde '+starter+' preguntas de los cuatro bloques. Con tus aciertos y dudas prepararemos la siguiente sesión.':full?'Tu agenda propone un simulacro de dos horas. Elige un supuesto y gestiona el tiempo de las dos partes antes de corregir.':ready?(plan.cs?'Caso de '+(plan.cs[0]==='3'?'desarrollo':'sistemas')+' · ':plan.topic?'Hoy reforzamos '+topicLabel(plan.topic)+'. ':'')+describePlan(plan)[1]+'.':plan?.kind==='light'||plan?.status==='end'?'Puedes revisar una nota, practicar algo breve o descansar. Tu agenda guarda los repasos pendientes.':'Si quieres estudiar hoy, tu sesión de '+p.settings.minutes+' minutos da prioridad a los repasos y a los temas menos practicados.'
+ const paperDue=archiveQueue(p,day).filter(id=>archiveStatus(p.archive[id],day)==='due')
  const learnt=Object.values(p.seen).filter(m=>statusOf(m,day)==='firm').length
  const days=Object.values(p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
  return heading('Tu estudio de hoy','',btn(p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+auditAlert()+`
@@ -75,12 +76,13 @@ views.hoy=()=>{
  <div class="workgrid mt">
  <div class="card">${sectionHead('Siguiente paso',link('Ver práctica','go','practica'))}<div class="list">
  ${due.length?item('Repeat2','Repasar lo pendiente',quantity(due.length,'actividad','actividades')+' para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar los cuatro bloques':topicLabel(top.id),first?'34 temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
+ ${paperDue.length?item('FileCheck2','Recuperar fallos del INAP',quantity(paperDue.length,'pregunta pendiente','preguntas pendientes')+' · usa el cuadernillo original','retryOfficial',paperDue[0],'sky'):''}
  ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):item('Target','Resolver un supuesto','Elige desarrollo o sistemas y aplica el bloque II','go','simulacros','sand')}
  ${item('Zap','Reto de cálculo','Cinco problemas nuevos, con solución paso a paso','lab','','sky')}
  </div></div>
  ${weekView(day)}</div>
  ${deadline(day)}
- <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs,'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
+ <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
 }
 const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 function topicGrid(){

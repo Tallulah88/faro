@@ -44,7 +44,8 @@ views.cuaderno=()=>{
  const official=p.log.filter(e=>e.paper&&Object.values(gradeExam(D,e)).some(x=>x.wrong+x.blank>0))
  return heading('Cuaderno','Los fallos siguen abiertos hasta que recuperes la respuesta en otro día, sin marcarla al azar.',btn('Crear tarjeta','newCard','','main','Plus'))+
  `<div class="row mb">${concat(Object.entries(tabs),([id,title])=>chip(title+' · '+(sets[id].length+(id==='notes'?topicNotes.length:0)),'bookFilter',id,id===k))}</div>
- ${k==='errors'&&official.length?`<section class="card mb">${sectionHead('Errores de exámenes oficiales',link('Reforzar temas','start','recent'))}<p class="hint">Se revisan junto al PDF original. El plan prioriza los temas fallados con ejercicios didácticos actuales.</p>
+ ${k==='errors'?retryBook():''}
+ ${k==='errors'&&official.length?`<section class="card mb">${sectionHead('Errores de exámenes oficiales',Object.values(p.stats).some(n=>n>0)?link('Reforzar temas','start','recent'):'')}<p class="hint">Se revisan junto al PDF original. El plan prioriza los temas fallados con ejercicios didácticos actuales.</p>
  ${concat(official.slice(0,4),e=>item('ClipboardCheck',e.name,prettyDay(dayOf(e.start))+' · ver corrección y blancos','go','result','sky','',p.log.indexOf(e)))}</section>`:''}
  ${['errors','stars'].includes(k)&&list.length?`<div class="row mb12">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}</div>`:''}
  <div class="stack">${k==='notes'?concat(topicNotes,t=>`<article class="card"><div class="between"><b>${esc(topicLabel(t))}</b>${glyph('PencilLine','Editar la nota','note','t'+t)}</div>${noteAt('t'+t)}${link('Ver tema','tema',t)}</article>`):''}

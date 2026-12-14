@@ -46,7 +46,7 @@ document.addEventListener('change',async ev=>{
   if(!ev.target.isConnected)return
   clearLocalBook();localBook={id,url:URL.createObjectURL(new Blob([file],{type:'application/pdf'}))}
   get('bookStatus').innerHTML='PDF verificado. '+external('Abrir el cuadernillo local',localBook.url,'link')
-  if(page==='exam')render()
+  if(page==='exam'||page==='reintento'||page==='result')render()
  }catch(err){if(get('bookStatus'))get('bookStatus').textContent=err.message}
 })
 actions.examIntro=id=>{

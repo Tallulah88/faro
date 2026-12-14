@@ -1,18 +1,23 @@
 // Solamente se incorporan al visor objetos PDF cuyo SHA-256 coincide con el original del INAP.
 const visor=get('visor'),desk=window.matchMedia('(min-width: 1030px)')
 let embedded=true,lastSource='',lastReading=''
-const readerActive=e=>!!(page==='exam'&&embedded&&desk.matches&&e?.paper&&e.paper===localBook?.id)
+const bookContext=()=>{
+ if(page!=='reintento')return p.exam
+ const entry=p.archive?.[arg]
+ return entry?{paper:entry.paper,...historicalPosition(cfg,entry.ix)}:null
+}
+const readerActive=e=>!!((page==='exam'||page==='reintento')&&embedded&&desk.matches&&e?.paper&&e.paper===localBook?.id)
 function startOfCase(id,route){
  const h=historical(id)
  if(!h)return 1
  return id==='23A'&&route==='4'?11:h.pg[paperOffset(route)]
 }
 function readerPage(){
- const e=p.exam
+ const e=bookContext()
  return historical(e.paper).pg[e.pos+paperOffset(e.side)]
 }
 function showBookPage(n,force=false){
- const e=p.exam
+ const e=bookContext()
  if(!readerActive(e))return
  const dest=localBook.url+'#page='+n+'&toolbar=0&navpanes=0&view=FitH'
  if(dest!==lastSource||force){
@@ -24,7 +29,7 @@ function showBookPage(n,force=false){
  get('pageSpot').textContent='Pág. '+n
 }
 function syncReader(){
- const e=p.exam,on=readerActive(e)
+ const e=bookContext(),on=readerActive(e)
  document.body.classList.toggle('reading',on)
  visor.hidden=!on
  if(!on){
@@ -41,9 +46,9 @@ function syncReader(){
    showBookPage(pg)
  }
 }
-actions.seePdf=where=>{if(readerActive(p.exam))showBookPage(where==='case'?startOfCase(p.exam.paper,p.exam.side):readerPage(),true)}
+actions.seePdf=where=>{if(readerActive(bookContext()))showBookPage(where==='case'?startOfCase(bookContext().paper,bookContext().side):readerPage(),true)}
 actions.embed=mode=>{embedded=mode==='on';render(true)}
-desk.addEventListener('change',()=>{if(page==='exam'&&localBook)render()})
+desk.addEventListener('change',()=>{if((page==='exam'||page==='reintento')&&localBook)render()})
 function questionSource(h,id,i){
  return localBook?.id===id?localBook.url+'#page='+h.pg[i]:h.q.url+'#page='+h.pg[i]
 }

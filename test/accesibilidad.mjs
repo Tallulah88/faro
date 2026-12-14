@@ -38,8 +38,14 @@ async function scan(width){
  await loc('[name=dim]').check()
  await submit('settings');await review('Inicio oscuro')
  await nav('progreso');await review('Progreso oscuro')
+ await nav('simulacros');await hit('examIntro','25E');await submit('beginExam')
+ await hit('compare');await hit('route','4');await hit('sendExam');await hit('finishExam')
+ await review('Revisión INAP')
+ await hit('retryOfficial');await review('Volver a resolver')
+ await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
+ await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisadas 19 pantallas y dos estados de tema oscuro a '+width+' px')
+ console.log('Revisados 25 estados de pantalla, incluidos seis en tema oscuro a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

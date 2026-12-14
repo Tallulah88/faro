@@ -262,6 +262,15 @@ async function official(width){
  assert.ok((await body()).includes('6 sobre 160'))
  await hit('scoreFilter','res')
  await check('anulación')
+ if(process.env.FARO_PDF){
+    await loc('#book').setInputFiles(process.env.FARO_PDF)
+    await loc('#book').waitFor({state:'detached'})
+    await hit('scoreFilter','errors')
+    await hit('retryOfficial')
+    assert.equal(await loc('#paperFrame').count(),verifiedDesktop?1:0)
+    await check('reintento con copia local')
+    await hit('backRetry')
+ }
  await reload();await nav('cuaderno')
  assert.ok((await body()).includes('Errores de exámenes oficiales'))
  await hit('start','recent')
@@ -390,8 +399,59 @@ async function planning(width){
  await close()
  console.log('✓ Agenda, días elegidos, ajuste de minutos, repaso del día siguiente y reanudación',width)
 }
+async function officialReview(width){
+ const {p,hit,loc,body,start,nav,state,check,reload,close,snap}=await windowTest(browser,width)
+ await p.clock.setFixedTime(new Date('2026-12-14T13:00:00Z'))
+ const h=D.papers['25E']
+ await start('25E','free');await hit('compare');await hit('route','3')
+ await hit('sendExam');await hit('finishExam')
+ assert.equal(Object.keys((await state()).archive).length,100)
+ const previous=(await state()).history
+ const id='25E-0',key='abcd'.indexOf(h.key[0])
+ await hit('retryOfficial',id)
+ assert.equal(await loc('.faro-why').count(),0)
+ assert.equal(await loc('[data-do=markRetry]').isDisabled(),true)
+ await check('reintento a ciegas')
+ await hit('pickRetry',key)
+ await hit('reasonRetry');await hit('markRetry')
+ assert.equal((await state()).archive[id].open,true)
+ assert.equal(await loc('.faro-why').count(),1)
+ await hit('backRetry')
+ assert.match(await body(),/Resultados/)
+ await nav('cuaderno')
+ await hit('openMisses');await hit('filterMiss','tried')
+ await hit('parkOfficial',id)
+ assert.equal((await state()).archive[id].parked,true)
+ await hit('filterMiss','parked')
+ await hit('parkOfficial',id)
+ await p.clock.setFixedTime(new Date('2026-12-15T13:00:00Z'));await reload()
+ await nav('cuaderno')
+ await hit('openMisses')
+ await hit('filterMiss','tried')
+ await hit('retryOfficial','25E-0')
+ await hit('pickRetry',key);await hit('markRetry')
+ assert.equal((await state()).archive[id].open,true)
+ assert.equal((await state()).archive[id].reasons,1)
+ await p.clock.setFixedTime(new Date('2026-12-16T13:00:00Z'));await reload()
+ await nav('cuaderno');await hit('openMisses')
+ await hit('filterMiss','tried')
+ await hit('retryOfficial',id);await hit('pickRetry',key);await hit('reasonRetry');await hit('markRetry')
+ await check('recuperación del original')
+ assert.match(await body(),/Recuperada en otro día/)
+ await snap('reintento')
+ assert.equal((await state()).archive[id].open,false)
+ assert.deepEqual((await state()).history,previous)
+ await hit('correctReason')
+ assert.equal((await state()).archive[id].open,true)
+ assert.equal((await state()).archive[id].reasons,1)
+ assert.equal((await state()).archive[id].tries,3)
+ await reload();await nav('progreso');await hit('go','result',0)
+ assert.match(await body(),/Resultados/)
+ await close()
+ console.log('✓ Cuaderno de históricos, motivo, repasos a ciegas, días y puntuación inalterada',width)
+}
 // Entrada de la suite
-const scenarios={diagnostic,library,simulation,official,commentary,planning,labProfile,clock,collision}
+const scenarios={diagnostic,library,simulation,official,commentary,planning,officialReview,labProfile,clock,collision}
 try{
  for(const [name,fn] of Object.entries(scenarios)){
    if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue

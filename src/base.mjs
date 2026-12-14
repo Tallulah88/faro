@@ -54,6 +54,7 @@ const actions={},forms={}
 let page='hoy',arg='',filters={},sessionAt=0,sessionElapsed=0,liveSession=null
 function setUser(){
  who=db.users.find(x=>x.id===db.active);p=who.state
+ initArchive(D,p)
  bank=D.bank.concat(p.own)
  qBy=Object.fromEntries(bank.map(q=>[q.id,q]))
  document.documentElement.style.fontSize=17*p.settings.scale/100+'px'
@@ -114,7 +115,7 @@ const views={}
 function render(reset=false){
  const active=document.activeElement,keepButton=!reset&&active?.matches('button[data-do]')&&app.contains(active)?[active.dataset.do,active.dataset.x,active.dataset.y]:null
  const keepField=!reset&&active?.matches('select[name]')&&app.contains(active)?active.name:null
- const focus=page==='study'||page==='exam'||page==='done'
+ const focus=page==='study'||page==='exam'||page==='done'||page==='reintento'
  const view=views[page]||views.hoy
  app.innerHTML=(focus?'':menu())+`<main tabindex="-1" id="main" class="${focus?'focus':''} ${focus&&page!=='exam'?'narrow':''}"><div class="content"><div id="storage">${warning()}</div>${view()}</div></main>`
  if(reset){window.scrollTo(0,0);get('main').focus({preventScroll:true})}

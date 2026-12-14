@@ -15,7 +15,7 @@ export function shuffled(list,random=Math.random){
 }
 export function profile(){
  return {settings:{minutes:25,days:5,route:'0',date:'',cue:'',hide:false,scale:100,dim:false,goalT:55,goalP:14,shownDeadline:true},
-  seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},lab:{},audit:null}
+  seen:{},exposed:{},archive:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},lab:{},audit:null}
 }
 export function initDB(p){
  return {version:1,pack:p,revision:0,active:'u1',users:[{id:'u1',name:'Mi perfil',state:profile()}]}
@@ -171,7 +171,7 @@ export function weekPlan(data,p,day=dayOf()){
  const rows=Array.from({length:7},(_,i)=>{
    const d=day+i,stat=dayStat(p,d)
    const status=d>=cap?'end':days.includes(localWeekday(d))?'study':'rest'
-   return {d,status,answers:stat.n+stat.labs+stat.official,ids:[],due:0,ms:0}
+   return {d,status,answers:stat.n+stat.labs+stat.official+(stat.retried||0),ids:[],due:0,ms:0}
  })
  const work=rows.filter(v=>v.status==='study')
  const done=new Set(),focus=new Set(),blocks={}
@@ -304,8 +304,59 @@ export function gradeExam(data,e){
  }
  return parts
 }
+// Los errores del INAP se enlazan por posición del modelo base. Cambiar A por B no suma otra tarjeta.
+export function paperItem(h,i){return h.base+'-'+(h.map?.[i]??i)}
+export function historicalPosition(cfg,ix){
+ const edge=cfg.countT+cfg.reserves,span=cfg.countP+cfg.reserves
+ return ix<edge?{side:'T',pos:ix}:ix<edge+span?{side:'3',pos:ix-edge}:{side:'4',pos:ix-edge-span}
+}
+export function archivedMisses(data,p,e,parts,day){
+ const h=data.papers[e.paper]
+ if(!h)return
+ const archive=p.archive??={}
+ for(const part of Object.values(parts))part.rows.forEach((v,i)=>{
+   if(!v.scored||v.state==='right')return
+   const ix=part.offset+i,id=paperItem(h,ix),prior=archive[id]
+   const {m}=stepMemory(prior,false,1,day,p.settings.date)
+   archive[id]={tries:0,letters:0,reasons:0,parked:false,...m,paper:e.paper,ix,attempt:v.chosen}
+ })
+}
+export function initArchive(data,p){
+ if(p.archive)return
+ p.archive={}
+ for(const e of [...p.log].reverse())if(e.paper){
+   const closed=p.history.find(x=>x.stamp===e.start&&x.paper===e.paper)
+   archivedMisses(data,p,e,gradeExam(data,e),closed?.day??dayOf(e.start+e.spent))
+ }
+}
+export function archiveReview(data,p,id,answer,reason,day=dayOf()){
+ const prev=p.archive[id],h=data.papers[prev.paper],t=h.topics[prev.ix]
+ const key='abcd'.indexOf(h.key[prev.ix])
+ if(key<0||![-1,0,1,2,3].includes(answer)||prev.parked)throw Error('Esta pregunta no se puede revisar.')
+ const hit=answer===key,reasoned=!!reason&&hit
+ const {m,eligible}=stepMemory(prev,hit,reasoned?2:0,day,p.settings.date)
+ m.tries++;m.letters+=+hit;m.reasons+=+reasoned
+ m.lastAnswer=answer
+ p.archive[id]=m
+ const d=dayStat(p,day);d.retried=(d.retried||0)+1;p.daily[day]=d
+ if(eligible&&reasoned&&p.stats['weak'+t])p.stats['weak'+t]--
+ return {key,hit,reasoned,eligible,repaired:prev.open&&!m.open}
+}
+export function archiveStatus(m,day){
+ return m.parked?'parked':m.streak>=3&&!m.open?'firm':m.due<=day?'due':m.open?'later':'review'
+}
+export function archiveQueue(p,day=dayOf()){
+ const rank={due:0,later:1,review:2,firm:3,parked:4}
+ return Object.keys(p.archive||{}).sort((a,b)=>{
+   const x=p.archive[a],y=p.archive[b]
+   return rank[archiveStatus(x,day)]-rank[archiveStatus(y,day)]||x.due-y.due||Number(y.open)-Number(x.open)||x.tries-y.tries||y.err-x.err||x.paper.localeCompare(y.paper)||x.ix-y.ix
+ })
+}
+
 export function applyExam(data,p,e,day,spent){
  const parts=gradeExam(data,e),paper=data.papers[e.paper]
+ initArchive(data,p)
+ archivedMisses(data,p,e,parts,day)
  const items=Object.fromEntries(data.bank.map(q=>[q.id,q]))
  const total=Object.values(parts).reduce((a,s)=>a+s.n,0)
  const d=dayStat(p,day);p.daily[day]=d

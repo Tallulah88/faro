@@ -23,6 +23,18 @@ export function validDB(data,db){
   for(const k of ['settings','seen','daily','topics','marks','notes','mistakes','stats','read','check','lab'])assert(object(p[k]))
   for(const k of ['history','log','own'])assert(Array.isArray(p[k]))
   assert(p.history.length<=250&&p.log.length<=20&&p.own.length<=4000)
+  if(p.archive!==undefined){
+   assert(object(p.archive))
+   for(const [id,m] of Object.entries(p.archive)){
+     assert(object(m)&&text(m.paper,8)&&Object.hasOwn(data.papers,m.paper))
+     const h=data.papers[m.paper],ix=m.ix
+     assert(integer(ix,h.key.length-1)&&h.key[ix]!=='X'&&id===h.base+'-'+(h.map?.[ix]??ix))
+     assert(['n','correct','err','streak','gap','due','last','delayed','hits','repairs','tries','letters','reasons'].every(k=>integer(m[k])))
+     assert(m.err>0&&m.correct+m.err===m.n&&m.n>m.tries&&m.tries>=m.letters&&m.letters===m.correct&&m.letters>=m.reasons&&m.hits<=m.delayed&&m.delayed<=m.n)
+     assert(m.due<=100000&&m.last<=100000&&one(m.attempt,[-1,0,1,2,3])&&typeof m.open==='boolean'&&typeof m.parked==='boolean')
+     assert(m.attempt!=='abcd'.indexOf(h.key[ix])&&(m.lastAnswer===undefined||one(m.lastAnswer,[-1,0,1,2,3])))
+   }
+  }
   if(p.exposed)assert(object(p.exposed)&&Object.entries(p.exposed).every(([k,v])=>ids.has(k)&&typeof v==='boolean'))
   assert(Object.entries(p.lab).every(([k,v])=>['ip','num','disks','sql','ai','flow','mixed'].includes(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)))
   assert(Object.entries(p.stats).every(([k,v])=>/^weak(?:[1-4]\d|X0)$/.test(k)&&integer(v,4)))
@@ -42,7 +54,7 @@ export function validDB(data,db){
     assert(all.has(id)&&object(m)&&['n','correct','streak','gap','due','last','err','delayed','hits','repairs'].every(k=>integer(m[k])))
     assert(m.due<=100000&&m.last<=100000&&m.n===m.correct+m.err&&m.hits<=m.delayed&&m.delayed<=m.n&&integer(m.conf,2)&&one(m.ans,[-1,0,1,2,3])&&typeof m.open==='boolean')
   }
-  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,...d.confidence,...d.right].every(n=>integer(n,1e12)))
+  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
   for(const [k,t] of Object.entries(p.topics))assert((Object.hasOwn(data.topics,k)||k==='X0')&&object(t)&&['n','correct','delayed','hits','blanks','high','ms','pn','pc','first','fc','official','officialHits'].every(j=>integer(t[j],1e13)))
   for(const [k,a] of Object.entries(p.marks))assert(all.has(k)&&object(a)&&Object.entries(a).every(([key,v])=>['star','paused'].includes(key)&&typeof v==='boolean'))
   for(const a of Object.values(p.mistakes))assert(text(a,50))

@@ -39,7 +39,7 @@ function rawCard(k,part,h){
 }
 function reviewExamRow(e,side,row,i,part){
  const h=historical(e.paper),ix=part.offset+i
- const expl=h?D.notes[h.base]?.[h.map?.[ix]??ix]:null
+ const retriable=h&&row.scored&&row.state!=='right'?paperItem(h,ix):null
  const it=e.parts[side][i],q=h?null:qBy[it.id]
  const t=h?h.topics[ix]:q.t
  const flag=e.flags[side][i],status={right:'Acierto',wrong:'Fallo',blank:'En blanco',spare:'Reserva sin puntuar',void:'Anulada'}
@@ -53,7 +53,8 @@ function reviewExamRow(e,side,row,i,part){
  <p>Tu respuesta · ${result}${q&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
  ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
  ${q?`<p class="pre">${esc(q.why)}</p>${citation(q)}`:src}
- ${expl?`<div class="note mt12 faro-why"><b>Explicación didáctica de Faro</b><p class="mt8">${esc(expl.why)}</p>${citation(expl)}</div>`:''}
+ ${h?paperNote(h,ix):''}
+ ${retriable&&p.archive[retriable]&&!p.archive[retriable].parked?`<div class="row mt12">${btn('Volver a resolver','retryOfficial',retriable,'small soft','Repeat2',arg)}${tag(paperProgress(p.archive[retriable]))}</div>`:''}
  <div class="between wrap mt8">${lesson}${q?markTools(q):row.scored&&t!=='X0'?link('Anotar el motivo','note','t'+t,'PencilLine'):''}</div>
  ${q&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
  </article>`
@@ -88,8 +89,9 @@ views.result=()=>{
  ${e.timedOut?'<p class="note sand mb">Se agotó el tiempo. Se ha corregido lo que estaba marcado.</p>':''}
  <div class="row mb12">${tag(h?'Plantilla definitiva del INAP':'Simulación didáctica',h?'sky':'tint','FileCheck2')}${tag(e.first?'Sin intentos previos registrados':'Contiene material ya practicado','sand')}</div>
  <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>
+ ${h&&localBook?.id!==e.paper?`<details class="card mb"><summary>Volver a vincular el PDF local para revisar las preguntas</summary>${importPaper(e.paper)}</details>`:''}
  ${readFloor(e,parts)}${scoreExplanation(e,parts,h)}${feedbackMap(e,parts,list)}
- <div class="row mt">${h?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
+ <div class="row mt">${h&&Object.values(p.stats).some(n=>n>0)?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
  <section class="card mt" id="exam-review"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
  ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
  <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
