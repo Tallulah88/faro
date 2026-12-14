@@ -1,0 +1,64 @@
+function rawCard(k,part,h){
+ const goal=k==='T'?p.settings.goalT:p.settings.goalP
+ return `<article class="card">
+   <div class="between wrap mb12"><h2>${sideName(k)}</h2>${tag('Directa','tint')}</div>
+   <div class="metric">${num(part.raw)} <small>/ ${part.n} netas</small></div>
+   <div class="mt12">${bar(part.raw,part.n)}</div>
+   <div class="row mt12 small"><b class="good">${part.right} aciertos</b><span class="bad">${part.wrong} fallos</span><span class="muted">${part.blank} blancos</span></div>
+   <p class="dim mt8">${h?part.used+(part.used===1?' reserva aplicada':' reservas aplicadas'):'Meta personal de '+num(goal)+' netas · '+(part.raw>=goal?'alcanzada':'faltan '+num(goal-part.raw))}</p>
+ </article>`
+}
+function reviewExamRow(e,side,row,i,part){
+ const h=historical(e.paper),ix=part.offset+i
+ const it=e.parts[side][i],q=h?null:qBy[it.id]
+ const t=h?h.topics[ix]:q.t
+ const flag=e.flags[side][i],status={right:'Acierto',wrong:'Fallo',blank:'En blanco',spare:'Reserva sin puntuar',void:'Anulada'}
+ const prompt=atExam(cfg,side,i),chosen=row.chosen,key=row.key
+ const result=chosen<0?'En blanco':letters[chosen]
+ const lesson=t!=='X0'?link('Estudiar '+tid(t),'tema',t,'BookOpen'):''
+ const src=h?`<div class="row">${external('Original · pág. '+h.pg[ix],h.q.url+'#page='+h.pg[ix],'link')}${external('Plantilla definitiva',h.k.url,'link')}</div>`:''
+ return `<article class="reviewrow">
+ <div class="row mb8"><b>${sideName(side)} · ${prompt}</b>${tag(status[row.state],row.state==='wrong'?'rose':row.state==='right'?'tint':'sand')}${flag?tag('Señalada','sand','Flag'):''}${tag(topicLabel(t))}</div>
+ ${q?`<p><b>${esc(q.q)}</b></p>`:''}
+ <p>Tu respuesta · ${result}${q&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
+ ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
+ ${q?`<p>${esc(q.why)}</p>${citation(q)}`:src}
+ <div class="between wrap mt8">${lesson}${q?markTools(q):row.scored&&t!=='X0'?link('Anotar el motivo','note','t'+t,'PencilLine'):''}</div>
+ ${q&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
+ </article>`
+}
+function scoreExplanation(e,parts,h){
+ const t=parts.T,b=parts[e.route]
+ if(!b)return '<div class="note rose">No se eligió supuesto. La segunda parte queda sin corregir. En el examen real es eliminatoria.</div>'
+ if(h){
+  const weighted=h.cut.length===1
+  const txt=weighted?'Resultado histórico ponderado de '+num(t.raw+4*b.raw)+' sobre 160. El mínimo general publicado en esa ocasión fue de '+num(h.cut[0])+'.':'Mínimos del sistema general publicados entonces, '+num(h.cut[0])+' y '+num(h.cut[1])+'.'
+  return `<div class="note"><b>Comparación histórica</b><p class="mt8">${txt} ${esc(h.years)} Las respuestas se corrigen con la clave de su convocatoria. Comprueba los contenidos sujetos a cambios.</p>${paperSources(h)}</div>`
+ }
+ return `<div class="note"><b>Cómo leer el resultado</b><p>En cada parte restamos un tercio por error. ${t?'La CPS fija cada mínimo directo. Con 80 y 20 preguntas los mínimos no pueden quedar por debajo de 24 y 6. Cada uno se convierte en 25 de 50 puntos.':'Aquí solo se ha practicado el supuesto. En el ejercicio oficial también tendrás que superar la primera parte.'} Las metas del plan son personales. No calculamos una nota oficial ni una probabilidad de plaza.</p>${link('Consultar las reglas','go','convocatoria')}</div>`
+}
+views.result=()=>{
+ const e=p.log[+arg]
+ if(!e)return heading('Revisión')+empty('El detalle de la prueba ya no está disponible.',link('Ir al historial','go','progreso'))
+ const h=historical(e.paper),parts=gradeExam(D,e)
+ const list=Object.keys(parts).sort((a,b)=>a==='T'?-1:b==='T'?1:0)
+ const filter=filters.score||'errors',rows=[]
+ for(const k of list){
+  const part=parts[k]
+  part.rows.forEach((v,i)=>{
+   if(filter==='all'||filter==='errors'&&v.scored&&v.state!=='right'||filter==='flags'&&e.flags[k][i]||filter==='res'&&(v.reserve||v.state==='void')||filter===k)rows.push(reviewExamRow(e,k,v,i,part))
+  })
+ }
+ return heading('Resultados',e.name+' · '+itime(e.spent)+' · '+prettyDay(dayOf(e.start))+(e.custom?' · entrenamiento con tiempo adaptado':''),btn('Otra prueba','go','simulacros','','RotateCcw'))+`
+ ${e.timedOut?'<p class="note sand mb">Se agotó el tiempo. Se ha corregido lo que estaba marcado.</p>':''}
+ <div class="row mb12">${tag(h?'Plantilla definitiva del INAP':'Simulación didáctica',h?'sky':'tint','FileCheck2')}${tag(e.first?'Sin intentos previos registrados':'Contiene material ya practicado','sand')}</div>
+ <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>
+ ${scoreExplanation(e,parts,h)}
+ <div class="row mt">${h?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
+ <section class="card mt"><div class="between wrap mb12"><h2>Revisión</h2>${tag(rows.length+' preguntas')}</div>
+ ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
+ <div class="row mb12">${concat([['errors','Fallos y blancos'],['flags','Señaladas'],['res','Reservas y anuladas'],...list.map(k=>[k,sideName(k)]),['all','Todas']],([k,t])=>chip(t,'scoreFilter',k,filter===k))}</div>
+ ${rows.join('')||empty('Esta selección no tiene preguntas. Prueba otro filtro.')}
+ </section>`
+}
+actions.scoreFilter=k=>{filters.score=k;render()}

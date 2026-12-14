@@ -1,0 +1,151 @@
+let runDraft=null,lastRun=null
+const kinds={q:'Test',f:'Recuerdo libre',p:'Supuesto'}
+const confLabels=['Al azar','Con dudas','Lo sé']
+const causes=['Concepto','Leí mal','Confundí opciones','Cálculo','Falta de tiempo','Norma o versión']
+function startMeasure(){
+ if(page!=='study'||!p.run||p.run.answers.length>p.run.i||document.hidden||modal.open)return
+ const token=p.run.ids[p.run.i]+'-'+p.run.i
+ if(liveSession!==token){liveSession=token;sessionAt=Date.now()}
+}
+function stopMeasure(){
+ if(liveSession&&p.run&&p.run.answers.length===p.run.i)p.run.elapsed+=Math.max(0,Date.now()-sessionAt)
+ liveSession=null
+}
+function startSet(opts,name){
+ if(p.exam)return dialog('Hay un examen en curso',continueExam())
+ const list=makeQueue(allData(),p,opts)
+ if(!list.length)return dialog('Sin actividades disponibles',`<p>${opts.type==='due'?'Ya has atendido los repasos de esta selección.':opts.type==='daily'?'No quedan preguntas nuevas ni vencidas. Puedes elegir otro tema o practicar un supuesto.':'No se encontraron elementos activos. Revisa los filtros y las preguntas pausadas en el cuaderno.'}</p><div class="row mt">${btn('Ir a práctica','go','practica','main')}</div>`)
+ runDraft=buildRun(list,name)
+ if(p.run)return confirmBox('¿Cambiar de sesión?','Los resultados ya corregidos se conservan. Se sustituirán las preguntas que quedaban de «'+p.run.name+'».','Cambiar sesión','launchRun')
+ actions.launchRun()
+}
+actions.launchRun=()=>{
+ if(!runDraft)return
+ stopMeasure();p.run=runDraft;runDraft=null;save();go('study')
+}
+actions.start=(type,t)=>{
+ const config={
+  diagnostic:[{type,count:12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Cinco preguntas'],
+  due:[{type,count:25},'Repasos pendientes'],errors:[{type,count:15},'Recuperación de fallos'],stars:[{type,count:18},'Guardadas'],
+  topic:[{type,topic:t,kind:'q',count:20},t?'Test · '+topicLabel(t):'Test'],flash:[{type:'topic',topic:t,kind:'f',count:10},t?'Tarjetas · '+topicLabel(t):'Recuerdo libre'],
+  block:[{type:'custom',block:t,count:15,kind:'q'},'Test · Bloque '+roman[+t-1]],dueTopic:[{type:'due',topic:t,count:20},'Repaso del tema'],
+  recent:[{type:'recent',count:12,kind:'q'},'Refuerzo tras exámenes']
+ }
+ const [opts,name]=config[type];startSet(opts,name)
+}
+const actionCard=(name,caption,icon,fn,x='',c='',label='Empezar')=>`<button class="card action-card" ${act(fn,x)}>${deco(icon,c)}<h3>${esc(name)}</h3><span class="hint">${esc(caption)}</span><span class="link">${esc(label)} ${ic('ArrowRight',17)}</span></button>`
+views.practica=()=>{
+ const due=getDue(bank,p).length
+ return heading('Práctica','Elige la tarea según el tiempo y lo que quieras recuperar.',btn('Sesión de hoy','start','daily','main','Play'))+continueExam()+activeRun()+`
+ <div class="thirds mb">
+ ${actionCard('Repasos de hoy',due?due+' actividades pendientes. Hasta 25 por tanda.':'Sin repasos vencidos. Puedes adelantar con un test a medida.','Repeat2',due?'start':'filterCustom',due?'due':'','',due?'Repasar':'Elegir temas')}
+ ${actionCard('Recuerdo libre','Responde sin pistas y contrasta tu respuesta con la explicación.','Brain','start','flash','sky')}
+ ${actionCard('Reto de cálculo','Cinco problemas con datos nuevos y solución razonada.','Zap','lab','','sand','Elegir reto')}
+ ${actionCard('Mis errores',pending()?pending()+' actividades para volver a intentar.':'Aquí se reunirán los fallos para practicarlos de nuevo.','NotebookPen',pending()?'start':'go',pending()?'errors':'cuaderno','sand',pending()?'Corregir':'Ver cuaderno')}
+ ${actionCard('Supuestos prácticos','Entrena una de las dos rutas con el enunciado completo.','Target','go','simulacros','','Elegir supuesto')}
+ ${actionCard('Sesión breve','Hasta cinco preguntas de tu cola adaptativa.','Coffee','start','short','sky','Tengo 5 minutos')}
+ </div>
+ <section class="card" id="custom">${sectionHead('Práctica a medida')}
+ <form id="personalizar" class="stack g16"><div class="split g16">
+ ${select('scope','Contenido',{'all':'Los cuatro bloques',...Object.fromEntries(Object.entries(blocks()).map(([k,v])=>['b'+k,v])),...Object.fromEntries(Object.entries(topicsOptions()).map(([k,v])=>['t'+k,v]))},'all')}
+ ${select('kind','Formato',{q:'Test con cuatro opciones',f:'Tarjetas de recuerdo',both:'Combinar test y tarjetas'},'q')}
+ ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',due:'Solo vencidas',errors:'Solo fallos abiertos',stars:'Guardadas',recent:'Temas a reforzar tras exámenes'},'custom')}
+ ${select('count','Máximo de preguntas',{5:'5 preguntas',10:'10 preguntas',15:'15 preguntas',20:'20 preguntas',30:'30 preguntas',50:'50 preguntas'},10)}</div>
+ <div class="row">${submit('Crear sesión','Play')}<span class="hint grow">Si hay menos actividades disponibles se usará la selección completa. Conservamos una parte inédita para simulacros.</span></div></form></section>`
+}
+actions.filterCustom=()=>{$('#custom select').focus();$('#custom').scrollIntoView({block:'center'})}
+forms.personalizar=f=>startSet({type:f.filter,block:f.scope.startsWith('b')?f.scope.slice(1):'',topic:f.scope.startsWith('t')?f.scope.slice(1):'',kind:f.kind==='both'?'':f.kind,count:Number(f.count)},'Práctica a medida')
+function choices(q,order,choice,feedback,fn){
+ return `<div class="stack tight" role="group" aria-label="Opciones de respuesta">${concat(order,(idx,pos)=>{
+  const checked=choice===pos,correct=feedback&&idx===0,fail=feedback&&checked&&idx!==0
+  return `<button ${act(fn,pos)} class="choice ${correct?'ok':fail?'fail':checked?'chosen':''}" aria-pressed="${checked}" ${feedback?'disabled':''}><span class="letter">${letters[pos]}</span><span class="grow">${esc(q.a[idx])}</span>${correct?ic('CircleCheck',22):fail?ic('CircleX',22):''}</button>`
+ })}</div>`
+}
+function markTools(q){
+ const m=p.marks[q.id]||{}
+ return `<div class="flex g6">${glyph('Star',m.star?'Quitar de guardadas':'Guardar pregunta','mark',q.id,m.star?'active':'','star')}${glyph('PencilLine','Añadir nota personal','note',q.id,p.notes[q.id]?'active':'')}${glyph(m.paused?'Play':'Flag',m.paused?'Reactivar pregunta':'Apartar pregunta dudosa','pauseAsk',q.id,m.paused?'active':'')}</div>`
+}
+function contextFor(q){
+ if(!q.cs)return ''
+ const c=D.cases[q.cs]
+ return `<details open class="note mt12"><summary>${esc(c.name)} · Enunciado</summary><div class="context">${esc(c.context)}</div></details>`
+}
+function causeView(id){
+ return `<div class="mt12"><b class="small">¿Qué te llevó al error?</b><div class="row mt8">${concat(causes,c=>chip(c,'cause',id,p.mistakes[id]===c,c))}</div></div>`
+}
+function correction(q,r,a){
+ const m=p.seen[q.id],due=m.due-dayOf(),order=r.orders[r.i]
+ return `<div class="feedback mt" id="feedback" tabindex="-1">
+  <h3 class="flex ${a.win?'good':'bad'}">${ic(a.win?'CircleCheck':'CircleAlert',22)}${a.win?(a.repaired?'¡Recuperado!':a.conf===0?'Acierto con dudas':'Respuesta correcta'):a.ans===-1?'En blanco':'Repasa esta idea'}${q.k!=='f'?' · '+letters[order.indexOf(0)]:''}</h3>
+  <p class="mt8 pre">${esc(q.k==='f'?q.a[0]:q.why)}</p>
+  ${citation(q)}
+  <p class="dim mt12">${m.open&&a.win?'Queda por comprobar en otro día. ':''}Próxima revisión ${due===1?'mañana':'el '+prettyDay(m.due)}. ${a.eligible?'Intento diferido registrado.':''}</p>
+  ${!a.win?causeView(q.id):''}${noteAt(q.id)}
+  <div class="row mt12">${link('Explicar con mis palabras','note',q.id,'PencilLine')}${link('Abrir la guía','tema',q.t,'BookOpen')}</div>
+ </div>`
+}
+views.study=()=>{
+ const r=p.run,q=qBy[r.ids[r.i]],a=r.answers[r.i],flash=q.k==='f',n=r.ids.length
+ const due=p.seen[q.id]?.due<=dayOf()
+ const reveal=!flash&&(!p.settings.hide||r.expanded||a)
+ return `<div class="studyhead">${identity()}<span class="small grow">${esc(r.name)}</span>${btn('Guardar y salir','quitRun','','small','Pause')}</div>
+ <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${bar(r.answers.length,n)}
+ <article class="card studycard"><div class="between wrap mb">${tag(topicLabel(q.t),'tint')}${markTools(q)}</div>
+ ${contextFor(q)}<h1 class="stem mt12 mb">${esc(q.q)}</h1>
+ ${flash?(!a?(!r.revealed?`<p class="hint mb">Intenta explicarlo sin mirar. Después comprueba si has recordado todos los elementos importantes.</p>${btn('Ver respuesta','flip','','main','Eye')}`:`<div class="note tint pre">${esc(q.a[0])}</div><h3 class="mt mb12">¿Qué recordaste antes de mirar?</h3><div class="row">${btn('Me faltó la idea','rate','0','','Repeat2')}${btn('Lo esencial','rate','1','soft')}${btn('Todo con claridad','rate','2','main','Check')}</div>`):''):reveal?choices(q,r.orders[r.i],r.choice,a,'choose'):`<div class="note mb">Piensa primero en la solución y después contrástala con las cuatro opciones.</div>${btn('Mostrar opciones','expand','','main','Eye')}`}
+ ${a?correction(q,r,a):''}
+ ${!a&&reveal?`<div class="mt"><div class="row"><b class="small">Confianza</b>${concat(confLabels,(c,i)=>chip(c,'conf',i,r.conf===i))}</div>
+ <div class="between wrap mt">${link('Dejar en blanco','blank','','ChevronRight')}${btn('Comprobar','answer','','main large','Check','',r.choice===null)}</div></div>`:''}
+ ${a?`<div class="between mt wrap"><span class="hint">${a.win?'¿Podrías justificarlo sin mirar?':'Identifica el dato que cambia la solución.'}</span>${btn(r.i===n-1?'Ver resumen':'Siguiente','next','','main large','ArrowRight')}</div>`:''}
+ </article>
+ <div class="between wrap mt"><span class="dim desktop">${flash?'Espacio para mostrar · 1, 2 o 3 para valorar':'1–4 o A–D para elegir · Intro para continuar'}</span>${link('Finalizar ahora','endRun','','CircleStop')}</div>`
+}
+function rerun(){save();render()}
+actions.choose=pos=>{const r=p.run;if(!r.answers[r.i]){r.choice=r.choice===+pos?null:+pos;rerun()}}
+actions.conf=i=>{p.run.conf=+i;rerun()}
+actions.expand=()=>{p.run.expanded=true;rerun()}
+actions.flip=()=>{p.run.revealed=true;rerun()}
+actions.cause=(id,c)=>{if(p.mistakes[id]===c)delete p.mistakes[id];else p.mistakes[id]=c;rerun()}
+function answerRun(value,conf){
+ const r=p.run
+ if(!r||r.answers[r.i])return
+ stopMeasure()
+ const q=qBy[r.ids[r.i]]
+ const v=record(p,q,value,conf,r.elapsed)
+ if(v.win&&p.stats['weak'+q.t])p.stats['weak'+q.t]--
+ r.answers.push({...v,id:q.id,conf,ans:value,ms:r.elapsed})
+ save();render()
+ get('feedback')?.focus({preventScroll:true})
+ if(get('feedback')?.getBoundingClientRect().bottom>innerHeight-100)get('feedback').scrollIntoView({block:'center'})
+}
+actions.answer=()=>{const r=p.run;if(r.choice!==null)answerRun(r.orders[r.i][r.choice],r.conf)}
+actions.blank=()=>{p.run.choice=null;answerRun(-1,0)}
+actions.rate=i=>answerRun(+i===0?1:0,+i)
+actions.next=()=>{
+ const r=p.run
+ if(!r?.answers[r.i])return
+ if(r.i===r.ids.length-1)return finishRun()
+ r.i++;r.conf=1;r.choice=null;r.expanded=false;r.revealed=false;r.elapsed=0
+ save();render(true)
+}
+actions.quitRun=()=>{stopMeasure();save();go('hoy');if(!saveError)toast('Puedes continuar desde Hoy.')}
+actions.endRun=()=>confirmBox('¿Terminar aquí?','Se conservarán todos los intentos corregidos. Las preguntas que queden sin ver volverán a estar disponibles.','Terminar','finishRun')
+function finishRun(){
+ stopMeasure();lastRun=p.run;p.run=null;save();go(lastRun.answers.length?'done':'hoy')
+}
+actions.finishRun=finishRun
+views.done=()=>{
+ const r=lastRun,a=r.answers,n=a.length,w=a.filter(v=>v.win).length
+ const repairs=a.filter(v=>v.repaired).length
+ const missed=[...new Set(a.filter(v=>!v.win||v.conf===0).map(v=>qBy[v.id].t))]
+ const next=missed[0]||priorityTopics(D,p,()=>0)[0].id
+ const delayed=a.filter(v=>v.eligible)
+ return `<div class="studyhead">${identity()}${btn('Volver a Hoy','go','hoy','','House')}</div>
+ <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
+ <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(addUp(a,x=>x.ms)),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
+ <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
+ <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
+ <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
+ ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(qBy[v.id].q)}</summary><b>${esc(qBy[v.id].a[0])}</b><p>${esc(qBy[v.id].why)}</p>${citation(qBy[v.id])}${link('Ver tema','tema',qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
+ </div>`
+}
