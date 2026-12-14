@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {content} from '../scripts/datos.mjs'
 import {profile} from '../src/motor.mjs'
 import {examSet,gradeExam} from '../paquetes/tai-1188-li-2026/examen.mjs'
-import {trainingFocus,partCosts,examTime} from '../paquetes/tai-1188-li-2026/balance.mjs'
+import {trainingFocus,partCosts,examTime,riskProfile} from '../paquetes/tai-1188-li-2026/balance.mjs'
 const D=content()
 test('Cambios de parte y tiempo máximo sin atribuir el tiempo descartado al supuesto corregido',()=>{
  const e=examSet(D,profile(D),{now:1000,minutes:120})
@@ -32,4 +32,20 @@ test('El desglose por tema suma exactamente las directas de cada parte, excluida
    if(!paper&&result.T.raw<24)assert.equal(focus.found[0].k,'T')
   }
  }
+})
+test('El perfil de riesgo calcula precisión sobre contestadas, coste de penalización y saldo de dudas señaladas',()=>{
+ const p=profile(D),e=examSet(D,p,{route:'3'})
+ // Responder 3 aciertos (pos 0,1,2) y 3 fallos (pos 3,4,5) en Teoría, señalando pos 0 (acierto), 3 (fallo) y 6 (blanco)
+ for(const pos of [0,1,2])e.answers.T[pos]=e.parts.T[pos].order.indexOf(0)
+ for(const pos of [3,4,5])e.answers.T[pos]=e.parts.T[pos].order.indexOf(1)
+ e.flags.T={0:true,3:true,6:true,80:true} // 80 es reserva sin usar -> no debe entrar en dudas puntuadas
+ const result=gradeExam(D,e)
+ const risk=riskProfile(D,e,result)
+ assert.equal(risk.answered,6)
+ assert.equal(risk.right,3)
+ assert.equal(risk.wrong,3)
+ assert.equal(risk.accuracy,0.5)
+ assert.equal(risk.penaltyCost,1)
+ assert.equal(risk.breakEven,0.25)
+ assert.deepEqual(risk.flagged,{total:3,right:1,wrong:1,blank:1,net:2/3})
 })

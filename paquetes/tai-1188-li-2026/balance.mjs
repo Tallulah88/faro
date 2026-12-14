@@ -42,3 +42,30 @@ export function trainingFocus(data,p,e,parts){
  }
  return {costs,found}
 }
+export function riskProfile(data,e,parts){
+ const pen=data.cfg.penalty
+ const byPart={}
+ const flagged={total:0,right:0,wrong:0,blank:0,net:0}
+ let answered=0,right=0,wrong=0,blank=0
+ for(const [k,part] of Object.entries(parts)){
+  const ans=part.right+part.wrong
+  const pf={total:0,right:0,wrong:0,blank:0,net:0}
+  part.rows.forEach((v,i)=>{
+   if(!v.scored||!e.flags?.[k]?.[i])return
+   pf.total++;pf[v.state]++
+   flagged.total++;flagged[v.state]++
+  })
+  pf.net=(pf.right*pen-pf.wrong)/pen
+  byPart[k]={answered:ans,right:part.right,wrong:part.wrong,blank:part.blank,accuracy:ans?part.right/ans:null,penaltyCost:part.wrong/pen,flagged:pf}
+  answered+=ans;right+=part.right;wrong+=part.wrong;blank+=part.blank
+ }
+ flagged.net=(flagged.right*pen-flagged.wrong)/pen
+ return {
+  byPart,
+  answered,right,wrong,blank,
+  accuracy:answered?right/answered:null,
+  penaltyCost:wrong/pen,
+  breakEven:1/(pen+1),
+  flagged
+ }
+}

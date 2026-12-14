@@ -1,5 +1,5 @@
 import {paperComment} from '../vigencia.mjs'
-import {trainingFocus} from '../balance.mjs'
+import {riskProfile,trainingFocus} from '../balance.mjs'
 import {atExam,gradeExam,paperItem} from '../examen.mjs'
 import {dayOf} from '../../../src/motor.mjs'
 
@@ -82,6 +82,26 @@ export function resultados(ctx){
   }
   return `<div class="note"><b>Cómo leer el resultado</b><p>En cada parte restamos un tercio por error. ${t?'La CPS fija cada mínimo directo. Con 80 y 20 preguntas los mínimos no pueden quedar por debajo de 24 y 6. Cada uno se convierte en 25 de 50 puntos.':'Aquí solo se ha practicado el supuesto. En el ejercicio oficial también tendrás que superar la primera parte.'} Las metas del plan son personales. No calculamos una nota oficial ni una probabilidad de plaza.</p>${link('Consultar las reglas','go','convocatoria')}</div>`
  }
+ function riskCard(e,parts,list){
+  const risk=riskProfile(D,e,parts)
+  if(!risk.answered&&!risk.flagged.total)return ''
+  const f=risk.flagged,fAns=f.right+f.wrong
+  const accPct=risk.accuracy!==null?Math.round(risk.accuracy*100):0
+  const flagHint=!f.total?'':!fAns?'Dejaste en blanco todas las preguntas señaladas; revisa en el desglose cuáles podías haber resuelto descartando dos opciones.':f.net>0?'Responder las dudas señaladas aportó +'+num(f.net)+' netas en esta prueba.':f.net<0?'Responder las dudas señaladas restó '+num(Math.abs(f.net))+' netas. Ante dudas sin descarte claro conviene dejar en blanco.':'Las dudas señaladas quedaron en equilibrio exacto (0,00 netas).'
+  return `<section class="card mt" id="risk-analysis">
+  ${sectionHead('Estrategia de respuesta y penalización',tag(risk.answered?accPct+' % sobre contestadas':'Solo blancos',risk.accuracy!==null&&risk.accuracy<0.5?'sand':'tint'))}
+  <div class="split g16">
+   <div>
+    <p class="small"><b>Contestadas:</b> ${risk.answered} (${quantity(risk.right,'acierto','aciertos')} · ${quantity(risk.wrong,'fallo','fallos')}) · <b>Blancos:</b> ${risk.blank}</p>
+    <p class="dim mt8">La penalización por fallos ha restado <b>${num(risk.penaltyCost)} netas</b>. Con descuento de −1/${D.cfg.penalty}, el punto de equilibrio es acertar más del ${Math.round(risk.breakEven*100)} % de lo que contestas.</p>
+    ${list.length>1?`<div class="row mt8 small">${concat(list,k=>{const p=risk.byPart[k];return tag(sideName(k)+': '+(p.answered?Math.round(p.accuracy*100)+'% acierto':'sin contestar'))})}</div>`:''}
+   </div>
+   <div>
+    ${f.total?`<p class="small"><b>Preguntas señaladas con duda (${f.total}):</b> ${quantity(f.right,'acierto','aciertos')}, ${quantity(f.wrong,'fallo','fallos')}, ${quantity(f.blank,'blanco','blancos')} · saldo <b>${f.net>0?'+':''}${num(f.net)} netas</b>.</p><p class="dim mt8">${esc(flagHint)}</p>`:
+    `<p class="small"><b>Dudas señaladas:</b> ninguna en esta prueba.</p><p class="dim mt8">Usa la bandera (o la tecla M) en el próximo simulacro para medir si arriesgar en tus dudas suma o resta puntos netos.</p>`}
+   </div>
+  </div></section>`
+ }
  views.result=()=>{
   const e=ctx.p.log[+ctx.arg]
   if(!e)return heading('Revisión')+empty('El detalle de la prueba ya no está disponible.',link('Ir al historial','go','progreso'))
@@ -106,7 +126,7 @@ export function resultados(ctx){
   <div class="row mb12">${tag(h?'Plantilla definitiva del INAP':'Simulación didáctica',h?'sky':'tint','FileCheck2')}${tag(e.first?'Sin intentos previos registrados':'Contiene material ya practicado','sand')}</div>
   <div class="${list.length>1?'split':'grid'} mb">${concat(list,k=>rawCard(k,parts[k],h))}</div>
   ${h&&ctx.localBook?.id!==e.paper?`<details class="card mb"><summary>Volver a vincular el PDF local para revisar las preguntas</summary>${importPaper(e.paper)}</details>`:''}
-  ${readFloor(e,parts)}${scoreExplanation(e,parts,h)}${feedbackMap(e,parts,list)}
+  ${readFloor(e,parts)}${scoreExplanation(e,parts,h)}${riskCard(e,parts,list)}${feedbackMap(e,parts,list)}
   <div class="row mt">${h&&Object.values(ctx.p.stats).some(n=>n>0)?btn('Reforzar temas con fallos','start','recent','main','Repeat2'):btn('Ver cuaderno','go','cuaderno','main','NotebookPen')}${link('Historial de pruebas','go','progreso','History')}</div>
   <section class="card mt" id="exam-review"><div class="between wrap mb12"><h2>Revisión</h2>${tag(quantity(rows.length,'pregunta','preguntas'))}</div>
   ${!h&&e.route?`<details class="note mb12"><summary>Volver a leer el caso</summary>${contextText(e,e.route)}</details>`:''}
