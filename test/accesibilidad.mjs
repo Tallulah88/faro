@@ -57,6 +57,7 @@ async function scan(width){
  await nav('fuentes')
  await hit('go','convocatoria');await review('Convocatoria')
  await nav('ajustes');await review('Plan')
+ await hit('shareFaro');await review('Compartir Faro');await hit('close')
  await loc('[name=dim]').check()
  await submit('settings');await review('Inicio oscuro')
  await nav('progreso');await review('Progreso oscuro')

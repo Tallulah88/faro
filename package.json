@@ -1,11 +1,14 @@
 {
   "name": "faro",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
+  "homepage": "https://tallulah88.github.io/faro/",
   "description": "Faro · Plataforma local de preparación de oposiciones",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:web": "npm run build && node scripts/web.mjs",
+    "test:web": "node test/web.mjs",
     "check:pack": "node scripts/verificar-paquete.mjs",
     "originales": "node scripts/originales.mjs",
     "test": "node --test test/*.test.mjs",
@@ -22,6 +25,7 @@
     "@fontsource-variable/source-sans-3": "5.3.2",
     "esbuild": "0.28.2",
     "lucide": "1.91.0",
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.0",
+    "qrcode-generator": "1.4.4"
   }
 }

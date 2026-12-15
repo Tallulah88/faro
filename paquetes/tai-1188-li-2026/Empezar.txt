@@ -1,4 +1,4 @@
-FARO 1.4.0   ·   TAI, INGRESO LIBRE 2026
+FARO 1.4.1   ·   TAI, INGRESO LIBRE 2026
 Edición del 15 de diciembre de 2026   ·   Herramienta independiente
 
 ABRIR Y EMPEZAR
@@ -43,8 +43,8 @@ ELEGIR PRÁCTICA
 • En «Simulacros» practica las dos rutas por separado. Deja los casos etiquetados
   como reservados y algún examen reciente para una medición sin exposición previa.
   El reloj sigue en marcha al cerrar un simulacro con límite de tiempo.
-• Para un examen oficial, usa «Originales INAP/Indice.html». Selecciona en Faro
-  la misma convocatoria y modelo del cuestionario. El PDF se puede vincular en
+• Para un examen oficial, abre «Simulacros» y descarga el «Cuestionario»
+  del modelo elegido desde su enlace oficial. El PDF se puede vincular en
   el equipo o abrir aparte. Los modelos A y B de la misma prueba se solapan.
   Consulta la plantilla después de entregar. Las explicaciones son de Faro.
 • La nota directa se calcula por parte. La transformación de la calculadora
@@ -70,14 +70,12 @@ DATOS Y DISPOSITIVOS
   pulsa «Actualizar» para escribir cambios. El vínculo dura solo esa pestaña.
 • Restaurar una copia sustituye los perfiles actuales. Guarda antes una copia
   aparte. Los datos no se sincronizan entre dispositivos. Evita el modo privado.
-• Opcionalmente, «Abrir Faro en servidor local.cmd» utiliza Node.js y abre un
-  servidor en http://localhost:4173/. Este origen tiene su propio almacenamiento.
-  Para Android, en una red privada de confianza, ejecuta desde esta carpeta
-  en PowerShell el siguiente comando y abre en el móvil la dirección indicada.
+• Para compartir el programa utiliza «Mi plan» y «Compartir Faro». Envía el
+  enlace de la aplicación. Mantén en privado tus copias del perfil.
+• En Android abre https://tallulah88.github.io/faro/ con Chrome y utiliza
+  «Instalar» o «Añadir a pantalla de inicio» desde el menú ⋮. Espera al aviso
+  de acceso sin conexión en «Mi plan». Los enlaces externos requieren internet.
+• En Windows también puedes usar «Abrir Faro en servidor local.cmd» con Node.js.
+  La aplicación en línea y el archivo local guardan el progreso por separado.
 
-  node soporte/servir.mjs "Faro.html" --lan
-
-  El acceso por red usa HTTP. Detén el servidor con Ctrl+C al terminar.
-  Para pasar tu progreso al móvil, lleva el JSON por un medio privado.
-
-Proyecto privado en https://github.com/Tallulah88/faro-tai
+Versiones públicas en https://github.com/Tallulah88/faro/releases

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import qrcode from 'qrcode-generator'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import * as icons from 'lucide'
@@ -32,7 +33,16 @@ const entries=compiled.map(({rules,...data},i)=>{
   entry:`{data:${json(data)},rules:r${i},install:i${i}}`
  }
 })
-const assets={icons:symbols,scene:raw('src/faro.svg'),version:JSON.parse(raw('package.json')).version}
+const {homepage,version}=JSON.parse(raw('package.json'))
+let share
+if(homepage){
+ const site=new URL(homepage)
+ if(site.protocol!=='https:'||site.search||site.hash||site.username||site.password)throw Error('Dirección pública no válida')
+ const qr=qrcode(0,'M')
+ qr.addData(site.href);qr.make()
+ share={url:site.href,qr:qr.createDataURL(6,24)}
+}
+const assets={icons:symbols,scene:raw('src/faro.svg'),version,share}
 const contents=`import {mount} from './src/plataforma.mjs'
 ${entries.map(x=>x.imports).join('\n')}
 mount([${entries.map(x=>x.entry).join(',\n')}],${json(index.defaultId)},${json(assets)})

@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {resolve,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 42"><rect width="40" height="42" rx="13" fill="#115650"/><path d="M5 31c7 0 8-4 15-2s8 4 15 0M6 35c7 0 9-4 15-2s8 4 13 0" fill="none" stroke="#9be1be" stroke-width="2"/><path d="m20 5-6 6h12zM17 17h6l2 11-10-2z" fill="#fcf1d8"/><path d="M10 15h20l-8-2h-4z" fill="#ffb982"/><path d="M18 12h4v4h-4z" fill="#ffc083"/></svg>'
+export const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 42"><rect width="40" height="42" rx="13" fill="#115650"/><path d="M5 31c7 0 8-4 15-2s8 4 15 0M6 35c7 0 9-4 15-2s8 4 13 0" fill="none" stroke="#9be1be" stroke-width="2"/><path d="m20 5-6 6h12zM17 17h6l2 11-10-2z" fill="#fcf1d8"/><path d="M10 15h20l-8-2h-4z" fill="#ffb982"/><path d="M18 12h4v4h-4z" fill="#ffc083"/></svg>'
 
 export function createServer({html,title='Faro',shortName='Faro'}){
  const manifest=JSON.stringify({

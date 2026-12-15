@@ -66,6 +66,17 @@ export function inicio(ctx){
  }
  window.addEventListener('pagehide',leave)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();else{startMeasure();hooks.clock?.()}})
+ if(window.isSecureContext&&document.querySelector('link[rel="manifest"][data-faro-web]')&&'serviceWorker' in navigator){
+  const status=msg=>{
+   ctx.webStatus=msg
+   const label=ctx.get('offlineStatus')
+   if(label)label.textContent=msg
+  }
+  status('Preparando el acceso sin conexión…')
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready)
+   .then(()=>status('Disponible sin conexión en este navegador. Los enlaces externos necesitan internet.'))
+   .catch(()=>status('No se pudo preparar el acceso sin conexión. Puedes seguir usando la versión web.'))
+ }
  loadLocal()
  render()
  if(hooks.clock){

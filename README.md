@@ -1,6 +1,6 @@
 # Faro · Plataforma de preparación de oposiciones
 
-**Versión 1.4.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
+**Versión 1.4.1 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
 
 Desde **Mi oposición** puedes consultar el programa activo. Las 34 guías de TAI incluyen un caso «Cambia una condición». Intenta resolverlo antes de desplegar la explicación. Si te atascas, hay una pista distinta para cada caso. Fija una guía para volver desde Hoy, pulsa **P** para pausar la práctica o juega al **Reto de 5**. Para cumplir la meta, acierta al menos cuatro preguntas sin marcar esos aciertos como respuestas al azar. Los simulacros mantienen el reloj en marcha.
 
@@ -29,6 +29,12 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 
 ## Uso rápido
 
+### Android y acceso web
+
+Abre [Faro](https://tallulah88.github.io/faro/) en Chrome. Para instalarlo usa el menú ⋮ y elige «Instalar» o «Añadir a pantalla de inicio». La primera visita necesita conexión. Comprueba en **Mi plan** que el navegador ha guardado la aplicación antes de desconectarte.
+
+Para compartir Faro, elige **Mi plan → Compartir Faro**. El enlace y el QR solo contienen la dirección pública. [La distribución pública](https://github.com/Tallulah88/faro/releases/latest) enlaza los originales del INAP, que se descargan por separado. El acceso web y el archivo local mantienen almacenamientos distintos. Exporta el progreso para cambiar de dispositivo.
+
 ### Windows (sin instalación)
 Si ya usabas otra versión, descarga primero una copia de tu progreso en **Mi plan**. Al cambiar de archivo o de ubicación, el navegador puede separar los datos y tendrás que restaurar la copia.
 
@@ -51,6 +57,10 @@ Ejecuta `Comprobar fuentes.cmd` (requiere conexión a Internet, Node.js y `curl`
 
 ## Desarrollo y verificación
 
+El repositorio de desarrollo se mantiene separado de [la distribución pública](https://github.com/Tallulah88/faro). Con Edge instalado, `npm run build:web` genera el sitio estático en `web-dist/`, el QR de la dirección `homepage` y el icono para Windows. `npm run test:web` prueba la instalación del trabajador web, el enlace y la recuperación de una sesión sin red. Con `FARO_PUBLIC=1` compara también la web publicada con la compilación local.
+
+Para publicar, sincroniza solo los archivos de la edición web, mantén `.nojekyll` y usa las descargas de GitHub para el HTML portátil y el ZIP. Excluye perfiles, informes de usuario y PDF locales. El trabajador guarda solo los recursos estáticos de Faro y utiliza una caché distinta por ruta y compilación. Para activar una actualización cierra las pestañas de Faro y vuelve a entrar con conexión.
+
 Requisitos: Node.js `>= 22.13` y Microsoft Edge (para pruebas visuales y de accesibilidad).
 
 ```powershell
@@ -66,7 +76,7 @@ npm run check       # Ejecuta build + test + test:ui + test:a11y
 Variables opcionales para pruebas ampliadas:
 * `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
 * `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro.html` para verificar compatibilidad de copias y `localStorage`.
-* `FARO_RECENT`, `FARO_LAST`, `FARO_120` y `FARO_130` permiten contrastar otras cuatro compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
+* `FARO_RECENT`, `FARO_LAST`, `FARO_120`, `FARO_130` y `FARO_140` permiten contrastar otras cinco compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
 * `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
 
 ## Documentación técnica y pedagógica

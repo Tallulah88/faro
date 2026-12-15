@@ -10,6 +10,24 @@ export function ajustes(ctx){
   stopMeasure,submit,tag,tick,toast,topicIds,topicLabel,topicsOptions,version,views,
   warning
  }=ctx
+ actions.shareFaro=()=>{
+  const {url,qr}=ctx.share
+  dialog('Compartir Faro',`<p>Escanea el código con el móvil o envía el enlace. Cada persona empieza con su propio perfil.</p>
+  <div class="tc mt12"><img alt="Código QR de la dirección pública de Faro" width="222" style="max-width:100%;height:auto" src="${esc(qr)}"></div>
+  <div class="tc">${ctx.external(url,url,'link')}</div>
+  <div class="row mt">${btn('Copiar enlace','copySite','','main','Copy')}${navigator.share?btn('Compartir…','sendSite','','','Send'):''}</div>
+  <p id="shareStatus" role="status" class="small mt8"></p>
+  <p class="hint mt12">En Chrome para Android, abre el menú ⋮ y elige «Instalar» o «Añadir a pantalla de inicio». Si recibes el enlace por un chat, ábrelo primero en Chrome.</p>`)
+ }
+ const notifyShare=msg=>{const el=get('shareStatus');if(el)el.textContent=msg}
+ actions.copySite=async()=>{
+  try{await navigator.clipboard.writeText(ctx.share.url);notifyShare('Enlace copiado.')}
+  catch{notifyShare('Mantén pulsado el enlace o usa el botón derecho para copiarlo.')}
+ }
+ actions.sendSite=async()=>{
+  try{await navigator.share({title:'Faro',url:ctx.share.url})}
+  catch(e){if(e.name!=='AbortError')notifyShare('Usa «Copiar enlace» para compartir Faro.')}
+ }
  function formError(form,message='No se ha podido guardar. Los datos se mantienen sin cambios. Comprueba el espacio disponible y si hay otra pestaña de Faro abierta.'){
   const box=get('formAlert')||document.createElement('p')
   box.id='formAlert';box.className='note rose';box.setAttribute('role','alert');box.textContent=message
@@ -160,7 +178,10 @@ export function ajustes(ctx){
   ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
   ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck')+link('Desvincular archivo','unlinkBackup'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
   <p class="dim">El JSON incluye todos los perfiles, respuestas y notas sin cifrar. Guárdalo en un lugar privado y verifica la descarga. El vínculo dura solo en esta pestaña. Pulsa «Actualizar» para guardar nuevos avances.</p></section>
-  <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Puedes abrir el HTML directamente o usar «Abrir Faro en servidor local.cmd» en Windows para acceder con una dirección estable (y desde Android en tu misma Wi-Fi con la opción <code>--lan</code>). Si abres el HTML suelto en Android, usa un navegador que permita JavaScript y almacenamiento local, fuera de la vista previa.</p><p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino después de cerrar la otra sesión. Los historiales no se fusionan.</p></section>
+  <section class="card stack g16"><div class="between wrap"><h3>Usar otro dispositivo</h3>${ctx.share?btn('Compartir Faro','shareFaro','','soft small','Send'):''}</div>
+  ${ctx.share?`<p class="hint">Abre ${ctx.external('Faro en el navegador',ctx.share.url)} desde el móvil. En Chrome para Android puedes instalarlo desde el menú ⋮. La primera carga requiere conexión.</p>`:''}
+  ${ctx.webStatus?`<p class="hint" id="offlineStatus" role="status">${esc(ctx.webStatus)}</p>`:''}
+  <p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino después de cerrar la otra sesión. Los historiales no se fusionan.</p></section>
   <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p><div class="row mt8">${link('Atajos de teclado','shortcuts','','Keyboard')}${link('Créditos y licencias','licenses','','ExternalLink')}</div></section>
   </div></div>`
  }
