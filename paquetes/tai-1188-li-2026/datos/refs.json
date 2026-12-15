@@ -3803,5 +3803,25 @@
  "SWIF": {
   "label": "Apple · SwiftUI",
   "url": "https://developer.apple.com/documentation/swiftui"
+ },
+ "NTID": {
+  "label": "BOE · NTI de Documento Electrónico, resolución de 19 de julio de 2011",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-13169"
+ },
+ "NOTIF": {
+  "label": "CTT · Servicio compartido de gestión de notificaciones",
+  "url": "https://administracionelectronica.gob.es/ctt/notifica/infoadicional"
+ },
+ "FACE": {
+  "label": "BOE · Orden HAP/1074/2014, punto de entrada de facturas",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6662"
+ },
+ "AFIRMA": {
+  "label": "CTT · Plataforma de validación y firma @firma",
+  "url": "https://administracionelectronica.gob.es/ctt/afirma"
+ },
+ "CLAVEF": {
+  "label": "Cl@ve · Firma con certificados centralizados",
+  "url": "https://clave.gob.es/dnin/que-es"
  }
 }
