@@ -5,7 +5,7 @@ const browser=await launch()
 const errors={}
 async function scan(width){
  // La auditoría inyecta axe solo en un contexto desechable. El resto de pruebas mantiene CSP.
- const {p,hit,loc,nav,submit,check,close,snap}=await windowTest(browser,width,850,{bypassCSP:true})
+ const {p,hit,loc,nav,submit,check,close,snap,db,upload}=await windowTest(browser,width,850,{bypassCSP:true})
  let reviewed=0
  async function review(label){
   reviewed++
@@ -58,6 +58,9 @@ async function scan(width){
  await hit('go','convocatoria');await review('Convocatoria')
  await nav('ajustes');await review('Plan')
  await hit('shareFaro');await review('Compartir Faro');await hit('close')
+ await upload(await db());await loc('#importProfile').waitFor();await review('Añadir perfil')
+ await loc('.restore-full summary').click();await review('Restauración completa');await hit('close')
+ if(width===360){await hit('more');await review('Menú móvil');await hit('close')}
  await loc('[name=dim]').check()
  await submit('settings');await review('Inicio oscuro')
  await nav('progreso');await review('Progreso oscuro')

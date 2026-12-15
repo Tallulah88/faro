@@ -10,6 +10,12 @@ export function ajustes(ctx){
   stopMeasure,submit,tag,tick,toast,topicIds,topicLabel,topicsOptions,version,views,
   warning
  }=ctx
+ actions.backupPanel=()=>{
+  if(ctx.page==='ajustes')close()
+  else go('ajustes')
+  const box=get('backupPanel')
+  box.focus({preventScroll:true});box.scrollIntoView({block:'start'})
+ }
  actions.shareFaro=()=>{
   const {url,qr}=ctx.share
   dialog('Compartir Faro',`<p>Escanea el código con el móvil o envía el enlace. Cada persona empieza con su propio perfil.</p>
@@ -173,15 +179,15 @@ export function ajustes(ctx){
   <hr class="no"><h3>Lectura</h3>
   ${select('scale','Tamaño de texto',{95:'Compacto',100:'Normal',110:'Grande',120:'Muy grande'},s.scale)}
   ${tick('dim','Usar tema oscuro',s.dim)}${submit('Guardar plan','Save')}</form>
-  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16"><div class="between wrap">${deco('Archive','sky')}${tag(backupLabel(ctx.p,prettyDay),ctx.p.backupKind==='verified'?'tint':'sand')}</div><h2>Datos y copias</h2>
-  <p class="hint">El progreso se guarda en este navegador para esta ruta de archivo. Cambiar de carpeta o dispositivo, usar modo privado o borrar los datos del navegador puede dejarte sin el historial.</p>
-  ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
+  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16" id="backupPanel" tabindex="-1"><div class="between wrap">${deco('Archive','sky')}${tag(backupLabel(ctx.p,prettyDay),ctx.p.backupKind==='verified'?'tint':'sand')}</div><h2>Datos y copias</h2>
+  <p class="hint">${location.protocol==='file:'?'Tu progreso se guarda en este navegador para esta ruta de archivo.':'Tu progreso se guarda en este navegador para este sitio.'} Usa siempre el mismo navegador y evita el modo privado. Borrar los datos del sitio elimina el historial local.</p>
+  ${ctx.db.users.length>1?btn('Descargar solo mi perfil','backup','single','main','UserRound')+btn('Descargar todos los perfiles','backup','','','Download'):btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
   ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck')+link('Desvincular archivo','unlinkBackup'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
-  <p class="dim">El JSON incluye todos los perfiles, respuestas y notas sin cifrar. Guárdalo en un lugar privado y verifica la descarga. El vínculo dura solo en esta pestaña. Pulsa «Actualizar» para guardar nuevos avances.</p></section>
+  <p class="dim">Las copias contienen notas y respuestas sin cifrar. Guárdalas en privado y verifica la descarga.${typeof window.showSaveFilePicker==='function'?' El archivo vinculado incluye todos los perfiles y el vínculo solo dura en esta pestaña.':''}</p></section>
   <section class="card stack g16"><div class="between wrap"><h3>Usar otro dispositivo</h3>${ctx.share?btn('Compartir Faro','shareFaro','','soft small','Send'):''}</div>
   ${ctx.share?`<p class="hint">Abre ${ctx.external('Faro en el navegador',ctx.share.url)} desde el móvil. En Chrome para Android puedes instalarlo desde el menú ⋮. La primera carga requiere conexión.</p>`:''}
   ${ctx.webStatus?`<p class="hint" id="offlineStatus" role="status">${esc(ctx.webStatus)}</p>`:''}
-  <p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino después de cerrar la otra sesión. Los historiales no se fusionan.</p></section>
+  <p class="hint">Para cambiar de dispositivo, descarga tu copia y elige «Importar copia» en el destino. «Añadir como perfil nuevo» conserva los historiales por separado. Los dispositivos no se sincronizan automáticamente.</p></section>
   <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p><div class="row mt8">${link('Atajos de teclado','shortcuts','','Keyboard')}${link('Créditos y licencias','licenses','','ExternalLink')}</div></section>
   </div></div>`
  }

@@ -2,7 +2,7 @@
 
 **[Abrir Faro](https://tallulah88.github.io/faro/)** · [Descargar para Windows](https://github.com/Tallulah88/faro/releases/latest) · [Código QR para Android](https://tallulah88.github.io/faro/Faro-QR.png)
 
-**Versión 1.4.1 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
+**Versión 1.5.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
 
 Desde **Mi oposición** puedes consultar el programa activo. Las 34 guías de TAI incluyen un caso «Cambia una condición». Intenta resolverlo antes de desplegar la explicación. Si te atascas, hay una pista distinta para cada caso. Fija una guía para volver desde Hoy, pulsa **P** para pausar la práctica o juega al **Reto de 5**. Para cumplir la meta, acierta al menos cuatro preguntas sin marcar esos aciertos como respuestas al azar. Los simulacros mantienen el reloj en marcha.
 
@@ -36,6 +36,10 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 Abre [Faro](https://tallulah88.github.io/faro/) en Chrome. Para instalarlo usa el menú ⋮ y elige «Instalar» o «Añadir a pantalla de inicio». La primera visita necesita conexión. Comprueba en **Mi plan** que el navegador ha guardado la aplicación antes de desconectarte.
 
 Para compartir Faro, elige **Mi plan → Compartir Faro**. El enlace y el QR solo contienen la dirección pública. [La distribución pública](https://github.com/Tallulah88/faro/releases/latest) enlaza los originales del INAP, que se descargan por separado. El acceso web y el archivo local mantienen almacenamientos distintos. Exporta el progreso para cambiar de dispositivo.
+
+### Pasar el progreso de un dispositivo a otro
+
+En **Mi plan → Datos y copias**, descarga una copia. Si hay varios perfiles, puedes descargar solo el tuyo. En el otro dispositivo selecciona **Importar copia**, elige el perfil y pulsa **Añadir como perfil nuevo**. Tus perfiles anteriores siguen disponibles. En móvil también puedes acceder desde **Más**. Para recuperar un dispositivo completo existe la opción separada **Restaurar todos y sustituir los actuales**. Cada perfil mantiene su propio historial y no hay sincronización automática. No compartas el archivo de progreso.
 
 ### Windows (sin instalación)
 Si ya usabas otra versión, descarga primero una copia de tu progreso en **Mi plan**. Al cambiar de archivo o de ubicación, el navegador puede separar los datos y tendrás que restaurar la copia.
@@ -80,7 +84,7 @@ npm run check       # Ejecuta build + test + test:ui + test:a11y
 Variables opcionales para pruebas ampliadas:
 * `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
 * `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro.html` para verificar compatibilidad de copias y `localStorage`.
-* `FARO_RECENT`, `FARO_LAST`, `FARO_120`, `FARO_130` y `FARO_140` permiten contrastar otras cinco compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
+* `FARO_RECENT`, `FARO_LAST`, `FARO_120`, `FARO_130`, `FARO_140` y `FARO_141` permiten contrastar otras seis compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
 * `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
 
 ## Documentación técnica y pedagógica

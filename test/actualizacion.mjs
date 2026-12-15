@@ -7,7 +7,7 @@ import {D,windowTest,launch,file} from './interfaz.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
 import {storageKey} from '../src/motor.mjs'
 
-for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT,process.env.FARO_LAST,process.env.FARO_120,process.env.FARO_130,process.env.FARO_140].filter(Boolean))){
+for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT,process.env.FARO_LAST,process.env.FARO_120,process.env.FARO_130,process.env.FARO_140,process.env.FARO_141].filter(Boolean))){
  const browser=await launch()
  try{
   const {p,hit,db,fill,submit,nav,start,check,state,upload,close}=await windowTest(browser)
@@ -39,7 +39,7 @@ for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT
   }
   await nav('ajustes')
   await upload(json)
-  await hit('restore')
+  await p.locator('.restore-full summary').click();await hit('restore')
   assert.deepEqual((await db()).users,prior.users)
   await check('restauración entre versiones')
   await hit('go','exam')

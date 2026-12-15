@@ -190,7 +190,7 @@ export function base(ctx){
   window.print()
   for(const d of closed)d.open=false
  }
- actions.more=()=>dialog('Más opciones',concat([...navItems.slice(4),...moreLinks],n=>navBtn(n)))
+ actions.more=()=>dialog('Más opciones',concat([...navItems.slice(4),...moreLinks],n=>navBtn(n))+`<hr><div class="row">${btn('Datos y copias','backupPanel','','small','Archive')}${ctx.share?btn('Compartir Faro','shareFaro','','small','Send'):''}</div>`)
  actions.pack=()=>{
   const others=catalog.filter(c=>c.id!==cfg.id)
   dialog('Mis oposiciones',`<p class="hint mb">Cada oposición tiene sus propias guías, pruebas, perfiles y progreso.</p>

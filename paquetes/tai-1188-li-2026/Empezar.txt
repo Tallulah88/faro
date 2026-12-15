@@ -1,4 +1,4 @@
-FARO 1.4.1   ·   TAI, INGRESO LIBRE 2026
+FARO 1.5.0   ·   TAI, INGRESO LIBRE 2026
 Edición del 15 de diciembre de 2026   ·   Herramienta independiente
 
 ABRIR Y EMPEZAR
@@ -65,11 +65,15 @@ la carpeta «soporte». Importa «Faro-revision.json» en «Fuentes» y revisa l
 avisos. La utilidad coteja 50 recursos y no sustituye las publicaciones oficiales.
 
 DATOS Y DISPOSITIVOS
-• Las copias JSON incluyen todos los perfiles, respuestas y notas sin cifrar.
-  Comprueba que se completó la descarga. Si vinculas un archivo en Windows,
-  pulsa «Actualizar» para escribir cambios. El vínculo dura solo esa pestaña.
-• Restaurar una copia sustituye los perfiles actuales. Guarda antes una copia
-  aparte. Los datos no se sincronizan entre dispositivos. Evita el modo privado.
+• En «Mi plan» abre «Datos y copias». En móvil también puedes acceder desde
+  «Más». Si hay varios perfiles elige si deseas descargar solo el tuyo o todos.
+  Los archivos JSON contienen respuestas y notas sin cifrar. Guárdalos en privado.
+• En el destino pulsa «Importar copia», elige un perfil y pulsa «Añadir como
+  perfil nuevo». Los demás se conservan. Si el nombre ya existe se añade un
+  número. Los historiales no se fusionan ni se sincronizan automáticamente.
+• La opción «Restaurar todos y sustituir los actuales» reemplaza los perfiles
+  del dispositivo. Descarga primero los que quieras conservar. Los archivos
+  vinculados en Windows incluyen todos los perfiles y el vínculo dura una pestaña.
 • Para compartir el programa utiliza «Mi plan» y «Compartir Faro». Envía el
   enlace de la aplicación. Mantén en privado tus copias del perfil.
 • En Android abre https://tallulah88.github.io/faro/ con Chrome y utiliza
