@@ -22,7 +22,7 @@ Usa el enlace o descarga el ZIP de [la última versión](https://github.com/Tall
 
 En **Mi plan → Compartir Faro** puedes copiar el enlace o mostrar el QR. Cada persona usa su propio perfil. Las respuestas y notas se guardan en el navegador y no se sincronizan entre dispositivos. El sitio se aloja en GitHub Pages. La aplicación no requiere una cuenta ni incluye analítica de uso.
 
-Evita el modo privado y exporta una copia de progreso antes de borrar datos, cambiar de dispositivo o pasar de la edición local a la web. El archivo JSON contiene tus datos personales. Mantenlo en privado. Importarlo sustituye los perfiles guardados en el destino.
+Evita el modo privado y exporta una copia de progreso antes de borrar datos, cambiar de dispositivo o pasar de la edición local a la web. El archivo JSON contiene tus datos personales. Mantenlo en privado. Para pasar un perfil a otro dispositivo, abre **Importar copia → Añadir como perfil nuevo**. Si hay varios perfiles, puedes exportar e importar solo el tuyo. La restauración completa sustituye todos los perfiles del destino.
 
 ## Materiales
 

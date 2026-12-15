@@ -1,6 +1,6 @@
 // Solo se conservan recursos de esta distribución y de esta ruta.
 const root=self.registration.scope
-const prefix='faro:'+root+':',key=prefix+'e174972a44f198820700'
+const prefix='faro:'+root+':',key=prefix+'361fd119488168f41749'
 const files=["index.html","manifest.webmanifest","icon-192.png","icon-512.png"].map(name=>new URL(name,root).href)
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(key).then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:'reload'})))))
