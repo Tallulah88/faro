@@ -1,13 +1,20 @@
-import {dayISO,dayOf,profile} from './motor.mjs'
-import {parseBackup} from './respaldo.mjs'
+import {dayISO,dayOf,profile,resetRecall} from './motor.mjs'
+import {backupLabel,downloadText} from './copias.mjs'
+
+import {exportTSV,importCards,newId,maxCards} from './tarjetas.mjs'
 
 export function ajustes(ctx){
  const {
-  $,D,actions,addUp,area,btn,cfg,close,concat,confirmBox,continueExam,deco,dialog,esc,field,forms,get,
-  go,heading,hooks,item,link,prettyDay,render,save,sectionHead,select,setUser,slot,startMeasure,
+  $,D,actions,area,btn,cfg,close,concat,confirmBox,continueExam,deco,dialog,esc,field,forms,get,
+  go,heading,hooks,item,link,prettyDay,render,save,sectionHead,select,slot,transact,
   stopMeasure,submit,tag,tick,toast,topicIds,topicLabel,topicsOptions,version,views,
   warning
  }=ctx
+ function formError(form,message='No se ha podido guardar. Los datos se mantienen sin cambios. Comprueba el espacio disponible y si hay otra pestaña de Faro abierta.'){
+  const box=get('formAlert')||document.createElement('p')
+  box.id='formAlert';box.className='note rose';box.setAttribute('role','alert');box.textContent=message
+  form.appendChild(box);box.scrollIntoView({block:'nearest'})
+ }
  function changedRefs(keys){
   const changed=ctx.p.audit?.items.filter(x=>keys.includes(x.id)&&x.result==='cambio')||[]
   return changed.length?`<div class="note sand mb">Se ha detectado un cambio en ${esc(changed.map(v=>D.refs[v.id]?.label).join(', '))}. Comprueba la vigencia antes de memorizar los detalles. ${link('Ver revisión','go','fuentes')}</div>`:''
@@ -34,22 +41,30 @@ export function ajustes(ctx){
   if(noteId&&note?.trim()){ctx.p.notes[noteId]=note.trim();save()}
   dialog('Tarjeta personal',`<form id="createCard" class="stack g16">${select('t','Tema',topicsOptions(),t||topicIds[0])}${area('q','Pregunta','','required maxlength="650"')}${area('answer','Respuesta o regla',note?.slice(0,2400)||'','required maxlength="2400"')}<p class="dim">Solo para este perfil. Se identifica como material personal y participa en el repaso.</p>${submit('Guardar tarjeta','Plus')}</form>`)
  }
- forms.createCard=f=>{
-  if(!f.q.trim()||!f.answer.trim())return
-  if(ctx.p.own.length>=4000)return toast('Se ha alcanzado el límite de tarjetas personales por perfil.')
-  ctx.p.own.push({id:'mine'+Date.now(),t:f.t,q:f.q.trim(),a:[f.answer.trim()],k:'f'})
-  setUser();close();save();render();toast('Tarjeta añadida al cuaderno.')
+ forms.createCard=(f,form)=>{
+  if(!f.q.trim()||!f.answer.trim())return formError(form,'Escribe una pregunta y una respuesta.')
+  if(ctx.p.own.length>=maxCards)return formError(form,'Se ha alcanzado el límite de tarjetas personales por perfil.')
+  const card={id:newId('mine',ctx.p.own)(),t:f.t,q:f.q.trim(),a:[f.answer.trim()],k:'f'}
+  if(!transact(p=>p.own.push(card)))return formError(form)
+  close();render();toast('Tarjeta añadida al cuaderno.')
  }
  actions.editCard=id=>{
+  if(ctx.p.run?.ids.includes(id))return toast('Finaliza o cambia la sesión guardada antes de editar esta tarjeta.')
   const card=ctx.p.own.find(c=>c.id===id)
   if(!card)return
   dialog('Editar tarjeta personal',`<form id="editCardForm" class="stack g16"><input type="hidden" name="id" value="${esc(card.id)}">${select('t','Tema',topicsOptions(),card.t)}${area('q','Pregunta',card.q,'required maxlength="650"')}${area('answer','Respuesta o regla',card.a[0],'required maxlength="2400"')}<div class="row">${submit('Guardar cambios','Save')}${btn('Cancelar','close')}</div></form>`)
  }
- forms.editCardForm=f=>{
+ forms.editCardForm=(f,form)=>{
   const card=ctx.p.own.find(c=>c.id===f.id)
-  if(!card||!f.q.trim()||!f.answer.trim())return
-  card.t=f.t;card.q=f.q.trim();card.a=[f.answer.trim()]
-  setUser();close();save();render();toast('Tarjeta actualizada.')
+  if(!card||ctx.p.run?.ids.includes(f.id))return
+  const q=f.q.trim(),answer=f.answer.trim()
+  if(!q||!answer)return formError(form,'Escribe una pregunta y una respuesta.')
+  if(!transact(p=>{
+   const saved=p.own.find(c=>c.id===f.id)
+   if(p.seen[f.id]&&(card.t!==f.t||card.q!==q||card.a[0]!==answer))p.seen[f.id]=resetRecall(p.seen[f.id])
+   Object.assign(saved,{t:f.t,q,a:[answer]})
+  }))return formError(form)
+  close();render();toast('Tarjeta actualizada.')
  }
  actions.deleteCardAsk=id=>{
   if(!ctx.p.own.some(c=>c.id===id))return
@@ -58,10 +73,12 @@ export function ajustes(ctx){
  }
  actions.deleteCard=id=>{
   const ix=ctx.p.own.findIndex(c=>c.id===id)
-  if(ix<0)return
-  ctx.p.own.splice(ix,1)
-  delete ctx.p.seen[id];delete ctx.p.marks[id];delete ctx.p.notes[id];delete ctx.p.mistakes[id]
-  setUser();close();save();render();toast('Tarjeta eliminada.')
+  if(ix<0||ctx.p.run?.ids.includes(id))return
+  if(!transact(p=>{
+   p.own.splice(ix,1)
+   delete p.seen[id];delete p.marks[id];delete p.notes[id];delete p.mistakes[id]
+  }))return dialog('Se conserva la tarjeta',warning())
+  close();render();toast('Tarjeta eliminada.')
  }
  actions.shortcuts=()=>dialog('Atajos de teclado',`<div class="stack g16">
   <div><div class="eyebrow mb8">Navegación general</div><ul class="keylist">
@@ -79,116 +96,48 @@ export function ajustes(ctx){
  </div>`,true)
  actions.importCards=t=>dialog('Importar tarjetas en lote',`<form id="importCardsForm" class="stack g16">
   ${select('t','Tema de destino',topicsOptions(),t||topicIds[0])}
-  ${area('bulk','Una tarjeta por línea: Pregunta | Respuesta (o separadas por tabulador)','','required rows="8" placeholder="¿Plazo de recurso de reposición? | Un mes para interponer y un mes para resolver."')}
-  <p class="dim">Hasta 200 tarjetas por tanda. Las líneas vacías o duplicadas exactas se omiten. Máximo 650 caracteres por pregunta y 2.400 por respuesta.</p>
+  ${area('bulk','Una tarjeta por línea, con barra vertical o tabulador','','required rows="8" placeholder="Pregunta | Respuesta"')}
+  <p class="dim">Pega texto o el TSV completo de este programa. El TSV conserva su tema. Se omiten duplicados exactos y filas con más de 650 caracteres en la pregunta o 2.400 en la respuesta. Capacidad disponible de ${maxCards-ctx.p.own.length} tarjetas, sujeta al espacio del navegador.</p>
   <div class="row">${submit('Importar tarjetas','FileUp')}${btn('Cancelar','close')}</div>
  </form>`,true)
- forms.importCardsForm=f=>{
-  const lines=String(f.bulk||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
-  const existing=new Set(ctx.p.own.map(c=>c.q.toLowerCase()))
-  let added=0,skipped=0,baseId=Date.now()
-  for(const line of lines.slice(0,200)){
-   const sep=line.includes('\t')?'\t':'|'
-   const at=line.indexOf(sep)
-   if(at<=0){skipped++;continue}
-   const q=line.slice(0,at).trim().slice(0,650),ans=line.slice(at+1).trim().slice(0,2400)
-   if(!q||!ans||existing.has(q.toLowerCase())||ctx.p.own.length>=4000){skipped++;continue}
-   existing.add(q.toLowerCase())
-   ctx.p.own.push({id:'mine'+(baseId+added),t:f.t,q,a:[ans],k:'f'})
-   added++
-  }
-  if(!added)return toast('No se encontraron líneas válidas con formato «Pregunta | Respuesta».')
-  setUser();close();save();render()
-  toast(added+' '+(added===1?'tarjeta importada':'tarjetas importadas')+(skipped?' · '+skipped+' omitidas.':'.'))
+ forms.importCardsForm=(f,form)=>{
+  const {cards,omitted}=importCards(f.bulk,ctx.p.own,f.t,topicsOptions())
+  const {invalid,duplicate,limit}=omitted
+  const info=[invalid&&invalid+' con formato, tema o longitud no admitidos',duplicate&&duplicate+' duplicadas',limit&&limit+' fuera del límite'].filter(Boolean).join(' · ')
+  if(!cards.length)return formError(form,'Ninguna tarjeta nueva. '+info)
+  if(!transact(p=>p.own.push(...cards)))return formError(form,'No se ha guardado el lote. Se conserva el texto. Comprueba si hay otra pestaña abierta o prueba con un lote menor.')
+  close();render()
+  const msg=cards.length+(cards.length===1?' tarjeta importada.':' tarjetas importadas.')
+  if(info)dialog(msg,`<p>Filas omitidas · ${esc(info)}.</p><div class="row mt">${btn('Cerrar','close','','main')}</div>`)
+  else toast(msg)
  }
  actions.exportCards=()=>{
   if(!ctx.p.own.length)return toast('Aún no tienes tarjetas personales para exportar.')
-  const cell=s=>{
-   const clean=String(s||'').replace(/\r?\n/g,' ').replace(/\t/g,' ').trim()
-   return /^[=+\-@]/.test(clean)?"'"+clean:clean
-  }
-  const rows=ctx.p.own.map(c=>[cell(c.q),cell(c.a[0]),cell(topicLabel(c.t))].join('\t'))
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/tab-separated-values;charset=utf-8'}))
-  a.href=url;a.download='Faro-tarjetas-'+dayISO(dayOf())+'.tsv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
-  toast('Tarjetas exportadas en formato TSV (compatible con Anki).')
+  downloadText(exportTSV(ctx.p.own,topicLabel),'Faro-tarjetas-'+dayISO(dayOf())+'.tsv','text/tab-separated-values;charset=utf-8')
+  toast('TSV para Anki solicitado. Incluye pregunta, respuesta y tema.')
  }
  actions.profiles=()=>dialog('Perfiles de estudio',`<p class="hint">Cada perfil tiene su propia planificación y progreso. Cualquiera con acceso a este navegador puede verlos.</p><div class="list mt">
   ${concat(ctx.db.users,u=>item(u.id===ctx.db.active?'CircleCheck':'UserRound',u.name,u.id===ctx.db.active?'Perfil activo':'Cambiar de perfil','switchUser',u.id))}</div>
   ${ctx.db.users.length<20?`<hr><form id="createUser" class="stack tight">${field('name','Nuevo perfil','','required maxlength="40" placeholder="Nombre o alias"')}${submit('Crear y cambiar','Plus')}</form>`:''}<div class="mt12">${link('Plan, nombre y copias','go','ajustes','SlidersHorizontal')}</div>`)
  actions.switchUser=id=>{
   if(ctx.p.exam&&id!==ctx.db.active)return dialog('Examen en curso',continueExam())
-  stopMeasure();ctx.db.active=id;setUser();save();go('hoy')
- }
- forms.createUser=f=>{
-  if(!f.name.trim())return
-  if(ctx.p.exam)return dialog('Examen en curso',continueExam())
-  const id='u'+Date.now()
-  ctx.db.users.push({id,name:f.name.trim(),state:profile(D)});actions.switchUser(id)
- }
- function downloadJSON(obj,name){
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}))
-  a.href=url;a.download=name+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
- }
- actions.backup=()=>{
+  if(!ctx.db.users.some(u=>u.id===id))return
   stopMeasure()
-  if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
-  downloadJSON(ctx.db,'Faro-progreso-'+dayISO(dayOf())+'-'+Date.now());startMeasure()
-  if(ctx.page==='ajustes'||ctx.page==='hoy')render()
-  toast('Se ha solicitado la descarga de la copia de todos los perfiles.')
+  if(!transact((p,u,next)=>{next.active=id}))return dialog('No se pudo cambiar de perfil',warning())
+  ctx.runDraft=ctx.lastRun=null
+  go('hoy');hooks.clock?.()
  }
- actions.linkBackup=async()=>{
-  if(typeof window.showSaveFilePicker!=='function')return toast('Tu navegador no admite guardado directo en archivo. Usa «Descargar copia».')
-  try{
-   stopMeasure()
-   const handle=await window.showSaveFilePicker({
-    suggestedName:'Faro-'+cfg.id+'-progreso.json',
-    types:[{description:'Copia JSON de Faro',accept:{'application/json':['.json']}}]
-   })
-   if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
-   const w=await handle.createWritable()
-   await w.write(JSON.stringify(ctx.db))
-   await w.close()
-   ctx.backupHandle=handle
-   render()
-   toast('Copia guardada en «'+handle.name+'».')
-  }catch(err){if(err?.name!=='AbortError')toast('No se pudo escribir el archivo elegido.')}
-  finally{startMeasure()}
- }
- actions.syncBackup=async()=>{
-  if(!ctx.backupHandle)return actions.linkBackup()
-  try{
-   stopMeasure()
-   if(!ctx.stale){ctx.p.lastBackup=dayOf();save()}
-   const w=await ctx.backupHandle.createWritable()
-   await w.write(JSON.stringify(ctx.db))
-   await w.close()
-   if(ctx.page==='ajustes'||ctx.page==='hoy')render()
-   toast('Archivo «'+ctx.backupHandle.name+'» actualizado.')
-  }catch(err){
-   ctx.backupHandle=null;render()
-   toast('Se perdió el permiso del archivo. Vuelve a vincularlo o descarga una copia.')
-  }finally{startMeasure()}
- }
- actions.loadBackup=()=>{get('pick').value='';get('pick').dataset.mode='backup';get('pick').click()}
- actions.loadAudit=()=>{get('pick').value='';get('pick').dataset.mode='audit';get('pick').click()}
- get('pick').addEventListener('change',async e=>{
-  const file=e.target.files[0];if(!file)return
-  try{
-   if(file.size>7000000)throw Error('Archivo demasiado grande. Selecciona un JSON de Faro.')
-   const s=await file.text()
-   if(e.target.dataset.mode==='audit')return hooks.readAudit?.(s)
-   ctx.recoverSource=parseBackup(D,s)
-   if(ctx.p.exam)throw Error('Finaliza el examen antes de restaurar una copia.')
-   dialog('Restaurar copia',`<p>La copia contiene ${ctx.recoverSource.users.length} perfiles y ${addUp(ctx.recoverSource.users,u=>u.state.history.length)} pruebas terminadas. Sustituirá los perfiles locales. No se combinan los historiales.</p><div class="note sand mt12">Conserva una copia de los datos actuales si quieres volver a ellos.</div><div class="row mt">${btn('Descargar los actuales','backup','','','Download')}${btn('Sustituir y restaurar','restore','','danger')}</div>`)
-  }catch(err){dialog('No se ha importado el archivo',`<p>${esc(err.message)}</p>`)}
- })
- actions.restore=()=>{
-  if(!ctx.recoverSource||ctx.p.exam)return
-  if(ctx.stale)return dialog('Guardado bloqueado',warning())
-  const old=ctx.db
-  ctx.db=ctx.recoverSource;ctx.db.revision=old.revision;ctx.recoverSource=null
-  if(!save()){ctx.db=old;setUser();return dialog('No se pudo guardar',warning())}
-  setUser();go('hoy');toast('Copia restaurada.')
+ forms.createUser=(f,form)=>{
+  if(!f.name.trim())return formError(form,'Escribe un nombre o alias.')
+  if(ctx.p.exam)return dialog('Examen en curso',continueExam())
+  if(ctx.db.users.length>=20)return formError(form,'Se ha alcanzado el máximo de perfiles.')
+  stopMeasure()
+  const id=newId('u',ctx.db.users)()
+  if(!transact((p,u,next)=>{
+   next.users.push({id,name:f.name.trim(),state:profile(D)});next.active=id
+  }))return formError(form)
+  ctx.runDraft=ctx.lastRun=null
+  go('hoy')
  }
  views.ajustes=()=>{
   const s=ctx.p.settings
@@ -205,21 +154,23 @@ export function ajustes(ctx){
   <hr class="no"><h3>Lectura</h3>
   ${select('scale','Tamaño de texto',{95:'Compacto',100:'Normal',110:'Grande',120:'Muy grande'},s.scale)}
   ${tick('dim','Usar tema oscuro',s.dim)}${submit('Guardar plan','Save')}</form>
-  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16"><div class="between wrap">${deco('Archive','sky')}${tag(ctx.p.lastBackup?(ctx.p.lastBackup===dayOf()?'Copia hoy':'Copia '+prettyDay(ctx.p.lastBackup)):'Sin copia aún',ctx.p.lastBackup?'tint':'sand')}</div><h2>Datos y copias</h2>
+  <div class="stack"><section class="card stack g16">${deco('CalendarDays')}<h2>Los próximos siete días</h2><p class="hint">Consulta las sesiones previstas y elige qué días de la semana prefieres estudiar. Guarda primero los cambios del formulario.</p>${btn('Ver agenda','go','semana','soft','CalendarDays')}</section><section class="card stack g16"><div class="between wrap">${deco('Archive','sky')}${tag(backupLabel(ctx.p,prettyDay),ctx.p.backupKind==='verified'?'tint':'sand')}</div><h2>Datos y copias</h2>
   <p class="hint">El progreso se guarda en este navegador para esta ruta de archivo. Cambiar de carpeta o dispositivo, usar modo privado o borrar los datos del navegador puede dejarte sin el historial.</p>
   ${btn('Descargar copia','backup','','main','Download')}${btn('Importar copia','loadBackup','','','Upload')}
-  ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
-  <p class="dim">La copia JSON incluye los perfiles, respuestas y notas sin cifrar. Guárdala en un lugar privado. Antes de mover o actualizar el HTML, descarga una copia.</p></section>
-  <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Puedes abrir el HTML directamente o usar «Abrir Faro en servidor local.cmd» en Windows para acceder con una dirección estable (y desde Android en tu misma Wi-Fi con la opción <code>--lan</code>). Si abres el HTML suelto en Android, usa un navegador que permita JavaScript y almacenamiento local, fuera de la vista previa.</p><p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino (o guarda el archivo vinculado en una carpeta sincronizada).</p></section>
+  ${typeof window.showSaveFilePicker==='function'?(ctx.backupHandle?btn('Actualizar «'+ctx.backupHandle.name+'»','syncBackup','','soft','FolderCheck')+link('Desvincular archivo','unlinkBackup'):btn('Vincular archivo de respaldo','linkBackup','','','HardDrive')):''}
+  <p class="dim">El JSON incluye todos los perfiles, respuestas y notas sin cifrar. Guárdalo en un lugar privado y verifica la descarga. El vínculo dura solo en esta pestaña. Pulsa «Actualizar» para guardar nuevos avances.</p></section>
+  <section class="card stack g16"><h3>Usar otro dispositivo</h3><p class="hint">Puedes abrir el HTML directamente o usar «Abrir Faro en servidor local.cmd» en Windows para acceder con una dirección estable (y desde Android en tu misma Wi-Fi con la opción <code>--lan</code>). Si abres el HTML suelto en Android, usa un navegador que permita JavaScript y almacenamiento local, fuera de la vista previa.</p><p class="hint">Para trasladar tu progreso entre equipos, exporta el JSON más reciente e impórtalo en el dispositivo de destino después de cerrar la otra sesión. Los historiales no se fusionan.</p></section>
   <section class="card"><h3>Faro · ${esc(cfg.title)}</h3><p class="dim mt8">Versión ${esc(version)} · Edición de ${esc(cfg.reviewed.split("-").reverse().join("/"))}. Aplicación independiente. No necesita cuenta ni envía tus respuestas.</p><div class="row mt8">${link('Atajos de teclado','shortcuts','','Keyboard')}${link('Créditos y licencias','licenses','','ExternalLink')}</div></section>
   </div></div>`
  }
- forms.settings=f=>{
-  if(!f.name.trim())return toast('Escribe un nombre o alias.')
-  ctx.who.name=f.name.trim()
-  if(ctx.p.settings.days!==+f.days)delete ctx.p.settings.weekdays
-  Object.assign(ctx.p.settings,{minutes:+f.minutes,days:+f.days,date:f.date,cue:f.cue.trim(),scale:+f.scale,dim:!!f.dim,hide:!!f.hide,...hooks.settings?.(f)})
-  setUser();save();go('hoy');if(!ctx.saveError)toast('Plan guardado.')
+ forms.settings=(f,form)=>{
+  if(!f.name.trim())return formError(form,'Escribe un nombre o alias.')
+  if(!transact((p,u)=>{
+   u.name=f.name.trim()
+   if(p.settings.days!==+f.days)delete p.settings.weekdays
+   Object.assign(p.settings,{minutes:+f.minutes,days:+f.days,date:f.date,cue:f.cue.trim(),scale:+f.scale,dim:!!f.dim,hide:!!f.hide,...hooks.settings?.(f)})
+  }))return formError(form)
+  go('hoy');toast('Plan guardado.')
  }
  actions.licenses=()=>dialog('Créditos y licencias',`<p>Faro utiliza iconos Lucide y las familias Manrope y Source Sans 3. La ilustración del faro es propia.</p>${slot('legal')}${get('licencias').innerHTML}`,true)
  Object.assign(ctx,{

@@ -1,5 +1,5 @@
 import {initDB,storageKey} from './motor.mjs'
-import {parseBackup} from './respaldo.mjs'
+import {parseBackup,validateSize} from './respaldo.mjs'
 
 export function base(ctx){
  const {
@@ -92,23 +92,43 @@ export function base(ctx){
   }catch(e){ctx.saveError='No se ha podido abrir el almacenamiento. El progreso actual queda en memoria. Descarga una copia antes de cerrar. Los datos previos se conservan.';ctx.stale=true}
   setUser()
  }
- function save(){
+ function isCurrent(){
   if(ctx.stale)return false
   try{
-   const prior=localStorage.getItem(storeKey)||''
-   if(prior!==ctx.tagSaved){
-    ctx.saveError='Otra pestaña ha cambiado los datos. Esta sesión no sobrescribirá sus cambios. Descarga una copia o vuelve a cargar.'
-    ctx.stale=true;showWarning();return false
-   }
-   ctx.db.revision++
-   const raw=JSON.stringify(ctx.db)
-   localStorage.setItem(storeKey,raw);ctx.tagSaved=raw
+   if((localStorage.getItem(storeKey)||'')===ctx.tagSaved)return true
+   ctx.saveError='Otra pestaña ha cambiado los datos. Esta sesión no sobrescribirá sus cambios. Descarga una copia o vuelve a cargar.'
+   ctx.stale=true
+  }catch{ctx.saveError='El navegador no permite comprobar los datos guardados. Descarga una copia antes de cerrar.'}
+  showWarning();return false
+ }
+ function save(){
+  if(!isCurrent())return false
+  try{
+   const revision=ctx.db.revision+1
+   const raw=validateSize(JSON.stringify({...ctx.db,revision}))
+   localStorage.setItem(storeKey,raw)
+   ctx.db.revision=revision;ctx.tagSaved=raw
    if(ctx.saveError){ctx.saveError='';showWarning()}
    return true
-  }catch(e){
+  }catch{
    ctx.saveError='El navegador no ha podido guardar el progreso. Descarga una copia antes de cerrar.'
    showWarning();return false
   }
+ }
+ // Solo para cambios explícitos de las fichas, perfiles o datos completos.
+ // La práctica continúa en memoria si la persistencia no está disponible.
+ function replaceDB(next){
+  const old=ctx.db
+  ctx.db=next
+  if(!save()){ctx.db=old;return false}
+  setUser()
+  return true
+ }
+ function transact(change){
+  const next=structuredClone(ctx.db)
+  const user=next.users.find(u=>u.id===next.active)
+  change(user.state,user,next)
+  return replaceDB(next)
  }
  function warning(){return ctx.saveError?`<div class="note rose mb" role="alert">${esc(ctx.saveError)} <div class="row mt8">${btn('Descargar copia','backup','','small','Download')}${btn('Recargar','reload','','small')}</div></div>`:''}
  function showWarning(){if(get('storage'))get('storage').innerHTML=warning()}
@@ -184,7 +204,7 @@ export function base(ctx){
  Object.assign(ctx,{
   $,accurate,act,actions,area,bar,btn,cfg,chip,citation,close,concat,confirmBox,deco,dialog,empty,esc,
   external,field,forms,get,glyph,go,heading,hooks,ic,identity,immersive,item,itime,letters,link,
-  loadLocal,modal,moreLinks,navItems,num,pages,pct,pending,prettyDay,quantity,render,roman,save,
+  isCurrent,loadLocal,modal,moreLinks,replaceDB,transact,navItems,num,pages,pct,pending,prettyDay,quantity,render,roman,save,
   sectionHead,select,setUser,showWarning,slot,sourceList,storeKey,submit,tag,tick,tid,timeText,titleOf,
   toast,topicIds,topicLabel,views,
   warning

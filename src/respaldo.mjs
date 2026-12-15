@@ -4,7 +4,7 @@ import {briefLists} from './refuerzo.mjs'
 export const maxBackupUnits=8*1024*1024
 export const maxBackupBytes=3*maxBackupUnits+3
 export function validateSize(s){
- if(typeof s!=='string'||s.length>maxBackupUnits)throw Error('La copia supera el límite de 8 Mi de caracteres UTF-16.')
+ if(typeof s!=='string'||s.length>maxBackupUnits)throw Error('La copia supera el límite de 8.388.608 unidades de texto UTF-16.')
  return s
 }
 const civilDay=k=>/^(0|[1-9]\d{0,4})$/.test(k)

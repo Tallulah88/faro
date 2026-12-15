@@ -1,6 +1,8 @@
 import {remainingBrief} from './refuerzo.mjs'
 import {dayISO,dayOf,dayStat,diagnostic,getDue,isoDay,priorityTopics,statusOf,topicMastery,topicStat,weekPlan} from './motor.mjs'
 
+import {backupLabel} from './copias.mjs'
+
 export function principal(ctx){
  const {
   D,accurate,act,actions,bar,btn,cfg,chip,concat,deco,empty,esc,external,get,go,heading,ic,item,link,
@@ -65,7 +67,7 @@ export function principal(ctx){
   const learnt=Object.values(ctx.p.seen).filter(m=>statusOf(m,day)==='firm').length
   const days=Object.values(ctx.p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
   const needsBackup=(Object.keys(ctx.p.seen).length>=25||ctx.p.history.length>=2)&&(!ctx.p.lastBackup||day-ctx.p.lastBackup>=7)
-  const backupBanner=needsBackup?`<div class="note sky between wrap mt"><div><b>Protege tu avance local</b><p class="small">${ctx.p.lastBackup?'Tu última copia es del '+prettyDay(ctx.p.lastBackup)+'.':'Aún no has guardado una copia JSON.'} Descarga un respaldo para no perder tu historial.</p></div>${ctx.backupHandle?btn('Actualizar archivo','syncBackup','','small main','FolderCheck'):btn('Descargar copia','backup','','small main','Download')}</div>`:''
+  const backupBanner=needsBackup?`<div class="note sky between wrap mt"><div><b>Protege tu avance local</b><p class="small">${esc(backupLabel(ctx.p,prettyDay))}. Descarga un respaldo para no perder tu historial.</p></div>${ctx.backupHandle?btn('Actualizar archivo','syncBackup','','small main','FolderCheck'):btn('Descargar copia','backup','','small main','Download')}</div>`:''
   return heading('Tu estudio de hoy','',btn(ctx.p.settings.minutes+' min · Mi plan','go','ajustes','desktop','SlidersHorizontal'),prettyDay(day,true))+continueExam()+slot('auditAlert')+`
   <section class="hero"><div class="art">${scene.replace('<svg ','<svg preserveAspectRatio="xMaxYMax meet" ')}</div><div class="copy">
   <div class="eyebrow mb12">${run?'Sesión guardada':first?'Diagnóstico inicial':'Sesión recomendada'}</div>

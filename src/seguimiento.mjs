@@ -33,7 +33,7 @@ export function seguimiento(ctx){
   ${q.id.startsWith('mine')?btn('Editar','editCard',q.id,'small','Pencil')+btn('Eliminar','deleteCardAsk',q.id,'small','Trash2'):''}
   ${link('Estudiar el tema','tema',q.t,'BookOpen')}</div>
   <details class="mt8"><summary class="small">Solución e historial</summary>
-  ${m?.ans>0&&q.k!=='f'?`<p class="bad">Tu última elección · ${esc(q.a[m.ans])}</p>`:''}<p class="pre good"><b>${esc(q.a[0])}</b></p><p class="pre">${esc(q.why)}</p>
+  ${m?.revised?'<p class="note sand mb8">Contenido editado. El historial corresponde a una versión anterior. Vuelve a practicar para comprobar el recuerdo.</p>':m?.ans>0&&q.k!=='f'?`<p class="bad">Tu última elección · ${esc(q.a[m.ans])}</p>`:''}<p class="pre good"><b>${esc(q.a[0])}</b></p><p class="pre">${esc(q.why)}</p>
   ${citation(q)}${m?`<p class="dim mt12">${m.correct} de ${m.n} respuestas correctas · ${m.repairs} recuperaciones tras fallo · ${when}</p>`:''}
   ${open?causeView(q.id):''}</details></article>`
  }

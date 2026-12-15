@@ -30,9 +30,15 @@ export function statusOf(m,day){
  if(m.streak>=3&&m.gap>=7&&!m.open)return 'firm'
  return 'learning'
 }
+export function resetRecall(m){
+ // Los totales son históricos. Una pregunta editada necesita una primera recuperación nueva.
+ return {...m,revised:true,due:m.last,streak:0,gap:1}
+}
 export function stepMemory(prev,win,conf,day,target){
  const m={n:0,correct:0,err:0,streak:0,gap:0,due:day,last:-1,open:false,delayed:0,hits:0,repairs:0,...prev}
- const later=m.last>=0&&day>m.last
+ const revised=!!m.revised
+ delete m.revised
+ const later=!revised&&m.last>=0&&day>m.last
  const eligible=later&&day>=m.due
  const goal=target?isoDay(target)-day:0
  m.n++
@@ -54,7 +60,7 @@ export function stepMemory(prev,win,conf,day,target){
   m.gap=1
   m.streak=0
   m.due=day+1
- }else if(!prev||eligible){
+ }else if(!prev||eligible||revised){
   if(m.open&&later&&conf>0){m.open=false;m.repairs++;m.urgent=false}
   m.streak++
   // Las actividades con fallos previos crecen de forma más prudente para consolidarse mejor.
