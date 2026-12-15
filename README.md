@@ -1,5 +1,7 @@
 # Faro · Plataforma de preparación de oposiciones
 
+**[Abrir Faro](https://tallulah88.github.io/faro/)** · [Descargar para Windows](https://github.com/Tallulah88/faro/releases/latest) · [Código QR para Android](https://tallulah88.github.io/faro/Faro-QR.png)
+
 **Versión 1.4.1 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
 
 Desde **Mi oposición** puedes consultar el programa activo. Las 34 guías de TAI incluyen un caso «Cambia una condición». Intenta resolverlo antes de desplegar la explicación. Si te atascas, hay una pista distinta para cada caso. Fija una guía para volver desde Hoy, pulsa **P** para pausar la práctica o juega al **Reto de 5**. Para cumplir la meta, acierta al menos cuatro preguntas sin marcar esos aciertos como respuestas al azar. Los simulacros mantienen el reloj en marcha.
@@ -57,9 +59,11 @@ Ejecuta `Comprobar fuentes.cmd` (requiere conexión a Internet, Node.js y `curl`
 
 ## Desarrollo y verificación
 
-El repositorio de desarrollo se mantiene separado de [la distribución pública](https://github.com/Tallulah88/faro). Con Edge instalado, `npm run build:web` genera el sitio estático en `web-dist/`, el QR de la dirección `homepage` y el icono para Windows. `npm run test:web` prueba la instalación del trabajador web, el enlace y la recuperación de una sesión sin red. Con `FARO_PUBLIC=1` compara también la web publicada con la compilación local.
+La rama [main](https://github.com/Tallulah88/faro/tree/main) contiene el código fuente, las pruebas y el historial de desarrollo. [gh-pages](https://github.com/Tallulah88/faro/tree/gh-pages) sirve la aplicación web. La etiqueta [v1.4.1](https://github.com/Tallulah88/faro/releases/tag/v1.4.1) conserva la primera distribución pública. Su código fuente se puede consultar en [fuentes/v1.4.1](https://github.com/Tallulah88/faro/tree/fuentes/v1.4.1). Las versiones anteriores conservan sus etiquetas originales.
 
-Para publicar, sincroniza solo los archivos de la edición web, mantén `.nojekyll` y usa las descargas de GitHub para el HTML portátil y el ZIP. Excluye perfiles, informes de usuario y PDF locales. El trabajador guarda solo los recursos estáticos de Faro y utiliza una caché distinta por ruta y compilación. Para activar una actualización cierra las pestañas de Faro y vuelve a entrar con conexión.
+Con Edge instalado, `npm run build:web` genera el sitio estático en `web-dist/`, el QR de la dirección `homepage` y el icono para Windows. `npm run test:web` prueba la instalación del trabajador web, el enlace y la recuperación de una sesión sin red. Con `FARO_PUBLIC=1` compara también la web publicada con la compilación local.
+
+Para publicar, sincroniza los archivos de la edición web en `gh-pages`, mantén `.nojekyll` y usa las descargas de GitHub para el HTML portátil y el ZIP. Excluye perfiles, informes de usuario y PDF locales. El trabajador guarda solo los recursos estáticos de Faro y utiliza una caché distinta por ruta y compilación. Para activar una actualización cierra las pestañas de Faro y vuelve a entrar con conexión.
 
 Requisitos: Node.js `>= 22.13` y Microsoft Edge (para pruebas visuales y de accesibilidad).
 
