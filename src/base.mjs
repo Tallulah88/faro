@@ -162,6 +162,7 @@ export function base(ctx){
  function render(reset=false){
   const active=document.activeElement,keepButton=!reset&&active?.matches('button[data-do]')&&app.contains(active)?[active.dataset.do,active.dataset.x,active.dataset.y]:null
   const keepField=!reset&&active?.matches('select[name]')&&app.contains(active)?active.name:null
+  const paneTop=!reset&&app.querySelector('[data-scroll-pane]')?.scrollTop
   const focus=!!immersive[ctx.page]
   const view=views[ctx.page]||views.hoy
   app.innerHTML=(focus?'':menu())+`<main tabindex="-1" id="main" class="${focus?'focus':''} ${immersive[ctx.page]||''}"><div class="content"><div id="storage">${warning()}</div>${view()}</div></main>`
@@ -170,6 +171,7 @@ export function base(ctx){
    const found=[...app.querySelectorAll('button[data-do]')].find(el=>!el.disabled&&el.offsetWidth&&el.dataset.do===keepButton[0]&&el.dataset.x===keepButton[1]&&el.dataset.y===keepButton[2])
    found?.focus({preventScroll:true})
   }else if(keepField)[...app.querySelectorAll('select')].find(el=>el.name===keepField)?.focus({preventScroll:true})
+  if(paneTop)app.querySelector('[data-scroll-pane]')?.scrollTo(0,paneTop)
   hooks.afterRender?.()
   if(ctx.page==='study')ctx.startMeasure()
  }

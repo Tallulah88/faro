@@ -333,6 +333,16 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .stickyhead{padding:8px 0}
 .week b{width:30px;height:30px}
 }
+/* En móvil, el reloj ocupa su propia fila y nunca se superpone a las respuestas. */
+@media screen and (max-width:800px){
+ .wide-exam .stickyhead{position:static}
+}
+@media screen and (max-width:800px) and (min-height:520px){
+ main.wide-exam{padding-block:0;min-height:0}
+ main.wide-exam>.content{height:100dvh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr)}
+ .wide-exam .grid-exam{display:block;overflow-y:auto;scroll-padding-block:12px;padding:4px 3px max(24px,env(safe-area-inset-bottom))}
+ .wide-exam .grid-exam aside.side{margin-top:16px}
+}
 @media(max-width:380px){:root{--pad:11px}.navlink{font-size:.63rem}.nav{padding-inline:4px}.four{gap:9px}.hero .art{right:-32px;width:180px;opacity:.76}.week b{width:26px;height:26px}.stat{padding-inline:4px}.choicesheet{grid-template-columns:repeat(6,1fr)}.topic-num{min-width:38px}button.ans{width:49px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.nav,.mobile,.btn,.icon,.chip,#toast,.skip,.no-print{display:none!important}main,main.focus{margin:0;padding:0;max-width:none}.card{box-shadow:none;border:0}.workgrid,.grid-exam,.split{display:block}details>summary{display:none}.recite-sec>summary,.keyfacts>summary{display:block;font-weight:750}.reviewrow,section{break-inside:avoid}aside.side{position:relative;overflow:visible;max-height:none}*{print-color-adjust:exact}}

@@ -159,7 +159,7 @@ export function examen(ctx){
   ${e.route?chip(sideName(e.route)+' · '+answerCount(e,e.route)+'/25','examSide',e.route,k===e.route):btn('Elegir supuesto','compare','','small soft','ListChecks')}
   ${e.route?link('Cambiar','compare','','Repeat2'):''}</div>`}
   ${link('Salir y guardar','leaveExam','','Save')}</div>
-  <div class="grid-exam"><div>${examBlock(e)}<p class="dim mt12 desktop">A–D o 1–4 marcar · ←/→ navegar · M señalar · S siguiente blanco · 0 borrar · ? atajos</p></div><aside class="card side">${examMap(e)}</aside></div>`
+  <div class="grid-exam" data-scroll-pane><div>${examBlock(e)}<p class="dim mt12 desktop">A–D o 1–4 marcar · ←/→ navegar · M señalar · S siguiente blanco · 0 borrar · ? atajos</p></div><aside class="card side">${examMap(e)}</aside></div>`
  }
  actions.addBook=()=>dialog('PDF original',importPaper(ctx.p.exam.paper))
  actions.leaveExam=()=>confirmBox('¿Salir de la pantalla de examen?',ctx.p.exam.end?'Las respuestas se guardan y el reloj sigue corriendo. Se entregará lo marcado al vencer el plazo.':'La prueba quedará abierta para continuar.','Guardar y salir','go','hoy')
