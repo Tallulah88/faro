@@ -70,7 +70,7 @@ export function validDB(data,db){
   if(p.backupKind!==undefined)assert(integer(p.lastBackup,100000)&&one(p.backupKind,['requested','verified']))
   for(const [k,v] of Object.entries(p.read))assert(Object.hasOwn(data.topics,k)&&bool(v))
   for(const v of Object.values(p.check))assert(bool(v))
-  for(const [k,v] of Object.entries(p.stats))assert(integer(v))
+  if(p.bookmark!==undefined)assert(typeof p.bookmark==='string'&&Object.hasOwn(data.topics,p.bookmark))
   if(p.duels!==undefined){
    const cids=new Set(['mixed',...(data.contrasts||[]).map(c=>c.id)])
    assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs==null||integer(v.bestMs,1e10))&&(v.perfectMs===undefined||integer(v.perfectMs,1e10))))
@@ -129,7 +129,7 @@ export function validDB(data,db){
   }
   if(p.run!=null){
    const r=p.run
-   assert(object(r)&&bool(r.expanded)&&bool(r.revealed)&&flags(r,['updated']))
+   assert(object(r)&&bool(r.expanded)&&bool(r.revealed)&&flags(r,['updated','challenge'])&&(!r.challenge||r.ids.length<=5))
    assert(Array.isArray(r.ids)&&r.ids.length&&r.ids.length<2000&&integer(r.i,r.ids.length-1)&&Array.isArray(r.orders)&&Array.isArray(r.answers)&&text(r.name,220))
    assert(integer(r.elapsed,1e14)&&integer(r.conf,2)&&(r.choice===null||integer(r.choice,(all.get(r.ids[r.i])?.a.length??0)-1))&&r.ids.length===r.orders.length&&new Set(r.ids).size===r.ids.length)
    r.ids.forEach((id,j)=>assert(all.has(id)&&order(r.orders[j],all.get(id))))

@@ -39,6 +39,7 @@ export function inicio(ctx){
   const k=e.key.toLowerCase(),n=/^[1-9]$/.test(k)?Number(k)-1:letters.toLowerCase().indexOf(k)
   if(e.target.matches('button,a')&&(e.key==='Enter'||e.key===' '))return
   if(ctx.page==='study'&&ctx.p.run){
+   if(k==='p'){e.preventDefault();actions.pauseStudy();return}
    const r=ctx.p.run,q=ctx.qBy[r.ids[r.i]]
    if(k==='enter'&&r.answers[r.i]){e.preventDefault();actions.next();return}
    if(r.answers[r.i])return

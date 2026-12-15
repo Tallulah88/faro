@@ -7,7 +7,7 @@ import {D,windowTest,launch,file} from './interfaz.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
 import {storageKey} from '../src/motor.mjs'
 
-for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT].filter(Boolean))){
+for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT,process.env.FARO_LAST].filter(Boolean))){
  const browser=await launch()
  try{
   const {p,hit,db,fill,submit,nav,start,check,state,upload,close}=await windowTest(browser)

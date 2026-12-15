@@ -15,24 +15,33 @@ export function principal(ctx){
  const topicsOptions=()=>Object.fromEntries(topicIds.map(t=>[t,topicLabel(t)]))
  const allData=()=>({...D,bank:ctx.bank})
  const addUp=(arr,f)=>arr.reduce((v,x)=>v+f(x),0)
- function weekView(day){
+ function weekView(day,target){
   const dow=(new Date(day*86400000).getUTCDay()+6)%7
   const days=Array.from({length:7},(_,i)=>day-dow+i)
   const active=d=>{const s=dayStat(ctx.p,d);return !!(s.n+s.official+s.labs+(s.retried||0)+(s.duels||0)+(s.drills||0))}
   const n=days.filter(active).length
   const todayStat=dayStat(ctx.p,day)
   const todayAns=todayStat.n+todayStat.official+todayStat.labs+(todayStat.retried||0)+(todayStat.duels||0)+(todayStat.drills||0)
-  const goalAns=todayStat.planned||Math.max(3,Math.round(ctx.p.settings.minutes*.5))
+  const goalAns=todayStat.planned||target||Math.max(3,Math.round(ctx.p.settings.minutes*.5))
   const todayPct=Math.min(100,Math.floor(todayAns*100/goalAns))
   const todayDone=todayPct>=100
   return `<div class="card">
     ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
     <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b role="img" title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
     <div class="between small mb8"><b>Meta de hoy</b>${todayDone?tag('Cumplida','tint','CircleCheck'):`<span class="muted">${todayAns} de ${goalAns} respuestas · ${todayPct} %</span>`}</div>${bar(todayPct,100)}
-    <p class="dim mt8">${todayStat.planned?'Referencia de la agenda':'Referencia flexible'} · ${goalAns} respuestas. ${todayDone?'Puedes parar aquí.':'Las sesiones breves también cuentan.'}</p>
+    <p class="dim mt8">${todayStat.planned?'Referencia de la agenda':target?'Sesión propuesta':'Referencia flexible'} · ${goalAns} respuestas. ${todayDone?'Puedes parar aquí.':'Las sesiones breves también cuentan.'}</p>
     <div class="between small mb8 mt12"><b>${n} de ${ctx.p.settings.days} días</b><span class="muted">Meta semanal</span></div>${bar(n,ctx.p.settings.days)}
     <p class="hint mt12">${esc(ctx.p.settings.cue||(n>=ctx.p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
   </div>`
+ }
+ const bookmark=()=>ctx.p.bookmark?`<div class="bookmark between wrap"><div class="flex g6">${ic('BookOpen',18)}<span class="small">${esc(topicLabel(ctx.p.bookmark))}</span></div>${link('Seguir leyendo','tema',ctx.p.bookmark)}</div>`:''
+ actions.bookmark=t=>{
+  if(!Object.hasOwn(D.topics,t))return
+  const on=ctx.p.bookmark!==t
+  if(on)ctx.p.bookmark=t
+  else delete ctx.p.bookmark
+  save();render()
+  ctx.toast(on?'Guía fijada en Hoy y Temario.':'Marcapáginas quitado.')
  }
  const plusStat=(icon,cls,value,sub,label)=>`<div class="stat">${deco(icon,cls)}<div><div class="metric">${esc(value)}<small>${esc(sub)}</small></div><div class="dim">${esc(label)}</div></div></div>`
  function continueExam(){
@@ -74,7 +83,7 @@ export function principal(ctx){
   <h2>${esc(headline)}</h2>
   <p class="mt12">${esc(heroText)}</p>
   <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):full?slot('fullCTA','sun large'):initial?btn('Empezar diagnóstico','start','diagnostic','sun large','Play'):ready?btn(briefOnly?'Hacer el refuerzo':'Empezar sesión',waiting?'startBrief':'weekStart',day,'sun large','Play'):plan?.kind==='light'||plan?.status==='end'?btn('Revisar cuaderno','go','cuaderno','sun large','BookOpen'):btn('Empezar sesión','start',todo,'sun large','Play')}
-  ${initial?`<span class="inline-flex small">${ic('Clock',17)} ${ready?'≈ '+Math.ceil(plan.ms/60000)+' min':quantity(starter,'actividad','actividades')}</span>`:link('Solo 5 preguntas','start','short','ArrowRight')}</div></div></section>
+  ${initial?`<span class="inline-flex small">${ic('Clock',17)} ${ready?'≈ '+Math.ceil(plan.ms/60000)+' min':quantity(starter,'actividad','actividades')}</span>`:link('Reto de 5','start','short','Trophy')}</div></div></section>
   <div class="statbox">
   ${plusStat('BookOpen','',tested,' / '+topicIds.length,'Temas practicados')}
   ${plusStat('Repeat2','sand',due.length,'','Repasos pendientes')}
@@ -87,7 +96,8 @@ export function principal(ctx){
   ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):slot('homeAlternative')}
   ${!due.length&&!pending()&&!slot('homeErrors',day)?slot('homeMore'):''}
   </div></div>
-  ${weekView(day)}</div>
+  ${weekView(day,run?run.ids.length+(run.brief?.keys.length||0):starter||(plan?.ids.length||0)+(plan?.brief?.keys.length||0))}</div>
+  ${bookmark()}
   ${backupBanner}
   ${slot('deadline',day)}
   <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)+(d.drills||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
@@ -109,7 +119,7 @@ export function principal(ctx){
   return out||empty('No hay temas con esos términos. Prueba otra búsqueda.')
  }
  views.temario=()=>heading('Temario','Cada tema tiene una guía breve, ejercicios y fuentes para profundizar.',cfg.programURL?external('Programa oficial',cfg.programURL,'btn'):'')+`
-  <div class="stack tight mb"><div class="search">${ic('Search')}<input type="search" id="searchTopics" aria-label="Buscar en el temario" placeholder="${esc(cfg.searchHint||'Busca un tema o concepto…')}" value="${esc(ctx.filters.query)}"></div>
+  ${bookmark()}<div class="stack tight mb"><div class="search">${ic('Search')}<input type="search" id="searchTopics" aria-label="Buscar en el temario" placeholder="${esc(cfg.searchHint||'Busca un tema o concepto…')}" value="${esc(ctx.filters.query)}"></div>
   <div class="row">${chip('Todos','filterBlock','',!ctx.filters.block)}${concat(roman,(x,i)=>chip('Bloque '+x,'filterBlock',String(i+1),ctx.filters.block===String(i+1)))}</div></div>
   <div class="split top" id="topics-grid">${topicGrid()}</div><p class="hint mt">Las guías son síntesis didácticas propias. ${esc(cfg.guide||'')} Practicar un tema indica contacto con su contenido y no acredita dominio completo.</p>`
  actions.filterBlock=v=>{ctx.filters.block=v;render()}
@@ -123,7 +133,7 @@ export function principal(ctx){
   const alert=ctx.changedRefs(theme.refs.concat([...D.bank,...(D.drills||[]),...(D.contrasts||[])].filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
   const recite=!!ctx.filters.recite
   const drills=ctx.topicDrills?.(t)||[]
-  return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
+  return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn(ctx.p.bookmark===t?'Quitar marcapáginas':'Poner marcapáginas','bookmark',t,ctx.p.bookmark===t?'small soft':'small','BookOpenCheck')}${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
   heading(theme.title,theme.scope,tag(mBadge[0],mBadge[1]),tid(t)+' · '+cfg.blocks[+theme.block-1])+`
   ${alert}
   <div class="workgrid">
@@ -132,6 +142,7 @@ export function principal(ctx){
    ${recite?'<div class="note tint mb no-print small"><b>Método 3R (leer · recitar · revisar):</b> lee el título de cada apartado, explica la regla con tus palabras y despliega después para comprobar qué omitiste.</div>':''}
    ${concat(theme.notes,([k,v])=>recite?`<details class="recite-sec"><summary class="recite-sum"><span class="recite-title">${esc(k)}</span><span class="recite-hint no-print">Comprobar ${ic('ChevronDown',16)}</span></summary><p class="pre mt8">${esc(v)}</p></details>`:`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
    <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
+   ${slot('application',t)}
    ${drills.length?`<details class="card keyfacts"><summary class="keyfacts-sum"><span><strong>Datos clave del tema</strong> <span class="dim">· ${quantity(drills.length,'dato exacto','datos exactos')}</span></span><span class="row no-print">${tag('Ver tabla','tint','TableProperties')}${ic('ChevronDown',18)}</span></summary><table class="mt12"><thead><tr><th>Dato preguntable</th><th>Respuesta exacta</th><th class="no-print">Estado</th></tr></thead><tbody>${concat(drills,d=>{
     const st=ctx.drillState?.(d.id)||'new'
     const badge={mastered:['Afianzado','tint'],due:['Repasar','sand'],seen:['En práctica','sky'],new:['Sin probar','']}[st]

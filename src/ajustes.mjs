@@ -89,6 +89,7 @@ export function ajustes(ctx){
   <div><div class="eyebrow mb8">Sesión de práctica y duelos</div><ul class="keylist">
    <li><kbd>1</kbd>–<kbd>4</kbd> / <kbd>A</kbd>–<kbd>D</kbd><span>Elegir opción de respuesta o categoría de contraste</span></li>
    <li><kbd>←</kbd> / <kbd>→</kbd><span>Ajustar nivel de confianza (Al azar / Con dudas / Lo sé)</span></li>
+   <li><kbd>P</kbd><span>Pausar una práctica sin salir de la pregunta</span></li>
    <li><kbd>Espacio</kbd><span>Mostrar opciones ocultas o girar tarjeta de recuerdo</span></li>
    <li><kbd>Intro</kbd><span>Comprobar respuesta (también en Memoria exacta) y avanzar</span></li>
   </ul></div>

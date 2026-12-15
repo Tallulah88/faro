@@ -39,7 +39,7 @@ export function adaptacion(ctx){
   <li><kbd>S</kbd><span>Saltar a la siguiente pregunta en blanco</span></li>
   <li><kbd>0</kbd> / <kbd>Retroceso</kbd><span>Dejar la pregunta actual en blanco</span></li>
  </ul></div>`
- hooks.about=()=>`<div class="mt">${btn('Ver convocatoria','go','convocatoria','main','FileCheck2')}</div>`
+ hooks.about=()=>`<div class="mt">${link('Ver convocatoria','go','convocatoria','FileCheck2')}</div>`
  hooks.readAudit=s=>readAudit(s)
 
  hooks.auditAlert=()=>{
@@ -65,6 +65,12 @@ export function adaptacion(ctx){
  }
  hooks.homeAlternative=()=>item('Target','Resolver un supuesto','Elige desarrollo o sistemas y aplica el bloque II','go','simulacros','sand')
  hooks.homeMore=()=>item('Zap','Reto de cálculo','Cinco problemas nuevos, con solución paso a paso','lab','','sky')
+ hooks.application=t=>{
+  const task=D.applications[t]
+  return `<section class="card twist"><div class="eyebrow mb8 inline-flex">${ic('Shuffle',17)} Cambia una condición</div>
+  <h3>${esc(task.prompt)}</h3><details class="mt12"><summary>Comprobar mi razonamiento</summary>
+  <p class="mt8">${esc(task.answer)}</p>${ctx.citation(task)}</details></section>`
+ }
  hooks.historyTopic=t=>link('Ver práctica histórica','historyTopic',t,'History')
  actions.historyTopic=t=>{
   const rows=Object.values(D.papers).filter(x=>!x.map).map(h=>{

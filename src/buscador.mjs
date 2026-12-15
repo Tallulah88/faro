@@ -14,7 +14,7 @@ export function buscador(ctx){
   activeIdx=-1
   const q=normal(query).trim()
   if(q.length<2){
-   const recent=topicIds.slice(0,4)
+   const recent=[...new Set([ctx.p.bookmark,...topicIds].filter(Boolean))].slice(0,4)
    return `<p class="dim mb12">Escribe al menos dos letras para buscar en guías, duelos de contraste, memoria exacta, tus notas, tarjetas y fuentes oficiales.</p>
    <div class="eyebrow mb8">Acceso rápido al temario</div>
    <div class="list">${concat(recent,t=>item('BookOpen',topicLabel(t),D.topics[t].scope,'tema',t))}</div>`

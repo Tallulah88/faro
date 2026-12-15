@@ -163,6 +163,22 @@ button.item:hover b,.item:hover>.arr{color:var(--sea)}
 .item .arr{color:var(--muted);margin-left:auto;display:inline-flex;align-items:center;gap:8px}
 .list>.item:last-child{padding-bottom:0}
 .list>.item:first-child{padding-top:0}
+.nav .choose small{margin:0 0 3px;text-transform:uppercase;letter-spacing:.08em;font-size:.67rem;font-weight:700}
+.pack-current{border-radius:16px;border:1px solid var(--line);padding:18px;background:var(--light)}
+.bookmark,.quest,.twist{border-radius:16px;border:1px solid var(--line);background:var(--wash);color:var(--teal)}
+.bookmark{margin:16px 0;padding:13px 18px;gap:8px}
+.bookmark .flex{min-width:0;overflow-wrap:anywhere}
+.quest{margin:0 0 16px;padding:13px 18px}
+.quest.won{background:var(--sand);color:var(--ochre)}
+.quest-track{display:flex;gap:8px;margin:9px 0}
+.quest-track span{display:grid;place-items:center;min-height:25px;flex:1;background:var(--card);border-radius:9px;font-weight:700;font-size:.79rem}
+.quest-track .hit{background:var(--deep);color:#fff}
+.quest-track .miss{background:var(--card);color:var(--red)}
+.twist .eyebrow{color:var(--teal)}
+.twist summary{color:var(--teal);font-weight:700}
+.twist details[open]{background:var(--card);padding:14px;border-radius:12px;color:var(--ink)}
+.action-card[data-x=short]{background:linear-gradient(120deg,var(--sand),var(--card));border-color:var(--orange)}
+.action-card[data-x=short] .ico{background:var(--card)}
 .action-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:12px}
 .action-card .link{margin-top:auto}
 button.action-card:hover{border-color:var(--sea);box-shadow:0 6px 24px #0e4b4810}
@@ -293,7 +309,7 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .navlink{font-size:.69rem}
 .choicesheet{grid-template-columns:repeat(7,1fr)}
 .studycard{padding:16px;margin-top:12px}
-.studyhead{padding-bottom:11px}
+.studyhead{padding-bottom:11px;gap:6px}.studyhead .btn.small{padding:7px 10px}.studyhead .grow{min-width:54px}.quest{padding:11px 13px}.quest .small{font-size:.8rem}
 .studyhead .brand span{display:none}
 .stem{font-size:1.06rem}
 .choice{font-size:1rem;gap:10px;padding:12px}

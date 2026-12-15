@@ -7,7 +7,11 @@ function defaults(){
  return {settings:{route:'0',goalT:55,goalP:14,shownDeadline:true},archive:{},lab:{}}
 }
 function boost(topic,p){
- return topic.block==='2'?0.12:topic.block===p.settings.route?0.10:0
+ return (topic.block==='2'?0.12:topic.block===p.settings.route?0.10:0)+(p.stats['weak'+topic.id]||0)*.07
+}
+function reinforce(q,p){return !!p.stats['weak'+q.t]}
+function afterStudy(p,q,result){
+ if(result.win&&reinforce(q,p))p.stats['weak'+q.t]--
 }
 function plan({data,p,s,day,avail,wait,days,work,sample,touched,topicKeys,cap}){
  const practical=p.history.filter(h=>h.scores[h.route])
@@ -44,4 +48,4 @@ function upgrade(p,changed){
   }
  }
 }
-export const rules={defaults,upgrade,boost,plan,grouped:q=>q.k==='p',validate,activate:initArchive}
+export const rules={defaults,upgrade,boost,reinforce,afterStudy,plan,grouped:q=>q.k==='p',validate,activate:initArchive}

@@ -1,6 +1,8 @@
 # Faro · Plataforma de preparación de oposiciones
 
-**Versión 1.1.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Qué se revisó y qué significan los resultados](docs/revision-1.1.md).
+**Versión 1.2.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
+
+Desde **Mi oposición** puedes consultar el programa activo. Las 34 guías de TAI incluyen un caso «Cambia una condición». Intenta resolverlo antes de desplegar la explicación. Fija una guía para volver desde Hoy, pulsa **P** para pausar la práctica o juega al **Reto de 5**. Para cumplir la meta, acierta al menos cuatro preguntas sin marcar esos aciertos como respuestas al azar. Los simulacros mantienen el reloj en marcha.
 
 Faro guarda el progreso en el navegador. El archivo de estudio funciona sin cuenta y sin conexión. Empieza por el diagnóstico y consulta la propuesta de **Hoy**. La agenda puede reservar unos minutos para recordar datos sin pistas o distinguir conceptos parecidos. Las guías y el cuaderno permiten explicar y revisar tus errores.
 
@@ -22,7 +24,9 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 ## Uso rápido
 
 ### Windows (sin instalación)
-1. Abre `Faro TAI.html` en Microsoft Edge o Chrome.
+Si ya usabas otra versión, descarga primero una copia de tu progreso en **Mi plan**. Al cambiar de archivo o de ubicación, el navegador puede separar los datos y tendrás que restaurar la copia.
+
+1. Abre `Faro.html` en Microsoft Edge o Chrome.
 2. Completa el diagnóstico inicial desde **Hoy**.
 3. Configura tus días y minutos en **Mi plan**. Descarga una copia JSON antes de mover el archivo o cambiar de dispositivo. Un archivo vinculado requiere pulsar **Actualizar** en la misma pestaña.
 4. Si compilas desde el repositorio, `npm run originales` añade los PDF públicos a `dist/Originales INAP`. Comprueba sus huellas y prepara el índice local. Los PDF se conservan fuera de Git.
@@ -31,7 +35,7 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 Si quieres un origen HTTP local estable (evitando que mover el HTML o abrirlo desde una vista previa de Android aísle `localStorage`), ejecuta `Abrir Faro en servidor local.cmd` (requiere Node.js). Para acceder desde Android en una Wi-Fi privada de confianza (HTTP sin cifrar), ejecútalo con `--lan`:
 
 ```powershell
-node soporte/servir.mjs "Faro TAI.html" --lan
+node soporte/servir.mjs "Faro.html" --lan
 ```
 
 El servidor es estrictamente de solo lectura y solo sirve el HTML compilado, el manifiesto web y el icono. Tus respuestas siguen almacenándose en el navegador de cada dispositivo y se trasladan mediante copias JSON.
@@ -45,7 +49,7 @@ Requisitos: Node.js `>= 22.13` y Microsoft Edge (para pruebas visuales y de acce
 
 ```powershell
 npm install
-npm run build       # Compila dist/Faro TAI.html, monitor de fuentes y servidor local
+npm run build       # Compila dist/Faro.html, monitor de fuentes y servidor local
 npm run check:pack  # Valida la estructura, fuentes y cobertura de cada paquete instalado
 npm test            # Ejecuta todas las pruebas unitarias y de contenido
 npm run test:ui     # Ejecuta pruebas de interfaz, núcleo aislado y migración en Edge
@@ -55,8 +59,8 @@ npm run check       # Ejecuta build + test + test:ui + test:a11y
 
 Variables opcionales para pruebas ampliadas:
 * `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
-* `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro TAI.html` para verificar compatibilidad de copias y `localStorage`.
-* `FARO_RECENT` permite contrastar una segunda compilación anterior. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
+* `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro.html` para verificar compatibilidad de copias y `localStorage`.
+* `FARO_RECENT` y `FARO_LAST` permiten contrastar otras dos compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
 * `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
 
 ## Documentación técnica y pedagógica

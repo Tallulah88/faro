@@ -1,6 +1,6 @@
 # Arquitectura de Faro
 
-Faro compila una plataforma de estudio y los programas autorizados en un HTML autónomo. La distribución actual incluye únicamente [TAI, ingreso libre 2026](../paquetes/tai-1188-li-2026/). El nombre del archivo se conserva para facilitar la continuidad del almacenamiento local.
+Faro compila una plataforma de estudio y los programas autorizados en un HTML autónomo. La distribución actual incluye únicamente [TAI, ingreso libre 2026](../paquetes/tai-1188-li-2026/). La entrada común es `Faro.html`. Cada paquete conserva su identificador de almacenamiento. Antes de cambiar de ruta conviene descargar una copia y restaurarla si el navegador separa los archivos. Los pesos de refuerzo y la prioridad tras los fallos de examen se delegan a `boost`, `reinforce` y `afterStudy`. El selector solo muestra los paquetes instalados.
 
 ## Responsabilidades
 
@@ -66,5 +66,5 @@ Checklist para incorporar una nueva oposición en el futuro:
 
 Los paquetes pueden aportar `Empezar.txt` junto al compilador. La compilación copia la guía del paquete predeterminado. Las actualizaciones del contenido se declaran por versión en `editions`. El núcleo vuelve a programar solo los identificadores afectados. Para TAI, `datos/ediciones.json` contiene las listas acumulativas de preguntas y retos. Mantener el índice correcto y el número de alternativas es necesario para reutilizar las hojas guardadas en esta migración. Un cambio incompatible requiere otra transformación explícita.
 
-La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_RECENT` permite incluir otra referencia. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
+La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_RECENT` y `FARO_LAST` permiten incluir dos referencias más. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
 

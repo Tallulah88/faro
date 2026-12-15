@@ -134,10 +134,18 @@ export function compile(){
    drills.push({id,cat,t,src,prompt,answers,hint,why,...(match?{match}:{})})
   })
  }
+ const applications={}
+ lines('aplicaciones.txt',p=>{
+  const [t,src,prompt,answer]=p
+  assert(p.length===4&&topics[t]&&!Object.hasOwn(applications,t),'Caso sin tema único')
+  assert(src.split(' ')[0].split(',').every(key=>refs[key]),'Referencia desconocida en el caso')
+  applications[t]={t,src,prompt,answer}
+ })
+ assert.equal(Object.keys(applications).length,Object.keys(topics).length,'Falta un caso de aplicación')
  const editions=json('ediciones')
  const dIds=new Set(drills.map(x=>x.id))
  for(const e of editions)assert(e.bank.every(id=>memo.has(id))&&e.drills.every(id=>dIds.has(id)),'Revisión editorial sin correspondencia')
- return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,drills,editions,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
+ return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,drills,applications,editions,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
 }
 
 export function monitor(D){

@@ -1,14 +1,12 @@
-FARO 1.1.0   ·   TAI, INGRESO LIBRE 2026
+FARO 1.2.0   ·   TAI, INGRESO LIBRE 2026
 Edición del 15 de diciembre de 2026   ·   Herramienta independiente
 
 ABRIR Y EMPEZAR
-Si recibiste un ZIP, extrae primero su contenido. Abre «Faro TAI.html» en
+Si recibiste un ZIP, extrae primero su contenido. Abre «Faro.html» en
 Microsoft Edge o Chrome. Para estudiar no necesitas instalar nada ni conectarte.
 
-Si ya usabas Faro, sigue abriendo el mismo archivo con el mismo perfil del
-navegador. Si la edición anterior está abierta, descarga una copia desde
-«Mi plan», cierra esa pestaña y abre esta versión. Los perfiles anteriores son
-compatibles. Conserva tus copias cuando muevas el programa o cambies de equipo.
+Si ya usabas Faro, descarga primero una copia de tu perfil. Si al abrir el nuevo
+archivo no ves tu progreso, ve a «Mi plan» y pulsa «Importar copia». Los perfiles anteriores son compatibles. Conserva tus copias cuando muevas el programa o cambies de equipo.
 
 PRIMERA SESIÓN
 1. En «Hoy», haz el diagnóstico de 12 preguntas sin consultar las guías.
@@ -17,7 +15,9 @@ PRIMERA SESIÓN
    Prueba ambos supuestos si aún no has decidido. La fecha objetivo es personal.
 3. En «Temario», abre una guía sugerida. Lee una sección, ocúltala con «Lectura
    activa», explica la regla sin mirar y contrasta lo que te ha faltado.
-4. Anota en el «Cuaderno» por qué fallaste y qué dato cambiaría la solución.
+4. Resuelve el caso «Cambia una condición» al final de la síntesis. Explica
+   la solución antes de desplegarla. Usa el marcapáginas para volver a la guía.
+5. Anota en el «Cuaderno» por qué fallaste y qué dato cambiaría la solución.
    Al día siguiente, abre «Hoy». La agenda organiza repasos y material nuevo.
    Si te propone un refuerzo corto, ya está incluido en el tiempo previsto.
 
@@ -63,7 +63,7 @@ DATOS Y DISPOSITIVOS
   Para Android, en una red privada de confianza, ejecuta desde esta carpeta
   en PowerShell el siguiente comando y abre en el móvil la dirección indicada.
 
-  node soporte/servir.mjs "Faro TAI.html" --lan
+  node soporte/servir.mjs "Faro.html" --lan
 
   El acceso por red usa HTTP. Detén el servidor con Ctrl+C al terminar.
   Para pasar tu progreso al móvil, lleva el JSON por un medio privado.

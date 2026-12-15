@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 import {mkdirSync} from 'node:fs'
 import {content} from '../scripts/datos.mjs'
 import assert from 'node:assert/strict'
-export const D=content(),file=pathToFileURL(resolve(process.env.FARO_HTML||'dist/Faro TAI.html')).href
+export const D=content(),file=pathToFileURL(resolve(process.env.FARO_HTML||'dist/Faro.html')).href
 export const launch=()=>chromium.launch({channel:process.env.FARO_BROWSER||'msedge',headless:true})
 export async function windowTest(browser,width=1366,height=850,options={}){
  const context=await browser.newContext({viewport:{width,height},locale:'es-ES',timezoneId:'Europe/Madrid',...(width<500?{isMobile:true,hasTouch:true}:{}),...options})

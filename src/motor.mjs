@@ -106,7 +106,7 @@ export function priorityTopics(data,p,random=Math.random){
    const exposure=s.n+s.official-(s.excluded||0)
    const eligible=exposure
    const boost=data.rules?.boost?.(t,p)??0
-   const score=1-r+0.38/Math.sqrt(1+eligible)+boost+(p.stats['weak'+t.id]||0)*0.07+random()*.045
+   const score=1-r+0.38/Math.sqrt(1+eligible)+boost+random()*.045
    return {id:t.id,score,exposure,r}
  }).sort((a,b)=>b.score-a.score)
 }
@@ -129,7 +129,7 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
   const m=p.seen[q.id],mark=p.marks[q.id]
   if(mark?.paused||topic&&q.t!==topic||block&&data.topics[q.t].block!==block||kind&&q.k!==kind)continue
   if(q.hold&&!m&&!p.exposed?.[q.id])continue
-  if(type==='errors'&&!m?.open||type==='urgent'&&(!m?.open||!m?.urgent)||type==='unseen'&&(m||p.exposed?.[q.id]||q.hold)||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
+  if(type==='errors'&&!m?.open||type==='urgent'&&(!m?.open||!m?.urgent)||type==='unseen'&&(m||p.exposed?.[q.id]||q.hold)||type==='stars'&&!mark?.star||type==='recent'&&!data.rules?.reinforce?.(q,p))continue
   if(type==='due'&&(!m||m.due>day))continue
   if(type==='diagnostic'&&(m||p.exposed?.[q.id]||q.hold||!(data.rules?.diagnostic?.(q)??q.k==='q')))continue
   if(!m&&kind!==q.k&&data.rules?.grouped?.(q))continue

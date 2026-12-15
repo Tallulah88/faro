@@ -23,11 +23,29 @@ export function estudio(ctx){
   if(ctx.liveSession&&ctx.p.run&&ctx.p.run.answers.length===ctx.p.run.i)ctx.p.run.elapsed+=Math.max(0,Date.now()-ctx.sessionAt)
   ctx.liveSession=null
  }
- function startSet(opts,name){
+ function challenge(r,done=false){
+  if(!r.challenge)return ''
+  const n=r.ids.length,goal=Math.ceil(n*.8),score=r.answers.filter(a=>a.win&&a.conf>0).length
+  const complete=r.answers.length===n,won=complete&&score>=goal
+  const title=done?(won?'¡Reto conseguido!':complete?'Reto completado':'Ronda parcial'):'Reto de '+n
+  return `<section class="quest ${won?'won':''}"><div class="between wrap"><b class="inline-flex">${ic(won?'Trophy':'Target')} ${title}</b><span class="small">${score} / ${n} · Meta ${goal}</span></div>
+  <div class="quest-track" aria-hidden="true">${concat(r.ids,(_,i)=>{
+   const a=r.answers[i],hit=a?.win&&a.conf>0
+   return `<span class="${hit?'hit':a?'miss':''}">${hit?ic('Check',18):a?ic('Repeat2',15):i+1}</span>`
+  })}</div>
+  <p class="small">${done?(won?'Meta alcanzada. Vuelve otro día para comprobar cuánto se mantiene.':'Conservas tus avances. Explica una de las preguntas que te hizo dudar.'):'Suma un punto por acierto sin marcar «Al azar». Las dudas también cuentan. Sin reloj.'}</p></section>`
+ }
+ actions.pauseStudy=()=>{
+  if(ctx.page!=='study'||ctx.p.exam)return
+  stopMeasure();save()
+  dialog('Práctica en pausa',`<p>Tu tiempo de práctica está detenido. Vuelve cuando quieras.</p><div class="row mt">${btn('Reanudar','close','','main','Play')}${btn('Guardar y salir','quitRun','','','Save')}</div>`)
+ }
+ function startSet(opts,name,quick=false){
   if(ctx.p.exam)return dialog('Hay un examen en curso',continueExam())
   const list=makeQueue(allData(),ctx.p,opts)
   if(!list.length)return dialog('Sin actividades disponibles',`<p>${opts.type==='due'?'Ya has atendido los repasos de esta selección.':opts.type==='daily'?'No quedan preguntas nuevas ni vencidas. Puedes elegir otro tema o crear una sesión a medida.':'No se encontraron elementos activos. Revisa los filtros y las preguntas pausadas en el cuaderno.'}</p><div class="row mt">${btn('Ir a práctica','go','practica','main')}</div>`)
   ctx.runDraft=buildRun(list,name)
+  if(quick)ctx.runDraft.challenge=true
   if(ctx.p.run)return confirmBox('¿Cambiar de sesión?','Los resultados ya corregidos se conservan. Se sustituirán las preguntas que quedaban de «'+ctx.p.run.name+'».','Cambiar sesión','launchRun')
   actions.launchRun()
  }
@@ -42,7 +60,7 @@ export function estudio(ctx){
   }
   if(type==='diagnostic'&&ctx.page==='hoy'&&!ctx.p.run&&weekPlan(allData(),ctx.p).rows[0].kind==='diagnostic')return actions.weekStart(dayOf())
   const config={
-   diagnostic:[{type,count:cfg.diagnostic??12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Hasta cinco actividades'],
+   diagnostic:[{type,count:cfg.diagnostic??12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Ronda breve'],
    due:[{type,count:25},'Repasos pendientes'],errors:[{type,count:15},'Recuperación de fallos'],stars:[{type,count:18},'Guardadas'],
    topic:[{type,topic:t,kind:'q',count:20},t?'Test · '+topicLabel(t):'Test'],flash:[{type:'topic',topic:t,kind:'f',count:10},t?'Tarjetas · '+topicLabel(t):'Recuerdo libre'],
    block:[{type:'custom',block:t,count:15,kind:'q'},'Test · Bloque '+roman[+t-1]],dueTopic:[{type:'due',topic:t,count:20},'Repaso del tema'],
@@ -50,7 +68,7 @@ export function estudio(ctx){
    urgent:[{type:'urgent',count:15},'Errores con alta confianza'],
    unseen:[{type:'unseen',count:15,kind:'q'},'Preguntas inéditas']
   }
-  const [opts,name]=config[type];startSet(opts,name)
+  const [opts,name]=config[type];startSet(opts,name,type==='short')
  }
  const actionCard=(name,caption,icon,fn,x='',c='',label='Empezar')=>`<button class="card action-card" ${act(fn,x)}>${deco(icon,c)}<h3>${esc(name)}</h3><span class="hint">${esc(caption)}</span><span class="link">${esc(label)} ${ic('ArrowRight',17)}</span></button>`
  views.practica=()=>{
@@ -66,14 +84,14 @@ export function estudio(ctx){
   ${slot('challenge')}
   ${actionCard('Mis errores',pending()?pending()+' actividades para volver a intentar.':'Aquí se reunirán los fallos para practicarlos de nuevo.','NotebookPen',pending()?'start':'go',pending()?'errors':'cuaderno','sand',pending()?'Corregir':'Ver cuaderno')}
   ${slot('examPractice')}
-  ${actionCard('Sesión breve','Hasta cinco actividades según tu avance.','Coffee','start','short','sky','Práctica breve')}
+  ${actionCard('Reto de 5','Intenta acertar cuatro sin marcar al azar. Preguntas de tu plan, sin reloj.','Trophy','start','short','sand','Jugar una ronda')}
   ${urgentCount?actionCard('Errores con alta confianza',urgentCount+' '+(urgentCount===1?'error cometido':'errores cometidos')+' al marcar «Lo sé». Comprueba qué regla confundiste.','CircleAlert','start','urgent','rose','Corregir ahora'):actionCard('Explorar inéditas',unseenCount?unseenCount+' preguntas de test aún sin explorar del banco activo.':'Ya has explorado todas las preguntas de test activas.','Compass',unseenCount?'start':'filterCustom',unseenCount?'unseen':'','',unseenCount?'Probar nuevas':'Elegir filtro')}
   </div>
   <section class="card" id="custom">${sectionHead('Práctica a medida')}
   <form id="personalizar" class="stack g16"><div class="split g16">
   ${select('scope','Contenido',{'all':'Todo el temario',...Object.fromEntries(Object.entries(blocks()).map(([k,v])=>['b'+k,v])),...Object.fromEntries(topicIds.map(k=>['t'+k,topicLabel(k)]))},'all')}
   ${select('kind','Formato',{q:'Preguntas de test',f:'Tarjetas de recuerdo',both:'Combinar test y tarjetas'},'q')}
-  ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',unseen:'Solo preguntas inéditas',due:'Solo vencidas',errors:'Solo fallos abiertos',urgent:'Fallos con alta confianza',stars:'Guardadas',recent:'Temas a reforzar tras exámenes'},'custom')}
+  ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',unseen:'Solo preguntas inéditas',due:'Solo vencidas',errors:'Solo fallos abiertos',urgent:'Fallos con alta confianza',stars:'Guardadas',...(D.rules.reinforce?{recent:'Temas a reforzar tras las pruebas'}:{})},'custom')}
   ${select('count','Máximo de preguntas',{5:'5 preguntas',10:'10 preguntas',15:'15 preguntas',20:'20 preguntas',30:'30 preguntas',50:'50 preguntas'},10)}</div>
   <div class="row">${submit('Crear sesión','Play')}<span class="hint grow">Si hay menos actividades disponibles se usará la selección completa. ${D.bank.some(q=>q.hold)?'Conservamos una parte inédita para simulacros.':''}</span></div></form></section>`
  }
@@ -138,8 +156,8 @@ export function estudio(ctx){
    const cls=ans?(ans.win?'pip-ok':'pip-bad'):idx===r.i?'pip-now':''
    return `<span class="pip ${cls}"></span>`
   })}</div>`
-  return `<div class="studyhead">${identity()}<span class="small grow">${esc(r.name)}</span>${btn('Guardar y salir','quitRun','','small','Pause')}</div>
-  <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${pips}
+  return `<div class="studyhead">${identity()}<span class="small grow">${esc(r.name)}</span>${btn('Pausa','pauseStudy','','small','Pause')}${btn('Guardar y salir','quitRun','','small','Save')}</div>
+  ${challenge(r)}<div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${r.challenge?'':pips}
   <article class="card studycard"><div class="between wrap mb">${tag(topicLabel(q.t),'tint')}${markTools(q)}</div>
   ${r.updated||a?.previous||ctx.p.seen[q.id]?.revised?'<div class="note sand mb12">Actividad revisada. El texto y las opciones actuales pueden diferir de los que viste. El historial anterior se conserva.</div>':''}
   ${contextFor(q)}<h1 class="stem mt12 mb">${esc(q.q)}</h1>
@@ -163,7 +181,7 @@ export function estudio(ctx){
   stopMeasure()
   const q=ctx.qBy[r.ids[r.i]]
   const v=record(ctx.p,q,value,conf,r.elapsed)
-  if(v.win&&ctx.p.stats['weak'+q.t])ctx.p.stats['weak'+q.t]--
+  D.rules.afterStudy?.(ctx.p,q,v)
   r.answers.push({...v,id:q.id,conf,ans:value,ms:r.elapsed})
   save();render()
   get('feedback')?.focus({preventScroll:true})
@@ -199,14 +217,15 @@ export function estudio(ctx){
   const brief=remainingBrief(ctx.p,ctx.p.brief,dayOf())
   const breakNote=(sessionMs>=1200000||dayMs>=1500000)?`<div class="note sky mt12"><b>Microdescanso recomendado</b><p class="small mt8">Llevas ${itime(Math.max(sessionMs,dayMs))} de trabajo activo hoy. Si lo necesitas, haz una pausa breve antes de empezar otra tanda.</p></div>`:''
   return `<div class="studyhead">${identity()}${btn('Volver a Hoy','go','hoy','','House')}</div>
-  <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
+  <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n&&a.every(v=>v.conf>0)?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
   <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(sessionMs),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
   <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
+  ${challenge(r,true)}
   ${breakNote}
   ${brief?`<section class="note sky mt"><h2>${ctx.briefName(brief)}</h2><p class="mt8">Tu última tarea de agenda · ${ctx.briefDetails(brief)}. Ya está incluida en el tiempo previsto.</p><div class="row mt12">${btn('Hacer el refuerzo','startBrief','','main','Play')}${link('Dejar para luego','go','hoy')}</div></section>`:''}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
   <div class="row mt12">${btn('Abrir guía','tema',next,brief?'':'main','BookOpen')}${brief?'':ctx.topicDuelLink?.(next)||ctx.topicDrillLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
-  ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${v.previous?'Versión revisada · ':''}${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
+  ${a.some(v=>!v.win||v.conf===0)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win||v.conf===0),v=>`<details class="reviewrow"><summary>${v.previous?'Versión revisada · ':''}${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
   </div>`
  }
  Object.assign(ctx,{
