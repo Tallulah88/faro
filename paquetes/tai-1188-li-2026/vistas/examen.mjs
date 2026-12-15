@@ -98,13 +98,13 @@ export function examen(ctx){
  actions.compare=()=>dialog('Elige un único supuesto',routePanel(ctx.p.exam),true)
  actions.route=k=>{
   const e=ctx.p.exam
-  if(e.route&&e.route!==k&&(answerCount(e,e.route)||flaggedCount(e,e.route)))return confirmBox('¿Cambiar de supuesto?','Se perderán las respuestas y señales del supuesto anterior. La teoría se mantiene.','Cambiar','setRoute',k,'',true)
+  if(e.route&&e.route!==k&&(answerCount(e,e.route)||flaggedCount(e,e.route)||e.parts[e.route].some(it=>it.strikes?.length)))return confirmBox('¿Cambiar de supuesto?','Se perderán las respuestas y señales del supuesto anterior. La teoría se mantiene.','Cambiar','setRoute',k,'',true)
   actions.setRoute(k)
  }
  actions.setRoute=k=>{
   const e=ctx.p.exam
   examTime(e)
-  if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={}}
+  if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={};for(const it of e.parts[e.route])delete it.strikes}
   e.route=k;e.side=k;e.pos=0;ctx.filters.sheet='all';close();save();render(true)
  }
  actions.sheetFilter=v=>{ctx.filters.sheet=v;render()}
@@ -142,7 +142,7 @@ export function examen(ctx){
   <div class="row mt12">${external(ctx.localBook?.id===e.paper?'Ver PDF local':'Ver PDF del INAP',url+'#page='+pg,'btn')}${ctx.localBook?.id===e.paper?(desk.matches?link('Mostrar visor','embed','on','BookOpen'):''):link('Usar copia local','addBook','','Paperclip')}</div>`}</div>
   <div class="row mt mb">${concat([...letters.slice(0,4)],(x,j)=>`<button class="option ans ${chosen===j?'active':''}" ${act('examPick',j)} aria-pressed="${chosen===j}">${x}</button>`)}</div>
   ${tick('autoNext','Avanzar tras marcar una letra',e.autoNext)}`:
-  `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,chosen,false,'examPick')}`}
+  `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,chosen,false,'examPick',it.strikes)}`}
   <div class="row mt12">${link('Dejar en blanco','emptyExam','','Eraser')}<span class="dim">${chosen<0?'Sin marcar':'Marcada la '+letters[chosen]}</span></div>
   <div class="between mt wrap">${btn('Anterior','examStep','-1','','ChevronLeft','',i===0)}${i<n-1?btn('Siguiente','examStep','1','main','ArrowRight'):k==='T'?btn(e.route?'Ir al supuesto':'Elegir supuesto',e.route?'examSide':'compare',e.route,'main','ArrowRight'):btn('Revisar entrega','sendExam','','main','ListChecks')}</div>
   </section>`
@@ -166,12 +166,19 @@ export function examen(ctx){
  actions.jump=i=>{const e=ctx.p.exam;e.pos=+i;save();render(true)}
  actions.examStep=delta=>{const e=ctx.p.exam;actions.jump(Math.max(0,Math.min(e.pos+Number(delta),e.parts[e.side].length-1)))}
  actions.emptyExam=()=>{const e=ctx.p.exam;e.answers[e.side][e.pos]=-1;save();render()}
+ ctx.hooks.strikeChoice=(id,idx)=>{
+  const e=ctx.p.exam
+  if(ctx.page!=='exam'||!e||e.paper)return
+  const entry=e.parts[e.side][e.pos]
+  if(entry.id===id)return {entry,clear:()=>{
+   if(e.answers[e.side][e.pos]===idx)e.answers[e.side][e.pos]=-1
+  }}
+ }
  actions.examPick=i=>{
   const idx=+i
   if(!Number.isInteger(idx)||idx<0||idx>=4)return
   const e=ctx.p.exam,a=e.answers[e.side]
-  const curId=e.parts[e.side][e.pos]?.id
-  if(curId)ctx.struck?.get('exam:'+curId)?.delete(idx)
+  ctx.restoreChoice(e.parts[e.side][e.pos],idx)
   a[e.pos]=a[e.pos]===idx?-1:idx
   if(e.autoNext&&a[e.pos]>=0&&e.pos<a.length-1)return actions.examStep(1)
   save();render()

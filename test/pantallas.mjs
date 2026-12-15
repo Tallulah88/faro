@@ -24,6 +24,9 @@ async function diagnostic(width){
     await hit('conf',2)
     await loc('[data-do=strike]').nth(pos===0?1:0).click()
     assert.equal(await loc('.choice.eliminated').count(),1)
+    await reload();await hit('go','study')
+    assert.equal(await loc('.choice.eliminated').count(),1)
+    assert.deepEqual((await state()).run.strikes,[pos===0?1:0])
     await snap('pregunta')
    }
    if(i===1){
@@ -232,9 +235,14 @@ async function simulation(width){
  const initial=(await state()).exam
  assert.equal(initial.end-initial.start,7200000)
  await check('examen completo');await snap('simulacro')
+ await hit('examPick',3)
  await loc('[data-do=strike]').nth(3).click()
+ assert.equal((await state()).exam.answers.T[0],-1)
+ await reload();await hit('go','exam')
  assert.equal(await loc('.choice.eliminated').count(),1)
- await loc('[data-do=strike]').nth(3).click()
+ await hit('examPick',3)
+ assert.equal((await state()).exam.answers.T[0],3)
+ await hit('emptyExam')
  assert.equal(await loc('.choice.eliminated').count(),0)
  await p.keyboard.press('Control+k')
  assert.equal(await loc('#modal[open]').count(),0)

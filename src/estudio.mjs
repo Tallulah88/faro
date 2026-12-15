@@ -11,7 +11,6 @@ export function estudio(ctx){
  }=ctx
  ctx.runDraft=null
  ctx.lastRun=null
- ctx.struck=new Map()
  const kinds={q:'Test',f:'Recuerdo libre',p:'Supuesto'}
  const confLabels=['Al azar','Con dudas','Lo sé']
  const causes=['Concepto','Leí mal','Confundí opciones','Cálculo','Falta de tiempo','Norma o versión']
@@ -80,25 +79,30 @@ export function estudio(ctx){
  }
  actions.filterCustom=()=>{$('#custom select').focus();$('#custom').scrollIntoView({block:'center'})}
  forms.personalizar=f=>startSet({type:f.filter,block:f.scope.startsWith('b')?f.scope.slice(1):'',topic:f.scope.startsWith('t')?f.scope.slice(1):'',kind:f.kind==='both'?'':f.kind,count:Number(f.count)},'Práctica a medida')
- function strikeSet(qid){
-  const key=ctx.page+':'+qid
-  let set=ctx.struck.get(key)
-  if(!set){set=new Set();ctx.struck.set(key,set)}
-  return set
+ function restoreChoice(entry,index){
+  if(!entry?.strikes)return
+  entry.strikes=entry.strikes.filter(x=>x!==index)
+  if(!entry.strikes.length)delete entry.strikes
  }
+ // Cada descarte pertenece a una posición de esta sesión y a su propio orden.
  actions.strike=(pos,qid)=>{
-  const idx=+pos,set=strikeSet(qid)
-  if(set.has(idx))set.delete(idx)
+  const idx=+pos,r=ctx.p.run,question=ctx.qBy[qid]
+  if(!question||!Number.isInteger(idx)||idx<0||idx>=question.a.length||question.k==='f')return
+  const current=ctx.page==='study'?
+   r&&!r.answers[r.i]&&r.ids[r.i]===qid&&{entry:r,clear:()=>{if(r.choice===idx)r.choice=null}}:
+   ctx.hooks.strikeChoice?.(qid,idx)
+  if(!current)return
+  const {entry,clear}=current
+  if(entry.strikes?.includes(idx))restoreChoice(entry,idx)
   else{
-   set.add(idx)
-   if(ctx.page==='study'&&ctx.p.run&&!ctx.p.run.answers[ctx.p.run.i]&&ctx.p.run.choice===idx){ctx.p.run.choice=null;save()}
+   clear()
+   ;(entry.strikes??=[]).push(idx)
   }
-  render()
+  save();render()
  }
- function choices(q,order,choice,feedback,fn){
-  const struck=feedback?null:ctx.struck.get(ctx.page+':'+q.id)
+ function choices(q,order,choice,feedback,fn,strikes){
   return `<div class="stack tight" role="group" aria-label="Opciones de respuesta">${concat(order,(idx,pos)=>{
-   const checked=choice===pos,correct=feedback&&idx===0,fail=feedback&&checked&&idx!==0,elim=!!struck?.has(pos)
+   const checked=choice===pos,correct=feedback&&idx===0,fail=feedback&&checked&&idx!==0,elim=!feedback&&!!strikes?.includes(pos)
    return `<div class="choice-row"><button ${act(fn,pos)} class="choice ${correct?'ok':fail?'fail':checked?'chosen':''} ${elim?'eliminated':''}" aria-pressed="${checked}" ${feedback?'disabled':''}><span class="letter">${letters[pos]}</span><span class="grow">${esc(q.a[idx])}</span>${correct?ic('CircleCheck',22):fail?ic('CircleX',22):''}</button>${!feedback?`<button class="strike-btn ${elim?'active':''}" ${act('strike',pos,q.id)} aria-pressed="${elim}" aria-label="${elim?'Restaurar':'Descartar'} opción ${letters[pos]}" title="${elim?'Restaurar':'Descartar'} opción ${letters[pos]}">${ic(elim?'Undo2':'EyeOff',17)}</button>`:''}</div>`
   })}</div>`
  }
@@ -138,7 +142,7 @@ export function estudio(ctx){
   <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${pips}
   <article class="card studycard"><div class="between wrap mb">${tag(topicLabel(q.t),'tint')}${markTools(q)}</div>
   ${contextFor(q)}<h1 class="stem mt12 mb">${esc(q.q)}</h1>
-  ${flash?(!a?(!r.revealed?`<p class="hint mb">Intenta explicarlo sin mirar. Después comprueba si has recordado todos los elementos importantes.</p>${btn('Ver respuesta','flip','','main','Eye')}`:`<div class="note tint pre">${esc(q.a[0])}</div><h3 class="mt mb12">¿Qué recordaste antes de mirar?</h3><div class="row">${btn('Me faltó la idea','rate','0','','Repeat2')}${btn('Lo esencial','rate','1','soft')}${btn('Todo con claridad','rate','2','main','Check')}</div>`):''):reveal?choices(q,r.orders[r.i],r.choice,a,'choose'):`<div class="note mb">Piensa primero en la solución y después contrástala con las opciones.</div>${btn('Mostrar opciones','expand','','main','Eye')}`}
+  ${flash?(!a?(!r.revealed?`<p class="hint mb">Intenta explicarlo sin mirar. Después comprueba si has recordado todos los elementos importantes.</p>${btn('Ver respuesta','flip','','main','Eye')}`:`<div class="note tint pre">${esc(q.a[0])}</div><h3 class="mt mb12">¿Qué recordaste antes de mirar?</h3><div class="row">${btn('Me faltó la idea','rate','0','','Repeat2')}${btn('Lo esencial','rate','1','soft')}${btn('Todo con claridad','rate','2','main','Check')}</div>`):''):reveal?choices(q,r.orders[r.i],r.choice,a,'choose',r.strikes):`<div class="note mb">Piensa primero en la solución y después contrástala con las opciones.</div>${btn('Mostrar opciones','expand','','main','Eye')}`}
   ${a?correction(q,r,a):''}
   ${!a&&reveal?`<div class="mt"><div class="row"><b class="small">Confianza</b>${concat(confLabels,(c,i)=>chip(c,'conf',i,r.conf===i))}</div>
   <div class="between wrap mt">${link('Dejar en blanco','blank','','ChevronRight')}${btn('Comprobar','answer','','main large','Check','',r.choice===null)}</div></div>`:''}
@@ -147,7 +151,7 @@ export function estudio(ctx){
   <div class="between wrap mt"><span class="dim desktop">${flash?'Espacio mostrar · 1–3 valorar · ? atajos':'1–'+q.a.length+' o A–'+letters[q.a.length-1]+' elegir · ←/→ confianza · Intro continuar · ? atajos'}</span><div class="row">${link('Atajos','shortcuts','','Keyboard')}${link('Finalizar ahora','endRun','','CircleStop')}</div></div>`
  }
  function rerun(){save();render()}
- actions.choose=pos=>{const r=ctx.p.run;if(!r.answers[r.i]&&Number.isInteger(+pos)&&+pos>=0&&+pos<r.orders[r.i].length){ctx.struck.get('study:'+r.ids[r.i])?.delete(+pos);r.choice=r.choice===+pos?null:+pos;rerun()}}
+ actions.choose=pos=>{const r=ctx.p.run;if(!r.answers[r.i]&&Number.isInteger(+pos)&&+pos>=0&&+pos<r.orders[r.i].length){restoreChoice(r,+pos);r.choice=r.choice===+pos?null:+pos;rerun()}}
  actions.conf=i=>{ctx.p.run.conf=+i;rerun()}
  actions.expand=()=>{ctx.p.run.expanded=true;rerun()}
  actions.flip=()=>{ctx.p.run.revealed=true;rerun()}
@@ -170,7 +174,7 @@ export function estudio(ctx){
  actions.next=()=>{
   const r=ctx.p.run
   if(!r?.answers[r.i])return
-  ctx.struck.delete('study:'+r.ids[r.i])
+  delete r.strikes
   if(r.i===r.ids.length-1)return finishRun()
   r.i++;r.conf=1;r.choice=null;r.expanded=false;r.revealed=false;r.elapsed=0
   save();render(true)
@@ -205,7 +209,7 @@ export function estudio(ctx){
   </div>`
  }
  Object.assign(ctx,{
-  actionCard,causeView,choices,confLabels,markTools,startMeasure,
+  actionCard,causeView,choices,confLabels,markTools,restoreChoice,startMeasure,
   stopMeasure
  })
 }

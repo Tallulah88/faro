@@ -94,3 +94,36 @@ test('Los reintentos de una descarga incompleta quedan aislados. Un PDF inestabl
  assert.equal((await inspect(src,()=>files.shift())).result,'error')
  assert.equal((await inspect(src,()=>pdf('b'))).result,'cambio')
 })
+
+
+test('Una copia con notas ajenas, contadores imposibles o resultados distintos de su hoja no se acepta',()=>{
+ const db=setup()
+ for(const edit of [
+  p=>p.mistakes.ajena='Concepto',p=>p.notes.fantasma='X',p=>p.read.t11=true,p=>p.check.ips=1,
+  p=>p.run.revealed='false',p=>p.run.strikes=[0],p=>p.run.answers[0].eligible=3,
+  p=>p.seen.mine12.urgent='no',p=>p.seen.mine12.hits=1,p=>p.seen.mine12.repairs=1,
+  p=>p.daily[20800].remembered=30,p=>p.daily[20800].right[2]=1,p=>p.topics[17].fc=500,
+  p=>p.exam.parts[3][0].strikes=[2,2],p=>p.exam.autoNext='sí',p=>p.exam.end=p.exam.start-1,
+  p=>p.log[0].answers.T[0]=0,p=>p.log[0].spent++,p=>p.history[0].paper='25B',
+  p=>p.history[0].scores={},p=>p.history[0].scores.bogus=p.history[0].scores.T,
+  p=>Object.assign(p.history[0].scores.T,{right:1,blank:79,raw:1}),
+  p=>p.history[0].route='3',p=>p.history[0].time={T:1,3:1},
+  p=>p.audit={when:'2026-02-31T12:00:00Z',items:D.watched.map(id=>({id,result:'igual'}))}
+ ]){
+  const copy=structuredClone(db);edit(copy.users[0].state)
+  assert.throws(()=>parseBackup(D,JSON.stringify(copy)),String(edit))
+ }
+})
+test('Las respuestas oficiales se cotejan con la plantilla y las reservas y la revisión es estable tras 20 hojas',()=>{
+ const db=initDB(D),p=db.users[0].state
+ for(let i=0;i<22;i++){
+  const e=examSet(D,p,{paper:i%2?'24A':'22A',route:i%3?'3':''})
+  e.answers.T.fill(2)
+  applyExam(D,p,e,20800+i,5000)
+ }
+ assert.equal(p.log.length,20)
+ assert.deepEqual(parseBackup(D,JSON.stringify(db)),db)
+ const h=p.history.at(-1)
+ h.scores.T.n=-1
+ assert.throws(()=>parseBackup(D,JSON.stringify(db)))
+})
