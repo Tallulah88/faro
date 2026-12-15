@@ -4259,5 +4259,61 @@
  "RSTPC": {
   "label": "Cisco · RSTP, roles y convergencia",
   "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9400_cg/configuring_multiple_spanning_tree_protocol.pdf#page=11"
+ },
+ "JPATH": {
+  "label": "Jakarta REST 3.1 · Path",
+  "url": "https://jakarta.ee/specifications/restful-ws/3.1/apidocs/jakarta.ws.rs/jakarta/ws/rs/Path.html"
+ },
+ "JPA31": {
+  "label": "Jakarta Persistence 3.1 · Especificación",
+  "url": "https://jakarta.ee/specifications/persistence/3.1/jakarta-persistence-spec-3.1"
+ },
+ "NTASY": {
+  "label": "Microsoft · Evitar llamadas bloqueantes en ASP.NET Core",
+  "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices"
+ },
+ "MDESC": {
+  "label": "MDN · aria-describedby",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby"
+ },
+ "MCSP": {
+  "label": "MDN · CSP y script-src",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src"
+ },
+ "PGMULTI": {
+  "label": "PostgreSQL · Índices de varias columnas",
+  "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+ },
+ "PGLOCKS": {
+  "label": "PostgreSQL · Bloqueos e interbloqueos",
+  "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+ },
+ "OWSEC": {
+  "label": "OWASP · Gestión de secretos",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+ },
+ "TRNRFC": {
+  "label": "RFC 8656 · TURN",
+  "url": "https://www.rfc-editor.org/rfc/rfc8656.html"
+ },
+ "RAIART": {
+  "label": "Reglamento 2024/1689 · Texto de origen, art. 14",
+  "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2024-81079"
+ },
+ "MOCKS": {
+  "label": "Martin Fowler · Dobles de prueba",
+  "url": "https://martinfowler.com/bliki/TestDouble.html"
+ },
+ "GBIS": {
+  "label": "Git · bisect",
+  "url": "https://git-scm.com/docs/git-bisect.html"
+ },
+ "SKL": {
+  "label": "Scikit-learn · Fugas de información en la evaluación",
+  "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+ },
+ "PYGEN": {
+  "label": "Python · Expresiones generadoras",
+  "url": "https://docs.python.org/es/3/reference/expressions.html"
  }
 }

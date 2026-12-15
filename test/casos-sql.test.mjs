@@ -86,7 +86,12 @@ test('Becas · LEFT JOIN con COALESCE, HAVING, AVG con NULL, NOT EXISTS, ventana
  let sum=0
  for(let i=0;i<arr.length;i++){if(i===2)continue;if(arr[i]>=300)sum+=arr[i]}
  assert.equal(String(sum),solution('p3d-13'))
- assert.equal(values(db,solution('p3d-22')).length,4)
+ const total=[[201,'L1',400,850],[202,'L1',300,850],[204,'L2',500,500],[206,'L1',150,850]]
+ const results=getQ('p3d-22').a.map(s=>values(db,s+' ORDER BY id'))
+ assert.deepEqual(results[0],total)
+ // Datos por id, acumulado y suma global. Las tres consultas son válidas y tienen cuatro filas.
+ assert.deepEqual(results.slice(1).map(rs=>rs.map(r=>r[3])),[[400,300,500,150],[400,700,500,850],[1350,1350,1350,1350]])
+ for(const rs of results.slice(1))assert.notDeepEqual(rs,total)
  assert.equal(30*100/(30+10)+' %',solution('p3d-24'))
  db.close()
 })
@@ -110,7 +115,7 @@ test('Sede electrónica · LEFT JOIN con plazo, HAVING, COUNT con NULL, DISTINCT
  assert.equal(String(values(db,"SELECT COUNT(DISTINCT sede) FROM Registro WHERE estado='RES' AND dias < 10")[0][0]),solution('p3e-21'))
  db.close()
 })
-test('Asistente IA · LEFT JOIN, CTE WITH, ROW_NUMBER, NOT EXISTS, COUNT NULL, HAVING, UTF-8, F1 y Python',()=>{
+test('Asistente IA · LEFT JOIN, CTE WITH, ROW_NUMBER, NOT EXISTS, COALESCE, control de versión, HAVING, UTF-8, F1 y Python',()=>{
  const db=new DatabaseSync(':memory:')
  db.exec(`CREATE TABLE Modelo(id TEXT PRIMARY KEY, version TEXT, umbral REAL);
  CREATE TABLE Prediccion(id INTEGER PRIMARY KEY, modelo TEXT NOT NULL REFERENCES Modelo(id), area TEXT, latencia_ms INTEGER, revisada TEXT, acierto INTEGER);`)
@@ -125,9 +130,24 @@ test('Asistente IA · LEFT JOIN, CTE WITH, ROW_NUMBER, NOT EXISTS, COUNT NULL, H
  assert.equal(values(db,sql('p3f-3')).flat().join(' y '),solution('p3f-3'))
  assert.deepEqual(values(db,sql('p3f-4')),[['M3']])
  assert.equal(solution('p3f-4'),'Solo M3')
- assert.equal(values(db,"SELECT COUNT(*), COUNT(latencia_ms) FROM Prediccion WHERE modelo='M2'")[0].join(' y '),solution('p3f-5'))
- const prec=96/(96+24),f1=(2*96)/(2*96+24+24)
- assert.equal(`${prec*100} % y ${f1*100} %`,solution('p3f-6'))
+ assert.equal(values(db,sql('p3f-5'))[0].join(' y '),solution('p3f-5'))
+ const context=D.cases['3f'].context
+ const [vp,fp,fn]=['VP','FP','FN'].map(name=>Number(context.match(new RegExp(name+' = ([0-9]+)'))[1]))
+ const prec=vp/(vp+fp),rec=vp/(vp+fn),f1=2/(1/prec+1/rec)
+ assert.notEqual(prec,rec)
+ const percent=n=>Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(100*n)+' %'
+ assert.equal(`${percent(prec)} y ${percent(f1)}`,solution('p3f-6'))
+ assert.notEqual(percent(f1),percent((prec+rec)/2))
+ // Simula el predicado de versión tras la primera actualización. No emula aislamiento PostgreSQL.
+ db.exec('ALTER TABLE Prediccion ADD COLUMN version INTEGER NOT NULL DEFAULT 7')
+ const upd=cond=>db.prepare('UPDATE Prediccion SET version=version+1 '+cond).run().changes
+ assert.equal(upd(solution('p3f-10')),1)
+ for(const cond of getQ('p3f-10').a){
+  db.exec('SAVEPOINT probar')
+  assert.equal(upd(cond),Number(cond!==solution('p3f-10')))
+  db.exec('ROLLBACK TO probar; RELEASE probar')
+ }
+ assert.equal(values(db,'SELECT DISTINCT m.id FROM Modelo m JOIN Prediccion p ON p.modelo=m.id ORDER BY m.id').flat().join(' y '),solution('p3f-14'))
  assert.equal(Buffer.byteLength('tramite-año€','utf8')+' bytes',solution('p3f-8'))
  assert.equal(String(Math.floor(Math.log2(1023))+1),solution('p3f-9'))
  assert.equal(String([120,180,240,90,150,300,110].filter(x=>x<=150).length),solution('p3f-12'))
