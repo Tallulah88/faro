@@ -1,10 +1,14 @@
 # Faro · Plataforma de preparación de oposiciones
 
-**Versión 1.3.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
+**Versión 1.4.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Revisión de la versión 1.1](docs/revision-1.1.md).
 
 Desde **Mi oposición** puedes consultar el programa activo. Las 34 guías de TAI incluyen un caso «Cambia una condición». Intenta resolverlo antes de desplegar la explicación. Si te atascas, hay una pista distinta para cada caso. Fija una guía para volver desde Hoy, pulsa **P** para pausar la práctica o juega al **Reto de 5**. Para cumplir la meta, acierta al menos cuatro preguntas sin marcar esos aciertos como respuestas al azar. Los simulacros mantienen el reloj en marcha.
 
-Entra en **Modo foco** para leer cada apartado por separado con letra normal o ampliada. Activa **Lectura activa** antes de entrar para empezar directamente con el texto oculto. Tras la práctica, **Segunda vuelta** recupera los fallos y aciertos al azar. Puedes repetir solo los que quieras sin alterar los resultados ni las fechas de repaso.
+En **Hoy**, cuando no hay una sesión o examen abierto, el **Caso del día** propone una decisión con dos alternativas. Los 34 casos de las guías se alternan por bloques. Tienes una pista opcional, una explicación y un enlace a la fuente. La elección se conserva para consultarla ese día y no puntúa.
+
+**Ctrl+K** busca también en los enunciados de esos casos. Al buscar en las guías puedes saltar al apartado donde aparece la coincidencia. El enlace **Temario** de la guía recupera los filtros que usaste al abrirla.
+
+Entra en **Modo foco** para leer cada apartado por separado con letra normal o ampliada. En una guía fijada se recuerda el apartado de lectura hasta que la terminas. Activa **Lectura activa** antes de entrar para empezar directamente con el texto oculto. Tras la práctica, **Segunda vuelta** recupera los fallos y aciertos al azar. Puedes repetir solo los que quieras sin alterar los resultados ni las fechas de repaso.
 
 Faro guarda el progreso en el navegador. El archivo de estudio funciona sin cuenta y sin conexión. Empieza por el diagnóstico y consulta la propuesta de **Hoy**. La agenda puede reservar unos minutos para recordar datos sin pistas o distinguir conceptos parecidos. Las guías y el cuaderno permiten explicar y revisar tus errores.
 
@@ -62,7 +66,7 @@ npm run check       # Ejecuta build + test + test:ui + test:a11y
 Variables opcionales para pruebas ampliadas:
 * `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
 * `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro.html` para verificar compatibilidad de copias y `localStorage`.
-* `FARO_RECENT`, `FARO_LAST` y `FARO_120` permiten contrastar otras tres compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
+* `FARO_RECENT`, `FARO_LAST`, `FARO_120` y `FARO_130` permiten contrastar otras cuatro compilaciones anteriores. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
 * `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
 
 ## Documentación técnica y pedagógica

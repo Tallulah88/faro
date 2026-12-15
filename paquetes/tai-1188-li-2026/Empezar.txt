@@ -1,4 +1,4 @@
-FARO 1.3.0   ·   TAI, INGRESO LIBRE 2026
+FARO 1.4.0   ·   TAI, INGRESO LIBRE 2026
 Edición del 15 de diciembre de 2026   ·   Herramienta independiente
 
 ABRIR Y EMPEZAR
@@ -21,6 +21,13 @@ PRIMERA SESIÓN
 5. Anota en el «Cuaderno» por qué fallaste y qué dato cambiaría la solución.
    Al día siguiente, abre «Hoy». La agenda organiza repasos y material nuevo.
    Si te propone un refuerzo corto, ya está incluido en el tiempo previsto.
+
+En «Hoy», abre el «Caso del día» cuando no tengas una sesión en curso.
+Toma una decisión y contrasta tu respuesta con la explicación y la fuente.
+El caso cambia a diario. Puedes consultarlo de nuevo sin alterar tus repasos.
+
+Si fijas una guía, el «Modo foco» guarda el último apartado de lectura.
+Vuelve desde «Seguir leyendo». Ctrl+K también lleva al apartado encontrado.
 
 Al terminar una práctica, «Segunda vuelta» te permite explicar los fallos
 y aciertos al azar sin ver la solución. Puedes repetir solo lo que te costó.

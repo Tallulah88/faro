@@ -136,10 +136,10 @@ export function compile(){
  }
  const applications={}
  lines('aplicaciones.txt',p=>{
-  const [t,src,prompt,answer,hint]=p
-  assert(p.length===5&&hint?.trim().length>=20&&topics[t]&&!Object.hasOwn(applications,t),'Caso sin tema único')
+  const [t,src,prompt,answer,hint,...options]=p
+  assert(p.length===7&&hint?.trim().length>=20&&topics[t]&&!Object.hasOwn(applications,t),'Caso sin tema único')
   assert(src.split(' ')[0].split(',').every(key=>refs[key]),'Referencia desconocida en el caso')
-  applications[t]={t,src,prompt,answer,hint}
+  applications[t]={t,src,prompt,answer,hint,options}
  })
  assert.equal(Object.keys(applications).length,Object.keys(topics).length,'Falta un caso de aplicación')
  const editions=json('ediciones')

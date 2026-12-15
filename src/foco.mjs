@@ -5,7 +5,7 @@ export function foco(ctx){
  actions.focusGuide=t=>{
   const theme=D.topics[t]
   if(!theme)return
-  open('Modo foco',theme.notes.map(([title,text])=>({topic:topicLabel(t),title,text})),!!ctx.filters.recite)
+  open('Modo foco',theme.notes.map(([title,text])=>({topic:topicLabel(t),title,text})),!!ctx.filters.recite,t)
  }
  actions.focusRetry=()=>{
   const r=ctx.lastRun
@@ -19,13 +19,19 @@ export function foco(ctx){
   })
   open('Segunda vuelta',cards,true)
  }
- function open(name,cards,blind){
+ function open(name,cards,blind,topic){
   if(!cards.length)return
-  deck={name,cards,blind,index:0,retry:[]}
+  const track=!blind&&topic&&ctx.p.bookmark===topic
+  const i=track?cards.findIndex(c=>c.title===ctx.p.bookmarkPart):0
+  deck={name,cards,blind,track,index:Math.max(0,i),retry:[]}
   show(!blind)
  }
  function show(reveal){
   const {name,cards,index,retry}=deck,n=cards.length,c=cards[index]
+  if(deck.track&&ctx.p.bookmarkPart!==c.title&&c.title.length<=300){
+   ctx.p.bookmarkPart=c.title
+   ctx.save()
+  }
   const label=index+1===n?'Terminar':'Siguiente'
   const controls=!reveal?btn('Ver explicación','focusReveal','','main','Eye'):
    (deck.blind?btn('Repetir al final','focusStep','again','','Repeat2'):'')+
@@ -33,6 +39,7 @@ export function foco(ctx){
   dialog(name,`<div class="focus-deck${large?' enlarged':''}">
    <div class="between mb12 wrap"><b class="small">${index+1} de ${n}</b>${ctx.chip('Letra grande','focusSize','',large)}</div>
    ${bar(index+1,n)}
+   ${deck.track?'<p class="dim mt8">El marcapáginas sigue tu lectura.</p>':''}
    <div class="eyebrow mt">${esc(c.topic)}</div>
    ${c.context?`<details class="mt12"><summary>Enunciado del caso</summary><p class="pre mt8">${esc(c.context)}</p></details>`:''}
    <h3 class="mt12 pre" tabindex="-1" id="focusStem">${esc(c.title)}</h3>
@@ -54,6 +61,7 @@ export function foco(ctx){
   if(mode==='again')retry.push(cards[index])
   deck.index=Math.max(0,index+(mode==='back'?-1:1))
   if(deck.index<cards.length)return show(!blind)
+  if(deck.track){delete ctx.p.bookmarkPart;ctx.save()}
   dialog(name,`<div class="note tint"><h3 id="focusFinish" tabindex="-1" class="inline-flex">${ic('CircleCheck')} ${blind?'¡Vuelta completada!':'Lectura terminada'}</h3>
    <p class="mt8">${retry.length?'Puedes volver solo a lo que te costó.':blind?'Deja pasar un tiempo antes de comprobar qué recuerdas.':'Prueba ahora a explicar cada apartado sin mirar.'}</p></div>
    <div class="row mt">${retry.length||!blind?btn(retry.length?'Repetir · '+retry.length:'Recordar sin mirar','focusAgain','','main','Repeat2'):''}${btn('Volver','close','','','ArrowLeft')}</div>

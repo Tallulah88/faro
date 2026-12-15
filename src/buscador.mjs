@@ -17,12 +17,9 @@ export function buscador(ctx){
    const recent=[...new Set([ctx.p.bookmark,...topicIds].filter(Boolean))].slice(0,4)
    return `<p class="dim mb12">Escribe al menos dos letras para buscar en guías, duelos de contraste, memoria exacta, tus notas, tarjetas y fuentes oficiales.</p>
    <div class="eyebrow mb8">Acceso rápido al temario</div>
-   <div class="list">${concat(recent,t=>item('BookOpen',topicLabel(t),D.topics[t].scope,'tema',t))}</div>`
+   <div class="list">${concat(recent,t=>item('BookOpen',topicLabel(t),D.topics[t].scope,'tema',t,'','',t===ctx.p.bookmark?'bookmark':''))}</div>`
   }
-  const topics=topicIds.filter(t=>{
-   const th=D.topics[t]
-   return normal([topicLabel(t),th.scope,...th.notes.flat()].join(' ')).includes(q)
-  }).slice(0,6)
+  const topics=topicIds.map(t=>[t,ctx.guideMatch(t,q)]).filter(([,section])=>section!==null).slice(0,6)
   const contrasts=(D.contrasts||[]).filter(c=>normal([c.title,...c.options,...c.items.map(i=>i.prompt+' '+i.why)].join(' ')).includes(q)).slice(0,4)
   const drills=(D.drills||[]).filter(d=>normal([d.prompt,d.cat,...d.answers,d.why].join(' ')).includes(q)).slice(0,4)
   const notes=Object.entries(ctx.p.notes||{}).filter(([id,text])=>{
@@ -33,7 +30,10 @@ export function buscador(ctx){
   const refs=Object.entries(D.refs||{}).filter(([k,r])=>normal(k+' '+r.label).includes(q)).slice(0,5)
   const sections=[]
   if(topics.length){
-   sections.push(`<div><div class="eyebrow mb8">Temario y guías · ${topics.length}</div><div class="list">${concat(topics,t=>item('BookOpen',topicLabel(t),D.topics[t].scope,'tema',t))}</div></div>`)
+   sections.push(`<div><div class="eyebrow mb8">Temario y guías · ${topics.length}</div><div class="list">${concat(topics,([t,section])=>{
+    const description=section==='application'?D.applications[t].prompt:section.startsWith('section-')?D.topics[t].notes[Number(section.slice(8))][0]:D.topics[t].scope
+    return item('BookOpen',topicLabel(t),description,'tema',t,'','',section)
+   })}</div></div>`)
   }
   if(contrasts.length){
    sections.push(`<div><div class="eyebrow mb8">Duelos de contraste · ${contrasts.length}</div><div class="list">${concat(contrasts,c=>item('ArrowLeftRight',c.title,c.options.join(' vs ')+' · '+tid(c.t),'startDuel',c.id,'sky'))}</div></div>`)

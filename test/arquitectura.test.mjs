@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
+import {applicationCycle} from '../src/aplicaciones.mjs'
 import {selectPackage} from '../src/plataforma.mjs'
 import {initDB,storageKey,weekPlan,record,makeQueue,buildRun,priorityTopics,topicMastery,learningMilestones} from '../src/motor.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
@@ -29,6 +30,21 @@ test('Aislamiento · catálogo registrado, selección segura y nombres de ficher
  assert.equal(selectPackage(list,'a','b'),list[1])
  assert.equal(selectPackage(list,'a','missing'),list[0])
  assert.throws(()=>selectPackage(list,'missing',''))
+})
+test('Casos opcionales · se intercalan bloques, se aísla el progreso y se validan copias',()=>{
+ const data=content(),deck=applicationCycle(data)
+ assert.equal(new Set(deck.map(c=>c.t)).size,34)
+ assert.equal(new Set(deck.slice(0,4).map(c=>data.topics[c.t].block)).size,4)
+ assert.ok(deck.every(c=>c.options.length===2&&new Set(c.options).size===2))
+ const other=sample()
+ assert.deepEqual(applicationCycle(other),[])
+ const db=initDB(data),p=db.users[0].state
+ p.dailyCase={day:20000,t:deck[0].t,pick:1}
+ p.bookmark=deck[0].t
+ p.bookmarkPart=data.topics[p.bookmark].notes[0][0]
+ assert.deepEqual(parseBackup(data,JSON.stringify(db)),db)
+ p.dailyCase.pick=2
+ assert.throws(()=>parseBackup(data,JSON.stringify(db)))
 })
 test('Independencia · sin datos específicos ni dependencias de paquetes en el núcleo',()=>{
  for(const file of readdirSync('src').filter(x=>x.endsWith('.mjs'))){

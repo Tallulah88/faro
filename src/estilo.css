@@ -168,6 +168,9 @@ button.item:hover b,.item:hover>.arr{color:var(--sea)}
 .pack-current{border-radius:16px;border:1px solid var(--line);padding:18px;background:var(--light)}
 .bookmark,.quest,.twist{border-radius:16px;border:1px solid var(--line);background:var(--wash);color:var(--teal)}
 .bookmark{margin:16px 0;padding:13px 18px;gap:8px}
+.saved-part{display:block;color:var(--ink);margin-top:3px}
+.found-section{outline:2px solid var(--sea);outline-offset:5px;border-radius:10px;background:var(--wash);padding:13px;scroll-margin-block:24px}
+.found-section:focus-visible{outline:3px solid var(--focus)}
 .bookmark .flex{min-width:0;overflow-wrap:anywhere}
 .quest{margin:0 0 16px;padding:13px 18px}
 .quest.won{background:var(--sand);color:var(--ochre)}

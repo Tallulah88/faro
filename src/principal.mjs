@@ -34,10 +34,11 @@ export function principal(ctx){
     <p class="hint mt12">${esc(ctx.p.settings.cue||(n>=ctx.p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
   </div>`
  }
- const bookmark=()=>ctx.p.bookmark?`<div class="bookmark between wrap"><div class="flex g6">${ic('BookOpen',18)}<span class="small">${esc(topicLabel(ctx.p.bookmark))}</span></div>${link('Seguir leyendo','tema',ctx.p.bookmark)}</div>`:''
+ const bookmark=()=>ctx.p.bookmark?`<div class="bookmark between wrap"><div class="flex g6">${ic('BookOpen',18)}<span class="small">${esc(topicLabel(ctx.p.bookmark))}${ctx.p.bookmarkPart&&D.topics[ctx.p.bookmark].notes.some(([k])=>k===ctx.p.bookmarkPart)?`<b class="saved-part">${esc(ctx.p.bookmarkPart)}</b>`:''}</span></div>${link('Seguir leyendo','tema',ctx.p.bookmark,'ArrowRight','bookmark')}</div>`:''
  actions.bookmark=t=>{
   if(!Object.hasOwn(D.topics,t))return
   const on=ctx.p.bookmark!==t
+  delete ctx.p.bookmarkPart
   if(on)ctx.p.bookmark=t
   else delete ctx.p.bookmark
   save();render()
@@ -94,7 +95,7 @@ export function principal(ctx){
   ${due.length?item('Repeat2','Repasar lo pendiente',quantity(due.length,'actividad','actividades')+' para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar el temario':topicLabel(top.id),first?topicIds.length+' temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
   ${slot('homeErrors',day)}
   ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):slot('homeAlternative')}
-  ${!due.length&&!pending()&&!slot('homeErrors',day)?slot('homeMore'):''}
+  ${!ctx.p.exam&&!run&&ctx.caseOfDay?ctx.caseOfDay(day):!due.length&&!pending()&&!slot('homeErrors',day)?slot('homeMore'):''}
   </div></div>
   ${weekView(day,run?run.ids.length+(run.brief?.keys.length||0):starter||(plan?.ids.length||0)+(plan?.brief?.keys.length||0))}</div>
   ${bookmark()}
@@ -103,16 +104,25 @@ export function principal(ctx){
   <div class="mt between wrap"><div class="dim">${quantity(d.n+d.official+d.labs+(d.retried||0)+(d.duels||0)+(d.drills||0),'respuesta','respuestas')} hoy · ${quantity(learnt,'actividad afianzada','actividades afianzadas')}${date!==null&&date>=0?' · '+date+' días hasta tu objetivo personal':''}</div>${link('Cómo funciona el repaso','go','metodo','CircleHelp')}</div>`
  }
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ ctx.guideMatch=(t,query)=>{
+  const queryText=normal(query||'').trim()
+  const topic=D.topics[t]
+  if(!queryText)return ''
+  const i=topic.notes.findIndex(row=>normal(row.join(' ')).includes(queryText))
+  if(i>=0)return 'section-'+i
+  if(normal(D.applications?.[t]?.prompt||'').includes(queryText))return 'application'
+  return normal(topicLabel(t)+' '+topic.scope).includes(queryText)?'heading':null
+ }
  function topicGrid(){
   const match=normal(ctx.filters.query||'')
   const out=cfg.blocks.map((b,i)=>{
     const {list,n,sampled}=blockStatus(i)
-    const visible=list.filter(t=>normal([topicLabel(t),D.topics[t].scope,...D.topics[t].notes.flat()].join(' ')).includes(match))
+    const visible=list.filter(t=>ctx.guideMatch(t,match)!==null)
     if(ctx.filters.block&&ctx.filters.block!==String(i+1)||!visible.length)return ''
     return `<section class="card block"><div class="flex">${deco(blockIcon[i]||'BookOpen',blockClass[i])}<div class="grow"><div class="eyebrow">Bloque ${roman[i]}</div><h2 style="font-size:1.13rem">${esc(b)}</h2></div>${tag(sampled+' / '+n)}</div>${bar(sampled,n)}
      <div class="list">${concat(visible,t=>{
        const s=topicStat(ctx.p,t),due=getDue(ctx.bank.filter(q=>q.t===t),ctx.p).length
-       return `<button class="item" ${act('tema',t)}><span class="topic-num">${tid(t)}</span><span class="grow"><b>${esc(titleOf(t))}</b><span class="dim">${ctx.p.read[t]?'Leído · ':''}${s.n+s.official?accurate(s.correct+s.officialHits-(s.excludedHits||0),s.n+s.official-(s.excluded||0))+' aciertos':'Sin practicar'}${due?' · '+due+' por repasar':''}</span></span>${ic('ChevronRight',18)}</button>`
+       return `<button class="item" ${act('tema',t,ctx.guideMatch(t,match))}><span class="topic-num">${tid(t)}</span><span class="grow"><b>${esc(titleOf(t))}</b><span class="dim">${ctx.p.read[t]?'Leído · ':''}${s.n+s.official?accurate(s.correct+s.officialHits-(s.excludedHits||0),s.n+s.official-(s.excluded||0))+' aciertos':'Sin practicar'}${due?' · '+due+' por repasar':''}</span></span>${ic('ChevronRight',18)}</button>`
      })}</div>
      <div class="between">${link('Practicar bloque','start','block','Play',String(i+1))}${tag(n+' temas')}</div></section>`
   }).join('')
@@ -123,24 +133,38 @@ export function principal(ctx){
   <div class="row">${chip('Todos','filterBlock','',!ctx.filters.block)}${concat(roman,(x,i)=>chip('Bloque '+x,'filterBlock',String(i+1),ctx.filters.block===String(i+1)))}</div></div>
   <div class="split top" id="topics-grid">${topicGrid()}</div><p class="hint mt">Las guías son síntesis didácticas propias. ${esc(cfg.guide||'')} Practicar un tema indica contacto con su contenido y no acredita dominio completo.</p>`
  actions.filterBlock=v=>{ctx.filters.block=v;render()}
- actions.tema=t=>go('tema',t)
+ actions.backToTopics=()=>{
+  const back=ctx.filters.fromTopics
+  go('temario')
+  if(back&&(back.query||back.block)){ctx.filters=back;render();get('searchTopics').focus({preventScroll:true})}
+ }
+ actions.tema=(t,section)=>{
+  const back=ctx.page==='temario'?{query:ctx.filters.query||'',block:ctx.filters.block||''}:ctx.page==='tema'?ctx.filters.fromTopics:null
+  go('tema',t)
+  ctx.filters.fromTopics=back
+  if(section==='bookmark'&&t===ctx.p.bookmark)section='section-'+D.topics[t].notes.findIndex(([title])=>title===ctx.p.bookmarkPart)
+  const target=section==='application'?ctx.$('.twist'):section?.startsWith('section-')?get(section):null
+  if(!target)return
+  target.classList.add('found-section')
+  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
+ }
  const noteAt=k=>ctx.p.notes[k]?`<div class="note mt12 pre">${esc(ctx.p.notes[k])}</div>`:''
  views.tema=()=>{
   const t=ctx.arg,theme=D.topics[t],s=topicStat(ctx.p,t),idx=topicIds.indexOf(t),prev=topicIds[idx-1],next=topicIds[idx+1]
   const due=getDue(ctx.bank.filter(q=>q.t===t),ctx.p).length
   const m=topicMastery(allData(),ctx.p)[t]
   const mBadge={solid:['Recuerdo estable','tint'],progress:['En práctica','sky'],risk:['Conviene repasar','sand'],untouched:['Sin explorar','']}[m.state]
-  const alert=ctx.changedRefs(theme.refs.concat([...D.bank,...(D.drills||[]),...(D.contrasts||[])].filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
+  const alert=ctx.changedRefs(theme.refs.concat([...D.bank,...Object.values(D.applications||{}),...(D.drills||[]),...(D.contrasts||[])].filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
   const recite=!!ctx.filters.recite
   const drills=ctx.topicDrills?.(t)||[]
-  return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn(ctx.p.bookmark===t?'Quitar marcapáginas':'Poner marcapáginas','bookmark',t,ctx.p.bookmark===t?'small soft':'small','BookOpenCheck')}${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
+  return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','backToTopics','','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn(ctx.p.bookmark===t?'Quitar marcapáginas':'Poner marcapáginas','bookmark',t,ctx.p.bookmark===t?'small soft':'small','BookOpenCheck')}${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+
   heading(theme.title,theme.scope,tag(mBadge[0],mBadge[1]),tid(t)+' · '+cfg.blocks[+theme.block-1])+`
   ${alert}
   <div class="workgrid">
   <div class="stack">
    <article class="card lesson"><div class="between wrap mb"><div class="row">${btn('Modo foco','focusGuide',t,'small soft no-print','BookOpen')}${btn(recite?'Mostrar síntesis':'Lectura activa','toggleRecite','',recite?'small main':'small',recite?'Eye':'EyeOff')}</div>${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
    ${recite?'<div class="note tint mb no-print small"><b>Método 3R (leer · recitar · revisar):</b> lee el título de cada apartado, explica la regla con tus palabras y despliega después para comprobar qué omitiste.</div>':''}
-   ${concat(theme.notes,([k,v])=>recite?`<details class="recite-sec"><summary class="recite-sum"><span class="recite-title">${esc(k)}</span><span class="recite-hint no-print">Comprobar ${ic('ChevronDown',16)}</span></summary><p class="pre mt8">${esc(v)}</p></details>`:`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
+   ${concat(theme.notes,([k,v],i)=>recite?`<details class="recite-sec"><summary class="recite-sum"><span class="recite-title">${esc(k)}</span><span class="recite-hint no-print">Comprobar ${ic('ChevronDown',16)}</span></summary><p class="pre mt8">${esc(v)}</p></details>`:`<section id="section-${i}"><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
    <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
    ${slot('application',t)}
    ${drills.length?`<details class="card keyfacts"><summary class="keyfacts-sum"><span><strong>Datos clave del tema</strong> <span class="dim">· ${quantity(drills.length,'dato exacto','datos exactos')}</span></span><span class="row no-print">${tag('Ver tabla','tint','TableProperties')}${ic('ChevronDown',18)}</span></summary><table class="mt12"><thead><tr><th>Dato preguntable</th><th>Respuesta exacta</th><th class="no-print">Estado</th></tr></thead><tbody>${concat(drills,d=>{

@@ -17,6 +17,7 @@ async function scan(width){
   }
  }
  await review('Inicio')
+ await hit('dailyCase');await review('Caso del día');await hit('casePick','0');await review('Caso resuelto');await hit('close')
  await hit('search');await loc('#globalSearch').fill('SQL');await review('Buscador global');await hit('close')
  await p.keyboard.press('?');await review('Atajos de teclado');await hit('close')
  await hit('go','semana');await review('Agenda')

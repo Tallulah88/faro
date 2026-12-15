@@ -38,6 +38,14 @@ export function validateContent(data,id){
   if(q.src)assert(q.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en '+q.id)
   ids.add(q.id)
  }
+ if(data.applications!==undefined){
+  assert(data.applications&&typeof data.applications==='object'&&!Array.isArray(data.applications),'Casos no válidos')
+  for(const [t,c] of Object.entries(data.applications)){
+   assert(c&&Object.hasOwn(topics,t)&&c.t===t&&[c.prompt,c.hint,c.answer,c.src].every(string),'Caso sin tema, pista o explicación')
+   assert(c.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en caso '+t)
+   assert(Array.isArray(c.options)&&c.options.length>=2&&c.options.length<=9&&c.options.every(string)&&new Set(c.options.map(x=>x.trim().toLowerCase())).size===c.options.length,'Alternativas no válidas en caso '+t)
+  }
+ }
  if(data.contrasts!==undefined){
   assert(Array.isArray(data.contrasts),'Contrastes no válidos')
   const cids=new Set()

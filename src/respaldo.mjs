@@ -71,6 +71,11 @@ export function validDB(data,db){
   for(const [k,v] of Object.entries(p.read))assert(Object.hasOwn(data.topics,k)&&bool(v))
   for(const v of Object.values(p.check))assert(bool(v))
   if(p.bookmark!==undefined)assert(typeof p.bookmark==='string'&&Object.hasOwn(data.topics,p.bookmark))
+  if(p.bookmarkPart!==undefined)assert(p.bookmark&&text(p.bookmarkPart,300))
+  if(p.dailyCase!==undefined){
+   const c=p.dailyCase
+   assert(object(c)&&integer(c.day,100000)&&typeof c.t==='string'&&Object.hasOwn(data.applications||{},c.t)&&integer(c.pick,data.applications[c.t].options.length-1))
+  }
   if(p.duels!==undefined){
    const cids=new Set(['mixed',...(data.contrasts||[]).map(c=>c.id)])
    assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs==null||integer(v.bestMs,1e10))&&(v.perfectMs===undefined||integer(v.perfectMs,1e10))))

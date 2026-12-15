@@ -16,9 +16,11 @@ for(const id of targets){
  const contrastTopics=new Set(contrasts.map(c=>c.t)).size
  const drills=Array.isArray(d.drills)?d.drills:[]
  const drillTopics=new Set(drills.map(x=>x.t)).size
+ const applicationCount=Object.keys(d.applications||{}).length
  const refCount=Object.keys(d.refs).length
  console.log(`✓ ${id} (${d.cfg.title} · revisión ${d.cfg.reviewed})`)
- console.log(`  Temas: ${topicCount} en ${d.cfg.blocks.length} bloques · Fuentes HTTPS: ${refCount} · Vigiladas: ${d.watched.length}`)
+ console.log(`  Temas: ${topicCount} en ${d.cfg.blocks.length} bloques · Fuentes HTTPS: ${refCount} · Vigiladas: ${d.watched?.length??0}`)
  console.log(`  Banco: ${d.bank.length} actividades (${qs} test, ${fs} tarjetas, ${ps} casos, ${holds} en reserva)`)
+ if(applicationCount)console.log(`  Caso del día · ${applicationCount}/${topicCount} temas con alternativas, pista y solución`)
  console.log(`  Contrastes: ${contrasts.length} (${contrastTopics}/${topicCount} temas) · Memoria exacta: ${drills.length} (${drillTopics}/${topicCount} temas)`)
 }
