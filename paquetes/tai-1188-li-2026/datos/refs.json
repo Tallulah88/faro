@@ -3935,5 +3935,149 @@
  "DRIFTC": {
   "label": "INSEAD · Cambios en la relación entre variables y resultado",
   "url": "https://www.insead.edu/sites/insead/files/assets/faculty-personal-site/spyros-zoumpoulis/documents/targeting_prospective_customers.pdf#page=6"
+ },
+ "PGTRU": {
+  "label": "PostgreSQL · TRUNCATE",
+  "url": "https://www.postgresql.org/docs/current/sql-truncate.html"
+ },
+ "PGSET": {
+  "label": "PostgreSQL · UNION, INTERSECT y EXCEPT",
+  "url": "https://www.postgresql.org/docs/current/queries-union.html"
+ },
+ "PGCOND": {
+  "label": "PostgreSQL · Expresiones condicionales",
+  "url": "https://www.postgresql.org/docs/current/functions-conditional.html"
+ },
+ "PGNULL": {
+  "label": "PostgreSQL · Comparaciones y NULL",
+  "url": "https://www.postgresql.org/docs/current/functions-comparison.html"
+ },
+ "PGWITH": {
+  "label": "PostgreSQL · Consultas WITH",
+  "url": "https://www.postgresql.org/docs/current/queries-with.html"
+ },
+ "PGRANK": {
+  "label": "PostgreSQL · Funciones de ventana y clasificación",
+  "url": "https://www.postgresql.org/docs/current/functions-window.html"
+ },
+ "DBC3": {
+  "label": "UC Berkeley · Normalización, 3FN y FNBC",
+  "url": "https://db.cs.berkeley.edu/dbcourse/lecs/19Norm2.pdf#page=3"
+ },
+ "EERS": {
+  "label": "Purdue · Especialización en EER",
+  "url": "https://www.cs.purdue.edu/homes/bb/cs448_Fall2016/lecture-files/pdf/ch04-Enhanced%20Entity-Relationship%20%28EER%29%20Modeling.pdf#page=26"
+ },
+ "PATCHM": {
+  "label": "RFC 5789 · PATCH",
+  "url": "https://www.rfc-editor.org/rfc/rfc5789.html"
+ },
+ "EFCLI": {
+  "label": "EF Core · Evaluación en cliente y servidor",
+  "url": "https://learn.microsoft.com/en-us/ef/core/querying/client-eval"
+ },
+ "EFTR": {
+  "label": "EF Core · Seguimiento de consultas",
+  "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking"
+ },
+ "DOTLIFE": {
+  "label": "Microsoft · Duración de servicios y DbContext",
+  "url": "https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes"
+ },
+ "DOTIQ": {
+  "label": "Microsoft · Queryable.Where",
+  "url": "https://learn.microsoft.com/en-us/dotnet/api/system.linq.queryable.where"
+ },
+ "CDI4": {
+  "label": "Jakarta CDI 4.0 · Contexto de aplicación",
+  "url": "https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html"
+ },
+ "SERVL": {
+  "label": "Jakarta Servlet 6.0 · Ciclo de vida",
+  "url": "https://jakarta.ee/specifications/servlet/6.0/jakarta-servlet-spec-6.0"
+ },
+ "JREST": {
+  "label": "Jakarta REST 3.1 · PathParam",
+  "url": "https://jakarta.ee/specifications/restful-ws/3.1/apidocs/jakarta.ws.rs/jakarta/ws/rs/PathParam.html"
+ },
+ "COHE": {
+  "label": "Open University · Acoplamiento y cohesión",
+  "url": "https://www.open.edu/openlearn/science-maths-technology/approaches-software-development/content-section-1.5.4"
+ },
+ "LISK": {
+  "label": "Liskov y Wing · Subtipado de comportamiento",
+  "url": "https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf#page=1"
+ },
+ "JEEQUERY": {
+  "label": "Hibernate ORM · Estrategias de carga de asociaciones",
+  "url": "https://docs.hibernate.org/orm/current/userguide/html_single/"
+ },
+ "CSSBOX": {
+  "label": "MDN · Modelo de caja",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/box-sizing"
+ },
+ "CSSPOS": {
+  "label": "MDN · Posicionamiento",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position"
+ },
+ "JSSCR": {
+  "label": "MDN · Carga de scripts",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script"
+ },
+ "JSDOM": {
+  "label": "MDN · textContent y marcado",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent"
+ },
+ "JSSTOP": {
+  "label": "MDN · Propagación de eventos",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation"
+ },
+ "HTTAB": {
+  "label": "MDN · Foco y tabindex",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex"
+ },
+ "CORSAL": {
+  "label": "MDN · Permisos de cabeceras CORS",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Headers"
+ },
+ "SCHXSD": {
+  "label": "W3C · Tipos y facetas de XML Schema",
+  "url": "https://www.w3.org/TR/xmlschema-2/"
+ },
+ "OWAUTH": {
+  "label": "OWASP · Autorización en el servidor",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+ },
+ "OWPASS": {
+  "label": "OWASP · Protección de contraseñas",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+ },
+ "OWCSRF": {
+  "label": "OWASP · Prevención de CSRF",
+  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+ },
+ "STASHG": {
+  "label": "Git · stash",
+  "url": "https://git-scm.com/docs/git-stash"
+ },
+ "REBASG": {
+  "label": "Git · rebase",
+  "url": "https://git-scm.com/docs/git-rebase"
+ },
+ "CSSFL": {
+  "label": "MDN · CSS Grid y Flexbox",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods"
+ },
+ "DELIVERY": {
+  "label": "AWS · Entrega y despliegue continuos",
+  "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/strategy-cicd-litmus/understanding-cicd.html"
+ },
+ "ISTBQ": {
+  "label": "ISTQB CTFL 4.0.1 · Técnicas de prueba",
+  "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf#page=38"
+ },
+ "METINT": {
+  "label": "PAe · Métrica v.3, documentación e interfaces",
+  "url": "https://administracionelectronica.gob.es/pae_Home/pae_Documentacion/pae_Metodolog/pae_Metrica_v3.html"
  }
 }
