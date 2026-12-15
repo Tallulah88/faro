@@ -52,6 +52,8 @@ const html='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta n
 '<script>'+script+'</script></body></html>'
 fs.mkdirSync('dist/soporte',{recursive:true})
 fs.writeFileSync('dist/'+index.filename,html)
+const startGuide=new URL('Empezar.txt',packURL(index.defaultId,'compilar.mjs'))
+if(fs.existsSync(startGuide))fs.writeFileSync('dist/Empezar.txt',raw(startGuide).replaceAll('\n','\r\n'))
 fs.copyFileSync('scripts/servir.mjs','dist/soporte/servir.mjs')
 const serveCmd='@echo off\r\nchcp 65001 >nul\r\nwhere node >nul 2>nul\r\nif errorlevel 1 (\r\n  echo Se necesita Node.js para iniciar el servidor local. Tambien puedes abrir "'+index.filename+'" directamente en Edge o Chrome.\r\n  pause\r\n  exit /b 1\r\n)\r\nnode "%~dp0soporte\\servir.mjs" "%~dp0'+index.filename+'" %*\r\npause\r\n'
 fs.writeFileSync('dist/Abrir Faro en servidor local.cmd',serveCmd)

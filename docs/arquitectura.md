@@ -35,6 +35,7 @@ Un paquete es código local de confianza sujeto a revisión. Su desarrollo exige
 | Extensión opcional de `rules` | Uso |
 |---|---|
 | `defaults()` | Devuelve estado y preferencias nuevos para cada perfil. |
+| `upgrade(profile,changed)` | Permite al paquete marcar las respuestas históricas y en curso afectadas por una edición del banco. |
 | `activate(data,profile)` | Inicialización o migración idempotente después de validar la copia. |
 | `validate(data,profile,helpers)` | Comprueba estado adicional, historial y exámenes, incluidos los que quedaron sin entregar. |
 | `boost(topic,profile)` | Ajusta la prioridad de un tema. |
@@ -63,5 +64,7 @@ Checklist para incorporar una nueva oposición en el futuro:
 3. Registrar el `<id-estable>` en `paquetes/indice.json` y actualizar la aserción de catálogo en `test/arquitectura.test.mjs`.
 4. Verificar con `npm run check:pack <id-estable>` y `npm run check`.
 
-La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
+Los paquetes pueden aportar `Empezar.txt` junto al compilador. La compilación copia la guía del paquete predeterminado. Las actualizaciones del contenido se declaran por versión en `editions`. El núcleo vuelve a programar solo los identificadores afectados. Para TAI, `datos/ediciones.json` contiene las listas acumulativas de preguntas y retos. Mantener el índice correcto y el número de alternativas es necesario para reutilizar las hojas guardadas en esta migración. Un cambio incompatible requiere otra transformación explícita.
+
+La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_RECENT` permite incluir otra referencia. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
 

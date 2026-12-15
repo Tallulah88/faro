@@ -1,0 +1,71 @@
+FARO 1.1.0   ·   TAI, INGRESO LIBRE 2026
+Edición del 15 de diciembre de 2026   ·   Herramienta independiente
+
+ABRIR Y EMPEZAR
+Si recibiste un ZIP, extrae primero su contenido. Abre «Faro TAI.html» en
+Microsoft Edge o Chrome. Para estudiar no necesitas instalar nada ni conectarte.
+
+Si ya usabas Faro, sigue abriendo el mismo archivo con el mismo perfil del
+navegador. Si la edición anterior está abierta, descarga una copia desde
+«Mi plan», cierra esa pestaña y abre esta versión. Los perfiles anteriores son
+compatibles. Conserva tus copias cuando muevas el programa o cambies de equipo.
+
+PRIMERA SESIÓN
+1. En «Hoy», haz el diagnóstico de 12 preguntas sin consultar las guías.
+   Indica tu confianza antes de corregir. Si dudas, puedes dejarla en blanco.
+2. En «Mi plan», fija el tiempo disponible, los días y la ruta que te interese.
+   Prueba ambos supuestos si aún no has decidido. La fecha objetivo es personal.
+3. En «Temario», abre una guía sugerida. Lee una sección, ocúltala con «Lectura
+   activa», explica la regla sin mirar y contrasta lo que te ha faltado.
+4. Anota en el «Cuaderno» por qué fallaste y qué dato cambiaría la solución.
+   Al día siguiente, abre «Hoy». La agenda organiza repasos y material nuevo.
+   Si te propone un refuerzo corto, ya está incluido en el tiempo previsto.
+
+ELEGIR PRÁCTICA
+• Para explicar una idea de memoria, elige tarjetas. Para recordar cifras,
+  términos o comandos sin opciones, usa «Memoria exacta». Si confundes dos
+  conceptos, prueba «Duelos de contraste». El laboratorio cambia los datos de
+  los problemas de cálculo. La velocidad solo cuenta en rondas sin fallos.
+• Pulsa Ctrl+K para buscar y ? para consultar los atajos. En un test, tachar una
+  opción que habías elegido retira también la respuesta. Revisa antes de enviar.
+• En «Simulacros» practica las dos rutas por separado. Deja los casos etiquetados
+  como reservados y algún examen reciente para una medición sin exposición previa.
+  El reloj sigue en marcha al cerrar un simulacro con límite de tiempo.
+• Para un examen oficial, usa «Originales INAP/Indice.html». Selecciona en Faro
+  la misma convocatoria y modelo del cuestionario. El PDF se puede vincular en
+  el equipo o abrir aparte. Los modelos A y B de la misma prueba se solapan.
+  Consulta la plantilla después de entregar. Las explicaciones son de Faro.
+• La nota directa se calcula por parte. La transformación de la calculadora
+  es hipotética. Los mínimos y los criterios aplicables los publica la CPS.
+
+CONTENIDO
+34 guías y 1.218 actividades propias, repartidas en 748 preguntas tipo test,
+170 tarjetas y 300 preguntas de 12 supuestos. Además hay 38 duelos, 100 retos
+de memoria, 10 familias de cálculo y 663 explicaciones de cinco pruebas base.
+Las fuentes, reglas de evaluación y novedades están en «Fuentes».
+
+INSCRIPCIÓN Y ACTUALIZACIONES
+El 29 de diciembre de 2026 acaba el plazo de solicitudes. La fecha de examen
+sigue pendiente en la ficha revisada. Comprueba los anuncios en la sede del
+INAP y guarda el justificante de IPS. Faro no realiza trámites.
+En Windows, «Comprobar fuentes.cmd» requiere internet, Node.js y curl. Conserva
+la carpeta «soporte». Importa «Faro-revision.json» en «Fuentes» y revisa los
+avisos. La utilidad coteja 50 recursos y no sustituye las publicaciones oficiales.
+
+DATOS Y DISPOSITIVOS
+• Las copias JSON incluyen todos los perfiles, respuestas y notas sin cifrar.
+  Comprueba que se completó la descarga. Si vinculas un archivo en Windows,
+  pulsa «Actualizar» para escribir cambios. El vínculo dura solo esa pestaña.
+• Restaurar una copia sustituye los perfiles actuales. Guarda antes una copia
+  aparte. Los datos no se sincronizan entre dispositivos. Evita el modo privado.
+• Opcionalmente, «Abrir Faro en servidor local.cmd» utiliza Node.js y abre un
+  servidor en http://localhost:4173/. Este origen tiene su propio almacenamiento.
+  Para Android, en una red privada de confianza, ejecuta desde esta carpeta
+  en PowerShell el siguiente comando y abre en el móvil la dirección indicada.
+
+  node soporte/servir.mjs "Faro TAI.html" --lan
+
+  El acceso por red usa HTTP. Detén el servidor con Ctrl+C al terminar.
+  Para pasar tu progreso al móvil, lleva el JSON por un medio privado.
+
+Proyecto privado en https://github.com/Tallulah88/faro-tai

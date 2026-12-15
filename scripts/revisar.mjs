@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
-import {writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const clean=s=>s.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
@@ -71,6 +71,7 @@ export async function inspect(source,load=fetchSource){
  }catch(e){return {id,result:'error',reason:e.code?'No se pudo descargar la fuente':e.message}}
 }
 export async function audit(manifest,dir){
+ mkdirSync(dir,{recursive:true})
  const {pack,items,reviewed}=manifest
  const results=[]
  let next=0,done=0

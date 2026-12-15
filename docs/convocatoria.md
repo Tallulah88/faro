@@ -1,6 +1,6 @@
 # TAI · ingreso libre 2026
 
-Revisión de 14 de diciembre de 2026. La [resolución de 24 de noviembre](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839), publicada el 26 de noviembre, da las reglas comunes y las particulares de TAI en el anexo V. El anexo VI es para promoción interna. La Secretaría de Estado de Función Pública convoca. La Comisión Permanente de Selección (CPS) realiza el proceso con el apoyo del INAP.
+Revisión del 15 de diciembre de 2026. La [resolución de 24 de noviembre](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839), publicada el 26 de noviembre, da las reglas comunes y las particulares de TAI en el anexo V. El anexo VI es para promoción interna. La Secretaría de Estado de Función Pública convoca. La Comisión Permanente de Selección (CPS) realiza el proceso con el apoyo del INAP.
 
 ## Trámite
 

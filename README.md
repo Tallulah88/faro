@@ -1,8 +1,10 @@
 # Faro · Plataforma de preparación de oposiciones
 
-Faro es una plataforma local, privada y autocontenida para preparar oposiciones con rigor documental y métodos de estudio basados en evidencia cognitiva.
+**Versión 1.1.0 · 15 de diciembre de 2026.** [Guía de inicio](paquetes/tai-1188-li-2026/Empezar.txt) · [Qué se revisó y qué significan los resultados](docs/revision-1.1.md).
 
-El núcleo de Faro (`src/`) es **neutro e independiente de cualquier convocatoria**: gestiona la planificación semanal y la **meta de hoy**, el motor de memoria espaciada adaptativa (con filtros y accesos directos de preguntas inéditas y fallos de hipercorrección), las guías con **Lectura activa (método 3R)** y tabla desplegable de datos clave con estado de dominio por ítem, las sesiones de recuperación activa con descarte visual de opciones, barra de progreso por ítem y microdescansos, los duelos de contraste discriminativo con filtro rápido, el módulo de **Memoria exacta · Reto del día** (recuperación sin opciones con repaso espaciado por ítem, categoría, tema o reto diario), el buscador global instantáneo (`Ctrl+K`) con navegación por teclado (`↑`/`↓`/`Intro`) y extensión por paquete, atajos de teclado (`?`), el cuaderno de errores con búsqueda/filtro por tema, creación/edición/borrado, importación en lote y exportación TSV compatible con Anki, la impresión limpia de guías/informes, el mapa de dominio, el diagnóstico dinámico de calibración metacognitiva, el calendario de actividad de 28 días, el patrón de causas de error, los hitos reales y las copias de seguridad validadas con aviso periódico. Cada oposición se desarrolla como un paquete independiente bajo `paquetes/`.
+Faro guarda el progreso en el navegador. El archivo de estudio funciona sin cuenta y sin conexión. Empieza por el diagnóstico y consulta la propuesta de **Hoy**. La agenda puede reservar unos minutos para recordar datos sin pistas o distinguir conceptos parecidos. Las guías y el cuaderno permiten explicar y revisar tus errores.
+
+El núcleo de `src/` gestiona perfiles, agenda, memoria, buscador, práctica, copias y progreso. Cada paquete aporta contenidos, fuentes, reglas de planificación y evaluación, y vistas propias.
 
 La edición actual incorpora como primer y único programa **Técnicos Auxiliares de Informática de la Administración del Estado (TAI · ingreso libre 2026, código 1188, INAP)** en [`paquetes/tai-1188-li-2026/`](paquetes/tai-1188-li-2026/).
 
@@ -12,8 +14,8 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 * **1.218 actividades didácticas propias**: **748 preguntas tipo test** (**22 por tema**, con 3 reservadas por tema para simulacros inéditos), 170 tarjetas de recuerdo libre (5 por tema) y **12 supuestos prácticos completos (300 preguntas, 6 por ruta**, combinando el bloque II con III o IV).
 * **38 duelos de contraste (152 casos discriminativos)** cubriendo el **100 % de los 34 temas oficiales** de los cuatro bloques, con filtro en vivo, modo entrenamiento y modo reflejos cronometrado.
 * **100 retos de Memoria exacta · Reto del día** cubriendo el **100 % de los 34 temas oficiales** en 4 categorías (plazos y umbrales, puertos y HTTP, comandos y SQL, siglas y estándares) con **repaso espaciado individual por ítem**, prioridad automática de pendientes y tabla de estado en cada guía.
-* **Laboratorio de cálculo paramétrico** con **10 familias verificadas** (subredes IPv4, bits y capacidad, discos y copias, redes y transmisión, CPU y memoria virtual, SQL y agregación, evaluación de IA, criptografía y algoritmos, web/codificación/multimedia, trazas Python y reto combinado — 25.000 variantes verificadas por recálculo) y modo contrarreloj opcional.
-* **Simulacros con descarte de opciones, filtro rápido en hoja de respuestas (`Todas` / `Blancos` / `Dudas`), ritmo orientativo, informe imprimible, refuerzo directo por tema fallado, analizador de estrategia de riesgo, simulador de nota transformada 2026 y gráfico de evolución**: precisión sobre contestadas, umbral de equilibrio (−1/3 → 25 %), coste de penalización, saldo neto en preguntas señaladas con duda (`M`), simulador de hipótesis de transformación Anexo V (`25–50` por parte), gráfico SVG de evolución frente a tus metas personales y navegación completa por teclado.
+* **Laboratorio de cálculo paramétrico** con **10 familias verificadas** (subredes IPv4, bits y capacidad, discos y copias, redes y transmisión, CPU y memoria virtual, SQL y agregación, evaluación de IA, criptografía y algoritmos, web/codificación/multimedia, trazas Python y reto combinado — 25.000 muestras recalculadas, con posibles repeticiones) y modo contrarreloj opcional.
+* **Simulacros con descarte de opciones, filtro rápido en hoja de respuestas (`Todas` / `Blancos` / `Dudas`), ritmo orientativo, informe imprimible, refuerzo directo por tema fallado, analizador de estrategia de riesgo, simulador de nota transformada 2026 y gráfico de evolución**: precisión sobre contestadas, umbral de equilibrio (−1/3 → 25 %), coste de penalización, saldo neto en preguntas señaladas con duda (`M`), interpolación lineal ilustrativa entre los extremos del anexo V (`25–50` por parte), gráfico SVG de evolución frente a tus metas personales y navegación completa por teclado.
 * **Archivo histórico del INAP y mapa de frecuencia por tema (2021–2025)**: 7 cuadernillos / 5 exámenes base, hoja de respuestas, corrección exacta con anulaciones y reservas, visor local verificado por SHA-256 sin redistribuir enunciados, **663 explicaciones didácticas independientes**, tabla de frecuencia histórica por tema cruzada con tu dominio actual y señalización de novedades 2026.
 * **Comprobador de vigencia de 50 fuentes públicas** desde Windows sin enviar ningún dato de estudio.
 
@@ -22,10 +24,11 @@ La edición actual incorpora como primer y único programa **Técnicos Auxiliare
 ### Windows (sin instalación)
 1. Abre `Faro TAI.html` en Microsoft Edge o Chrome.
 2. Completa el diagnóstico inicial desde **Hoy**.
-3. En **Mi plan**, configura tiempo, días y (opcionalmente) vincula un archivo `.json` local para actualizar tu respaldo en un clic.
+3. Configura tus días y minutos en **Mi plan**. Descarga una copia JSON antes de mover el archivo o cambiar de dispositivo. Un archivo vinculado requiere pulsar **Actualizar** en la misma pestaña.
+4. Si compilas desde el repositorio, `npm run originales` añade los PDF públicos a `dist/Originales INAP`. Comprueba sus huellas y prepara el índice local. Los PDF se conservan fuera de Git.
 
 ### Windows y Android con origen estable (opcional)
-Si quieres un origen HTTP local estable (evitando que mover el HTML o abrirlo desde una vista previa de Android aísle `localStorage`), ejecuta `Abrir Faro en servidor local.cmd` (requiere Node.js). Para acceder desde Android en tu misma Wi-Fi doméstica, ejecútalo con `--lan`:
+Si quieres un origen HTTP local estable (evitando que mover el HTML o abrirlo desde una vista previa de Android aísle `localStorage`), ejecuta `Abrir Faro en servidor local.cmd` (requiere Node.js). Para acceder desde Android en una Wi-Fi privada de confianza (HTTP sin cifrar), ejecútalo con `--lan`:
 
 ```powershell
 node soporte/servir.mjs "Faro TAI.html" --lan
@@ -53,6 +56,7 @@ npm run check       # Ejecuta build + test + test:ui + test:a11y
 Variables opcionales para pruebas ampliadas:
 * `FARO_PDF`: ruta local a un cuestionario oficial del INAP (p. ej. `23qA.pdf`) para verificar el visor paralelo por SHA-256.
 * `FARO_PREVIOUS`: ruta a una compilación anterior de `Faro TAI.html` para verificar compatibilidad de copias y `localStorage`.
+* `FARO_RECENT` permite contrastar una segunda compilación anterior. `FARO_HTML` selecciona el archivo ya entregado para las pruebas de interfaz.
 * `FARO_SNAP=1`: guarda capturas de escritorio (1366 px) y móvil (360 px) en `test-results/`.
 
 ## Documentación técnica y pedagógica
