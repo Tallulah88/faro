@@ -3823,5 +3823,117 @@
  "CLAVEF": {
   "label": "Cl@ve · Firma con certificados centralizados",
   "url": "https://clave.gob.es/dnin/que-es"
+ },
+ "HV": {
+  "label": "Microchip · Memorias y buses Harvard",
+  "url": "https://onlinedocs.microchip.com/oxy/GUID-1E6FE9B1-4323-4859-AD14-A075C49E9D04-en-US-5/GUID-69A54530-1F40-465D-A851-BCA1579DFAAB.html"
+ },
+ "LOCALITY": {
+  "label": "Cornell · Localidad y líneas de caché",
+  "url": "https://www.cs.cornell.edu/courses/cs3410/2026sp/notes/caches.html"
+ },
+ "DMAIN": {
+  "label": "Wisconsin · OSTEP, dispositivos y DMA",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf#page=7"
+ },
+ "JITTER": {
+  "label": "MDN · Jitter buffer en WebRTC",
+  "url": "https://developer.mozilla.org/en-US/docs/Web/API/RTCInboundRtpStreamStats/jitterBufferDelay"
+ },
+ "LASERPR": {
+  "label": "Canon · Formación de la imagen en una impresora láser",
+  "url": "https://downloads.canon.com/imageclass/imageCLASS_LBP6670dn_SM_rev0_012712.pdf#page=20"
+ },
+ "REFRESH": {
+  "label": "Microsoft · Frecuencia de actualización de pantalla",
+  "url": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows"
+ },
+ "OCRT": {
+  "label": "Microsoft · Reconocimiento óptico de caracteres",
+  "url": "https://learn.microsoft.com/en-us/microsoft-365/documentprocessing/ocr-overview"
+ },
+ "USBPD": {
+  "label": "USB-IF · USB Power Delivery",
+  "url": "https://usb.org/usb-charger-pd"
+ },
+ "BPLUS": {
+  "label": "Virginia Tech · Árboles B y B+",
+  "url": "https://opendsa.cs.vt.edu/ODSA/Books/Catalog/html/BTree.html"
+ },
+ "QSORT": {
+  "label": "Princeton · Rendimiento de los algoritmos de ordenación",
+  "url": "https://algs4.cs.princeton.edu/cheatsheet/"
+ },
+ "PGWAL": {
+  "label": "PostgreSQL · Write-Ahead Logging",
+  "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+ },
+ "PGMV": {
+  "label": "PostgreSQL · Vistas materializadas",
+  "url": "https://www.postgresql.org/docs/current/rules-materializedviews.html"
+ },
+ "PGST": {
+  "label": "PostgreSQL · Estadísticas del planificador",
+  "url": "https://www.postgresql.org/docs/current/planner-stats.html"
+ },
+ "ACLM": {
+  "label": "Microsoft · Listas de control de acceso",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/access-control-lists"
+ },
+ "ARTR": {
+  "label": "Android · ART y Dalvik",
+  "url": "https://source.android.com/docs/core/runtime"
+ },
+ "STICKY": {
+  "label": "Linux · unlink(2)",
+  "url": "https://man7.org/linux/man-pages/man2/unlink.2.html"
+ },
+ "TLBM": {
+  "label": "Wisconsin · OSTEP, traducción de direcciones y TLB",
+  "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+ },
+ "MUTEXW": {
+  "label": "Microsoft · Mutex de Windows",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/sync/mutex-objects"
+ },
+ "SEMW": {
+  "label": "Microsoft · Semáforos de Windows",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/sync/semaphore-objects"
+ },
+ "RAGMS": {
+  "label": "Microsoft · Generación aumentada por recuperación",
+  "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview"
+ },
+ "CVSK": {
+  "label": "Scikit-learn · Validación cruzada",
+  "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+ },
+ "OLOP": {
+  "label": "IBM · Operaciones OLAP",
+  "url": "https://www.ibm.com/think/topics/olap"
+ },
+ "TRASH": {
+  "label": "UC Davis · Paginación y conjunto de trabajo",
+  "url": "https://nob.cs.ucdavis.edu/classes/ecs150-2008-02/notes/memory.pdf#page=38"
+ },
+ "SPARC": {
+  "label": "Database Design · Independencia física y lógica",
+  "url": "https://www.cst.ridgewater.edu/cst1600/Database-Design-2nd-Edition.pdf#page=26"
+ },
+ "DRIFT": {
+  "label": "Microsoft · Deriva de datos",
+  "url": "https://learn.microsoft.com/en-us/industry/playbook/cross-industry/glossary"
+ },
+ "HLINK": {
+  "label": "Linux · symlink(7)",
+  "url": "https://man7.org/linux/man-pages/man7/symlink.7.html"
+ },
+ "ARMJ": {
+  "label": "Android · Compilación JIT y AOT",
+  "url": "https://source.android.com/docs/core/runtime/jit-compiler"
+ },
+ "DRIFTC": {
+  "label": "INSEAD · Cambios en la relación entre variables y resultado",
+  "url": "https://www.insead.edu/sites/insead/files/assets/faculty-personal-site/spyros-zoumpoulis/documents/targeting_prospective_customers.pdf#page=6"
  }
 }
