@@ -4391,5 +4391,25 @@
  "AEPBN": {
   "label": "AEPD · Notificación de brechas de datos personales",
   "url": "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion"
+ },
+ "STURN": {
+  "label": "RFC 8489 · STUN",
+  "url": "https://www.rfc-editor.org/rfc/rfc8489.html"
+ },
+ "XSLTR": {
+  "label": "W3C · XSLT 3.0",
+  "url": "https://www.w3.org/TR/xslt-30/"
+ },
+ "JAVAARG": {
+  "label": "Oracle · Paso de argumentos en Java",
+  "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html"
+ },
+ "LINPG": {
+  "label": "Linux man-pages · Fallos de página mayores y menores",
+  "url": "https://man7.org/linux/man-pages/man2/getrusage.2.html"
+ },
+ "PGTRIG": {
+  "label": "PostgreSQL · Disparadores por fila y por sentencia",
+  "url": "https://www.postgresql.org/docs/current/sql-createtrigger.html"
  }
 }
