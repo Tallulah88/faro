@@ -1,3 +1,5 @@
+import {briefLists} from './refuerzo.mjs'
+
 // Validación estricta de campos usados para seleccionar y puntuar. Ninguna URL se lee de una copia.
 export function validAudit(data,report){
  const items=report?.items
@@ -15,6 +17,11 @@ export function validDB(data,db){
  assert(Array.isArray(db.users)&&db.users.length>0&&db.users.length<=20&&db.users.some(x=>x.id===db.active))
  const names=new Set()
  const ids=new Map(data.bank.map(q=>[q.id,q]))
+ const short=briefLists(data)
+ const briefIds={drill:new Set(short.drill.map(x=>x.key)),duel:new Set(short.duel.map(x=>x.key))}
+ const validBrief=(kind,value)=>object(value)&&Object.entries(value).every(([k,v])=>briefIds[kind].has(k)&&object(v)&&
+   integer(v.n)&&integer(v.w,v.n)&&integer(v.due,100000)&&integer(v.gap,365)&&integer(v.last,100000)&&
+   integer(v.streak??0,v.w)&&typeof v.open==='boolean')
  for(const u of db.users){
   assert(object(u)&&typeof u.id==='string'&&/^u[0-9]+$/.test(u.id)&&!names.has(u.id)&&text(u.name,45))
   names.add(u.id)
@@ -27,14 +34,17 @@ export function validDB(data,db){
   if(p.lastBackup!==undefined)assert(integer(p.lastBackup,100000))
   if(p.duels!==undefined){
    const cids=new Set(['mixed',...(data.contrasts||[]).map(c=>c.id)])
-   assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs===undefined||v.bestMs===null||integer(v.bestMs,1e10))))
+   assert(object(p.duels)&&Object.entries(p.duels).every(([k,v])=>cids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.rounds??0)&&integer(v.goodRounds??0,v.rounds??0)&&(v.bestMs==null||integer(v.bestMs,1e10))&&(v.perfectMs===undefined||integer(v.perfectMs,1e10))))
   }
+  if(p.duelItems!==undefined)assert(validBrief('duel',p.duelItems))
   if(p.drills!==undefined){
    assert(object(p.drills)&&integer(p.drills.n)&&integer(p.drills.w,p.drills.n))
    if(p.drills.daily!==undefined)assert(object(p.drills.daily)&&Object.entries(p.drills.daily).every(([k,v])=>/^\d+$/.test(k)&&+k<100000&&integer(v,50)))
-   if(p.drills.items!==undefined){
-    const dids=new Set((data.drills||[]).map(d=>d.id))
-    assert(object(p.drills.items)&&Object.entries(p.drills.items).every(([k,v])=>dids.has(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&integer(v.due,100000)&&integer(v.gap,365)&&integer(v.last,100000)&&typeof v.open==='boolean'))
+   if(p.drills.items!==undefined)assert(validBrief('drill',p.drills.items))
+   if(p.drills.measured!==undefined){
+    const c=p.drills.measured
+    assert(object(c)&&integer(c.n,p.drills.n)&&integer(c.helped,c.n)&&integer(c.solo,c.n-c.helped)&&c.solo+c.helped<=p.drills.w)
+    assert(p.drills.w-c.solo-c.helped<=p.drills.n-c.n)
    }
   }
   const s=p.settings
@@ -65,6 +75,11 @@ export function validDB(data,db){
   const order=(o,q)=>Array.isArray(o)&&o.length===q.a.length&&o.every(n=>integer(n,q.a.length-1))&&new Set(o).size===o.length
   if(p.run){
    const r=p.run
+   if(r.brief!==undefined){
+    const b=r.brief
+    assert(object(b)&&['drill','duel'].includes(b.kind)&&integer(b.d,100000)&&Array.isArray(b.keys)&&b.keys.length>0&&b.keys.length<=4)
+    assert(new Set(b.keys).size===b.keys.length&&b.keys.every(k=>briefIds[b.kind].has(k))&&integer(b.due,b.keys.length)&&integer(b.ms,600000))
+   }
    assert(Array.isArray(r.ids)&&r.ids.length&&r.ids.length<2000&&integer(r.i,r.ids.length-1)&&Array.isArray(r.orders)&&Array.isArray(r.answers)&&text(r.name,220))
    assert(integer(r.elapsed,1e14)&&integer(r.conf,2)&&(r.choice===null||integer(r.choice,(all.get(r.ids[r.i])?.a.length??0)-1))&&r.ids.length===r.orders.length&&new Set(r.ids).size===r.ids.length)
    r.ids.forEach((id,j)=>assert(all.has(id)&&order(r.orders[j],all.get(id))))

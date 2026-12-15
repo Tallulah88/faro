@@ -130,7 +130,7 @@ export function principal(ctx){
    <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>
    ${drills.length?`<details class="card keyfacts"><summary class="keyfacts-sum"><span><strong>Datos clave del tema</strong> <span class="dim">· ${quantity(drills.length,'dato exacto','datos exactos')}</span></span><span class="row no-print">${tag('Ver tabla','tint','TableProperties')}${ic('ChevronDown',18)}</span></summary><table class="mt12"><thead><tr><th>Dato preguntable</th><th>Respuesta exacta</th><th class="no-print">Estado</th></tr></thead><tbody>${concat(drills,d=>{
     const st=ctx.drillState?.(d.id)||'new'
-    const badge={mastered:['Dominado','tint'],due:['Repasar','sand'],seen:['En práctica','sky'],new:['Sin probar','']}[st]
+    const badge={mastered:['Afianzado','tint'],due:['Repasar','sand'],seen:['En práctica','sky'],new:['Sin probar','']}[st]
     return `<tr><td>${esc(d.prompt)}</td><td><b>${esc(d.answers[0])}</b></td><td class="no-print">${tag(badge[0],badge[1])}</td></tr>`
    })}</tbody></table><div class="between wrap mt12 no-print"><span class="dim">Intenta recuperarlos sin pistas antes de consultar esta tabla.</span>${btn('Entrenar memoria exacta','startDrill','topic:'+t,'small main','Sparkles')}</div></details>`:''}
    <div class="card">${sectionHead('Tus apuntes',link('Editar','note','t'+t,'Pencil'))}${noteAt('t'+t)||'<p class="hint">Resume la regla que olvidaste o anota un contraejemplo.</p>'}${btn('Crear tarjeta personal','newCard',t,'small mt12 no-print','Plus')}</div>

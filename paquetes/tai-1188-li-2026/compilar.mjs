@@ -125,13 +125,13 @@ export function compile(){
     assert(cat,'Categoría vacía')
     return
    }
-   assert(cat&&p.length===7,'Reto incompleto en retos.txt')
-   const [id,t,src,prompt,ans,hint,why]=p
+   assert(cat&&(p.length===7||p.length===8),'Reto incompleto en retos.txt')
+   const [id,t,src,prompt,ans,hint,why,match]=p
    assert(topics[t],'Tema de reto inválido '+t)
    for(const ref of src.split(' ')[0].split(','))assert(refs[ref],'Fuente desconocida '+ref)
    const answers=ans.split(';').map(x=>x.trim()).filter(Boolean)
    assert(answers.length>=1&&why.length>=30,'Reto inválido '+id)
-   drills.push({id,cat,t,src,prompt,answers,hint,why})
+   drills.push({id,cat,t,src,prompt,answers,hint,why,...(match?{match}:{})})
   })
  }
  return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,drills,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}

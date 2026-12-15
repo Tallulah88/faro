@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
 const validId=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{0,62}$/.test(s)&&!(s in Object.prototype)
-const allowedKey=k=>/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(k)&&!(k in Object.prototype)
+const allowedKey=k=>typeof k==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(k)&&!(k in Object.prototype)
 const string=s=>typeof s==='string'&&s.trim()
 export function validateIndex(index){
  const {defaultId,packages,filename}=index
@@ -26,7 +26,7 @@ export function validateContent(data,id){
   assert(/^[1-9]\d*$/.test(t.block)&&+t.block<=cfg.blocks.length,'Bloque no válido en '+key)
   assert(t.refs.length&&t.refs.every(k=>Object.hasOwn(refs,k)),'Tema sin referencias verificables '+key)
  }
- const safeURL=url=>{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password}
+ const safeURL=url=>{if(typeof url!=='string')return false;const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password}
  if(cfg.programURL)assert(safeURL(cfg.programURL))
  for(const [key,v] of Object.entries(refs))assert(allowedKey(key)&&string(v.label)&&safeURL(v.url),'Referencia no válida '+key)
  const ids=new Set()
@@ -59,6 +59,8 @@ export function validateContent(data,id){
   for(const d of data.drills){
    assert(d&&allowedKey(d.id)&&!dids.has(d.id)&&Object.hasOwn(topics,d.t)&&string(d.cat)&&string(d.prompt)&&string(d.hint)&&string(d.why),'Reto de memoria no válido '+(d?.id||''))
    assert(Array.isArray(d.answers)&&d.answers.length>=1&&d.answers.every(string),'Respuestas de reto no válidas '+d.id)
+   assert(d.match===undefined||d.match==='literal','Modo de corrección no válido '+d.id)
+   assert(d.answers.every(a=>a.length<=120&&a===a.trim()),'Respuesta no representable en el campo '+d.id)
    if(d.src)assert(d.src.split(' ')[0].split(',').every(k=>Object.hasOwn(refs,k)),'Referencia no resuelta en reto '+d.id)
    dids.add(d.id)
   }

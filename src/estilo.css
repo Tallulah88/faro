@@ -353,6 +353,7 @@ main.focus{padding-top:10px;padding-bottom:35px}
 .pip-ok{background:var(--sea)}
 .pip-bad{background:var(--red)}
 .pip-now{background:var(--focus)}
+.pip-help{background:repeating-linear-gradient(45deg,var(--sea) 0 3px,transparent 3px 6px)}
 .keylist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .keylist li{display:flex;align-items:center;gap:12px;font-size:.94rem;line-height:1.4}
 .keylist kbd{font:700 .78rem var(--title);padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--light);color:var(--ink);white-space:nowrap}

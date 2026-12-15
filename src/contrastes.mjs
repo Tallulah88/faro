@@ -1,4 +1,5 @@
-import {dayOf,dayStat,shuffled} from './motor.mjs'
+import {duelKeyFor,stepBrief} from './refuerzo.mjs'
+import {dayOf,dayStat,isoDay,shuffled} from './motor.mjs'
 
 export function contrastes(ctx){
  const {
@@ -13,24 +14,33 @@ export function contrastes(ctx){
  let timedChoice=false
  const list=()=>Array.isArray(D.contrasts)?D.contrasts:[]
  const byId=id=>list().find(c=>c.id===id)
- function buildDuel(id,timed){
+ function buildDuel(id,timed,selection){
   const source=id==='mixed'?list():[byId(id)].filter(Boolean)
-  if(!source.length)return null
-  const pool=[]
+  const pool=[],day=dayOf()
   for(const c of source){
-   c.items.forEach((it,idx)=>pool.push({duelId:c.id,title:c.title,t:c.t,src:c.src||'',options:c.options,prompt:it.prompt,answer:it.answer,why:it.why,idx}))
+   // La disposición cambia entre rondas, pero se conserva al contrastar casos de la misma familia.
+   const order=shuffled(c.options.map((_,i)=>i))
+   const options=order.map(i=>c.options[i])
+   c.items.forEach((it,idx)=>{
+    const key=duelKeyFor(c.id,idx)
+    if(selection&&!selection.includes(key))return
+    const m=ctx.p.duelItems?.[key]
+    pool.push({duelId:c.id,title:c.title,t:c.t,src:c.src||'',options,prompt:it.prompt,answer:order.indexOf(it.answer),why:it.why,key,
+     priority:!m?1:m.due<=day?(m.open?3:2):0})
+   })
   }
-  const rounds=shuffled(pool).slice(0,Math.min(8,pool.length))
+  const rounds=shuffled(pool).sort((a,b)=>b.priority-a.priority).slice(0,8)
+  if(!rounds.length)return null
   return {
    id,
-   name:id==='mixed'?'Mezcla de confundibles':source[0].title,
+   owner:ctx.p,agenda:!!selection,
+   name:selection?'Agenda · Contrastes':id==='mixed'?'Mezcla de confundibles':source[0].title,
    timed:!!timed,
    rounds,
    i:0,
    answers:[],
    streak:0,
    bestStreak:0,
-   startedAt:Date.now(),
    itemAt:Date.now(),
    totalMs:0,
    newRecord:false
@@ -46,17 +56,17 @@ export function contrastes(ctx){
    const key=norm(q).trim()
    const visible=key?items.filter(c=>norm([c.title,topicLabel(c.t),...c.options].join(' ')).includes(key)):items
    if(!visible.length)return empty('No hay duelos que coincidan con «'+q.trim()+'».')
-   return `${!topic&&!key&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos'+(stats.mixed.bestMs?' · mejor '+itime(stats.mixed.bestMs):''):'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
+   return `${!topic&&!key&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos'+(stats.mixed.perfectMs?' · mejor '+itime(stats.mixed.perfectMs):''):'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
    ${concat(visible,c=>{
     const s=stats[c.id]
-    const sub=s?accurate(s.w,s.n)+' aciertos'+(s.bestMs?' · mejor '+itime(s.bestMs):''):c.options.join(' vs ')+' · '+quantity(c.items.length,'caso','casos')
+    const sub=s?accurate(s.w,s.n)+' aciertos'+(s.perfectMs?' · mejor '+itime(s.perfectMs):''):c.options.join(' vs ')+' · '+quantity(c.items.length,'caso','casos')
     return item('ArrowLeftRight',c.title,sub,'startDuel',c.id,'sky')
    })}`
   }
   ctx._renderDuels=q=>{const box=document.getElementById('duelList');if(box)box.innerHTML=renderList(filtered,q)}
   dialog(topic?'Confundibles · '+topicLabel(topic):'Duelos de contraste',`
-   <p class="hint mb12">Distingue rápido conceptos parecidos que suelen confundirse en el examen. Cada ronda consta de hasta 8 decisiones con explicación inmediata del criterio diferencial.</p>
-   <div class="mb">${tick('duelTimed','Modo reflejos (medir tiempo y marca personal con ≥ 75 % de aciertos)',timedChoice)}</div>
+   <p class="hint mb12">Compara casos y elige qué regla se aplica. Recibirás una explicación tras cada decisión. Las confusiones se vuelven a comprobar en otro día.</p>
+   <div class="mb">${tick('duelTimed','Medir la rapidez · solo hay marca personal con pleno en un duelo concreto',timedChoice)}</div>
    ${!topic&&filtered.length>8?`<div class="search mb12"><label class="sr" for="duelFilter">Filtrar duelos de contraste</label>${ic('Search')}<input type="search" id="duelFilter" placeholder="Filtrar por tema o concepto (${filtered.length} duelos)…" autocomplete="off"></div>`:''}
    <div class="list" id="duelList">${renderList(filtered)}</div>`,!topic&&filtered.length>8)
  }
@@ -66,15 +76,15 @@ export function contrastes(ctx){
  document.addEventListener('change',e=>{
   if(e.target.name==='duelTimed')timedChoice=e.target.checked
  })
- actions.startDuel=(id='mixed',forceTimed='')=>{
+ actions.startDuel=(id='mixed',forceTimed='',selection)=>{
   if(ctx.p.exam)return dialog('Examen abierto',continueExam())
   const timed=forceTimed==='1'?true:forceTimed==='0'?false:timedChoice
-  duel=buildDuel(id,timed)
+  duel=buildDuel(id,timed,Array.isArray(selection)?selection:null)
   if(!duel)return
   go('duel')
  }
  actions.duelPick=pos=>{
-  if(!duel||duel.i>=duel.rounds.length||duel.answers[duel.i])return
+  if(!duel||duel.owner!==ctx.p||duel.i>=duel.rounds.length||duel.answers[duel.i])return
   const idx=+pos,cur=duel.rounds[duel.i]
   if(!Number.isInteger(idx)||idx<0||idx>=cur.options.length)return
   const ms=Math.max(100,Math.min(300000,Date.now()-duel.itemAt))
@@ -86,16 +96,18 @@ export function contrastes(ctx){
   const day=dayOf(),d=dayStat(ctx.p,day)
   d.duels=(d.duels||0)+1
   ctx.p.daily[day]=d
+  ctx.p.duelItems??={}
+  ctx.p.duelItems[cur.key]=stepBrief(ctx.p.duelItems[cur.key],ok,false,day,ctx.p.settings.date?isoDay(ctx.p.settings.date):undefined)
   ctx.p.duels??={}
   const s=ctx.p.duels[duel.id]??={n:0,w:0,rounds:0,goodRounds:0}
   s.n++;s.w+=+ok
-  if(duel.answers.length===duel.rounds.length){
+  if(!duel.agenda&&duel.answers.length===duel.rounds.length){
    const wins=duel.answers.filter(a=>a.ok).length
    const passed=wins/duel.rounds.length>=0.75
    s.rounds=(s.rounds||0)+1
    if(passed)s.goodRounds=(s.goodRounds||0)+1
-   if(duel.timed&&passed&&(!s.bestMs||duel.totalMs<s.bestMs)){
-    s.bestMs=duel.totalMs
+   if(duel.timed&&duel.id!=='mixed'&&wins===duel.rounds.length&&(!s.perfectMs||duel.totalMs<s.perfectMs)){
+    s.perfectMs=duel.totalMs
     duel.newRecord=true
    }
   }
@@ -103,13 +115,13 @@ export function contrastes(ctx){
   document.getElementById('duelFeedback')?.focus({preventScroll:true})
  }
  actions.duelNext=()=>{
-  if(!duel||!duel.answers[duel.i])return
+  if(!duel||duel.owner!==ctx.p||!duel.answers[duel.i])return
   duel.i++
   duel.itemAt=Date.now()
   render(true)
  }
  views.duel=()=>{
-  if(!duel)return heading('Duelos de contraste')+empty('No hay una ronda activa.',btn('Elegir duelo','duels','','main'))
+  if(!duel||duel.owner!==ctx.p)return heading('Duelos de contraste')+empty('No hay una ronda activa.',btn('Elegir duelo','duels','','main'))
   const n=duel.rounds.length,i=duel.i,cur=duel.rounds[i],a=duel.answers[i]
   const wins=duel.answers.filter(x=>x.ok).length
   if(!cur){
@@ -124,9 +136,9 @@ export function contrastes(ctx){
      <div class="stat"><div class="ico sky">${ic('Clock',22)}</div><div><div class="metric">${itime(duel.totalMs)}</div><div class="dim">${itime(avgMs)} / ítem</div></div></div>
      <div class="stat"><div class="ico sand">${ic('Flame',22)}</div><div><div class="metric">${duel.bestStreak}</div><div class="dim">Mejor racha</div></div></div>
     </div>
-    <p class="hint">${duel.timed?(wins/n>=0.75?'La precisión supera el 75 %, así que el tiempo cuenta como referencia personal.':'Para registrar marca de velocidad hace falta al menos un 75 % de precisión: la rapidez sin acierto no suma puntos en el examen.'):'Alternar conceptos que se parecen entrena el ojo para los distractores del examen.'}</p>
+    <p class="hint">${duel.agenda?'Has terminado el contraste previsto en tu agenda.':duel.timed&&duel.id!=='mixed'?'Para comparar tiempos se exige acertar todos los casos del mismo duelo.':'Antes de repetir, intenta explicar qué cambia la respuesta entre dos casos.'}</p>
     ${missed.length?`<h2 class="mt mb12">Criterios a revisar</h2>${concat(missed,({r,a:ans})=>`<details class="reviewrow" open><summary>${esc(r.prompt)}</summary><p class="bad">Elegiste · ${esc(r.options[ans.choice])}</p><p class="good"><b>Corresponde a · ${esc(r.options[r.answer])}</b></p><p>${esc(r.why)}</p>${citation({src:r.src,t:r.t,id:r.duelId})}${link('Ver guía del tema','tema',r.t,'BookOpen')}</details>`)}`:''}
-    <div class="row mt">${btn('Otra ronda','startDuel',duel.id,'main','RotateCcw',duel.timed?'1':'0')}${btn('Elegir otro duelo','duels','','','ArrowLeftRight')}</div>
+    <div class="row mt">${duel.agenda?btn('Volver a Hoy','go','hoy','main','House'):btn('Otra ronda','startDuel',duel.id,'main','RotateCcw',duel.timed?'1':'0')}${btn('Elegir otro duelo','duels','','','ArrowLeftRight')}</div>
    </div>`
   }
   return `<div class="studyhead">${identity()}<span class="small grow">${esc(duel.name)}</span>${btn('Salir','go','practica','small','X')}</div>
@@ -158,17 +170,21 @@ export function contrastes(ctx){
   if(n>=0&&n<cur.options.length){actions.duelPick(n);return true}
   return false
  }
- const duelCard=()=>list().length?actionCard('Duelos de contraste','Distingue rápido conceptos parecidos que suelen provocar trampas en el examen.','ArrowLeftRight','duels','','sky','Elegir duelo'):''
- const duelHomeItem=()=>list().length?item('ArrowLeftRight','Duelo de confundibles','8 decisiones rápidas para entrenar el criterio diferencial','duels','','sky'):''
+ const duelCard=()=>list().length?actionCard('Duelos de contraste','Compara situaciones parecidas y detecta qué detalle cambia la respuesta.','ArrowLeftRight','duels','','sky','Elegir duelo'):''
+ const duelHomeItem=()=>list().length?item('ArrowLeftRight','Duelo de confundibles','Distingue qué regla se aplica a cada caso','duels','','sky'):''
  const topicDuelLink=t=>list().some(c=>c.t===t)?btn('Entrenar confundibles','duels',t,'soft','ArrowLeftRight'):''
  function duelProgress(){
   const entries=Object.entries(ctx.p.duels||{}).filter(([,s])=>s.n>0)
   if(!entries.length)return ''
+  const stats=Object.values(ctx.p.duelItems||{})
+  const pending=stats.filter(m=>m.open||m.due<=dayOf()).length
+  const n=entries.reduce((a,[,s])=>a+s.n,0),w=entries.reduce((a,[,s])=>a+s.w,0)
   return `<section class="card mt">${sectionHead('Duelos de contraste',link('Practicar','duels','','ArrowLeftRight'))}
-  ${concat(entries,([id,s])=>{
-   const name=id==='mixed'?'Mezcla de confundibles':byId(id)?.title||id
-   return `<div class="between wrap mt8"><strong>${esc(name)}</strong><div class="row">${tag(accurate(s.w,s.n)+' · '+pct(s.w,s.n))}${s.bestMs?tag('Mejor '+itime(s.bestMs),'sky','Timer'):''}</div></div>`
-  })}</section>`
+  <div class="between wrap mb8"><strong>${quantity(pending,'distinción por repasar','distinciones por repasar')}</strong>${tag(accurate(w,n)+' · '+pct(w,n))}</div>
+  <details><summary>Resultados por ronda</summary>${concat(entries,([id,s])=>{
+   const name=id==='mixed'?'Mezclas y agenda':byId(id)?.title||id
+   return `<div class="between wrap mt8"><strong>${esc(name)}</strong><div class="row">${tag(accurate(s.w,s.n)+' · '+pct(s.w,s.n))}${s.perfectMs?tag('Pleno en '+itime(s.perfectMs),'sky','Timer'):s.bestMs?tag('Marca anterior '+itime(s.bestMs)):''}</div></div>`
+  })}</details></section>`
  }
  Object.assign(ctx,{
   duelCard,duelHomeItem,duelKey,duelProgress,topicDuelLink
