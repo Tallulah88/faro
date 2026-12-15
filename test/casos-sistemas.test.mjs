@@ -68,20 +68,48 @@ test('Híbrido · capacidad de nodos, subredes CIDR, RAID 5, incrementales, VPN,
  assert.equal(solution('p4d-11'),'12 bits de desplazamiento y 20 bits de número de página')
  assert.equal(solution('p4d-12'),`${60*100/75} % y ${60*100/(60+40)} %`)
 })
+function repartir(red,uso){
+ // Trabajar en bytes evita las conversiones de direcciones a enteros con signo.
+ const [base,s]=red.split('/'),parts=base.split('.').map(Number)
+ const range=2**(32-s),ip=i=>[...parts.slice(0,2),parts[2]+Math.floor(i/256),i%256].join('.')
+ let start=0
+ const segments=uso.map(n=>{
+  const bits=Math.ceil(Math.log2(n+2)),size=2**bits
+  assert.equal(start%size,0)
+  const seg={cidr:ip(start)+'/'+(32-bits),end:'/'+(32-bits)+' y '+ip(start+size-1)}
+  start+=size
+  return seg
+ })
+ assert.ok(start<=range)
+ const free=[]
+ while(start<range){
+  let size=1
+  while(start%(2*size)===0&&start+2*size<=range)size*=2
+  free.push({cidr:ip(start)+'/'+(32-Math.log2(size)),size})
+  start+=size
+ }
+ return {segments,free}
+}
 test('Directorio activo · VLSM consecutivo, fragmentación IPv4, BDP, RAID 6, diferenciales, páginas y complemento a dos',()=>{
  const plan=D.cases['4e'].context.split('\n').filter(l=>l.startsWith('VLAN')).map(s=>+s.match(/(\d+) direcciones/)[1])
  const prefixes=plan.map(n=>32-Math.ceil(Math.log2(n+2)))
  assert.deepEqual(prefixes,[23,25,26])
- assert.equal(solution('p4e-1'),'/23 y 172.24.65.255')
- assert.equal(solution('p4e-2'),'172.24.66.0/25')
- assert.equal(solution('p4e-3'),'172.24.66.192/26')
+ const {segments,free}=repartir(D.cases['4e'].context.match(/172[.\d]+\/22/)[0],plan)
+ assert.equal(solution('p4e-1'),segments[0].end)
+ assert.equal(solution('p4e-2'),segments[1].cidr)
+ assert.equal(solution('p4e-3'),free.find(s=>s.cidr.startsWith('172.24.66.')).cidr)
  const maxPayload=Math.floor((1400-20)/8)*8
- assert.equal(numeric('p4e-4'),Math.ceil(3000/maxPayload))
+ const fragments=Math.ceil(3000/maxPayload)
+ assert.equal(solution('p4e-4'),`${fragments} fragmentos, último de ${3000-(fragments-1)*maxPayload+20} bytes`)
  assert.equal(numeric('p4e-5'),100*24/8)
  assert.equal(numeric('p4e-6'),(8-2)*6)
  assert.equal(numeric('p4e-7'),2)
  assert.equal(numeric('p4e-12'),64*1024/8)
- assert.equal(solution('p4e-13'),`${68*100/(68+12)} % y ${68*100/80} %`)
+ const [,reales,aciertos,falsas]=D.cases['4e'].context.match(/(\d+) intrusiones reales detecta (\d+) y produce además (\d+) falsas/).map(Number)
+ assert.equal(solution('p4e-13'),`${aciertos*100/(aciertos+falsas)} % y ${aciertos*100/reales} %`)
+ assert.notEqual(aciertos+falsas,reales)
+ assert.equal(solution('p4e-19'),segments[2].cidr+' → '+segments[1].cidr)
+ assert.equal(getQ('p4e-17').a.filter(s=>s.includes("Status -eq 'Stopped'")&&s.endsWith('Sort-Object Name')).length,1)
  assert.equal(parseInt('11111011',2)-256,-5)
  assert.equal(solution('p4e-15'),'−5')
 })
@@ -89,9 +117,10 @@ test('Ransomware · VLSM de contingencia, RAID 10, incrementales, VPN, claves, S
  const plan=D.cases['4f'].context.split('\n').filter(l=>l.startsWith('VLAN')).map(s=>+s.match(/(\d+) direcciones/)[1])
  const prefixes=plan.map(n=>32-Math.ceil(Math.log2(n+2)))
  assert.deepEqual(prefixes,[25,26,27])
- assert.equal(solution('p4f-1'),'/25 y 10.72.16.127')
- assert.equal(solution('p4f-2'),'10.72.16.128/26')
- assert.equal(solution('p4f-3'),'10.72.16.224/27')
+ const {segments,free}=repartir(D.cases['4f'].context.match(/10[.\d]+\/23/)[0],plan)
+ assert.equal(solution('p4f-1'),segments[0].end)
+ assert.equal(solution('p4f-2'),segments[1].cidr)
+ assert.equal(solution('p4f-3'),free.sort((a,b)=>b.size-a.size)[0].cidr)
  assert.equal(numeric('p4f-4'),(10/2)*4)
  assert.equal(numeric('p4f-5'),1+3)
  assert.equal(numeric('p4f-6'),(900*8000)/(250*.8)/3600)
@@ -106,7 +135,9 @@ test('Ransomware · VLSM de contingencia, RAID 10, incrementales, VPN, claves, S
   else if(id===0)done0=clk
  }
  assert.equal(numeric('p4f-16'),done0)
- assert.equal(solution('p4f-17'),'12 bits de desplazamiento y 20 bits de VPN')
+ const addr=Number(getQ('p4f-17').q.match(/0x[0-9A-F]{8}/)[0])
+ const hex=n=>'0x'+n.toString(16).toUpperCase()
+ assert.equal(solution('p4f-17'),`Página ${hex(addr>>>12)} y desplazamiento ${hex(addr&4095)}`)
  assert.equal(solution('p4f-19'),`${45*100/(45+15)} % y ${45*100/50} %`)
  assert.equal(numeric('p4f-20'),parseInt('0xA5',16))
 })

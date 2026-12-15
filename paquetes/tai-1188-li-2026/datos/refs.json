@@ -4315,5 +4315,81 @@
  "PYGEN": {
   "label": "Python · Expresiones generadoras",
   "url": "https://docs.python.org/es/3/reference/expressions.html"
+ },
+ "KVOL": {
+  "label": "Kubernetes · Volúmenes persistentes y reservas",
+  "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+ },
+ "KDEP": {
+  "label": "Kubernetes · Despliegues",
+  "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+ },
+ "KSRV": {
+  "label": "Kubernetes · Servicios",
+  "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+ },
+ "KRES": {
+  "label": "Kubernetes · Recursos y planificación",
+  "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+ },
+ "WAFD": {
+  "label": "OWASP · Cortafuegos de aplicaciones web",
+  "url": "https://owasp.org/www-community/Web_Application_Firewall"
+ },
+ "PGPART": {
+  "label": "PostgreSQL · Particionamiento de tablas",
+  "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+ },
+ "GPORD": {
+  "label": "Microsoft · Orden de aplicación de directivas",
+  "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+ },
+ "MSKERB": {
+  "label": "Microsoft · Tolerancia horaria en Kerberos",
+  "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization"
+ },
+ "DOSEC": {
+  "label": "Docker · Aislamiento y capacidades de Linux",
+  "url": "https://docs.docker.com/engine/security/"
+ },
+ "POSCOMP": {
+  "label": "JLS 21 · Tipos enteros y complemento a dos",
+  "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html"
+ },
+ "PSWHERE": {
+  "label": "Microsoft · Where-Object",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object"
+ },
+ "PGPITR": {
+  "label": "PostgreSQL · Archivo continuo y PITR",
+  "url": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+ },
+ "MSS": {
+  "label": "Linux man-pages · ss",
+  "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+ },
+ "SSHCLIENT": {
+  "label": "OpenBSD · Permisos de claves privadas de OpenSSH",
+  "url": "https://man.openbsd.org/ssh.1"
+ },
+ "ADRS": {
+  "label": "Microsoft · Recuperación de Active Directory y vigencia de tickets",
+  "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password"
+ },
+ "DRWORM": {
+  "label": "CISA y MS-ISAC · Respaldo y restauración frente a ransomware",
+  "url": "https://www.cisa.gov/sites/default/files/2023-01/CISA_MS-ISAC_Ransomware%20Guide_S508C.pdf#page=3"
+ },
+ "AWSLK": {
+  "label": "AWS · Retención de objetos y WORM",
+  "url": "https://docs.aws.amazon.com/es_es/AmazonS3/latest/userguide/object-lock.html"
+ },
+ "LINMOD": {
+  "label": "Linux man-pages · Modos de chmod",
+  "url": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+ },
+ "AEPBN": {
+  "label": "AEPD · Notificación de brechas de datos personales",
+  "url": "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion"
  }
 }
