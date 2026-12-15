@@ -6,7 +6,9 @@ const errors={}
 async function scan(width){
  // La auditoría inyecta axe solo en un contexto desechable. El resto de pruebas mantiene CSP.
  const {p,hit,loc,nav,submit,check,close,snap}=await windowTest(browser,width,850,{bypassCSP:true})
+ let reviewed=0
  async function review(label){
+  reviewed++
   await check(label)
   const {violations}=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
   for(const v of violations){
@@ -20,13 +22,16 @@ async function scan(width){
  await hit('go','semana');await review('Agenda')
  await nav('temario');await review('Temario')
  await hit('tema','47');await review('Guía')
+ await hit('focusGuide','47');await hit('focusSize');await review('Modo foco');await hit('close')
  await hit('toggleRecite');await loc('details.keyfacts summary').click();await review('Guía en lectura activa')
  await hit('toggleRecite')
  await hit('start','topic','47')
  await loc('[data-do=strike]').first().click()
  await review('Test');await hit('choose',1);await hit('answer')
  await review('Corrección')
- await hit('quitRun')
+ await hit('next');await hit('blank');await hit('endRun');await hit('finishRun')
+ await hit('focusRetry');await review('Segunda vuelta');await hit('close')
+ await hit('go','hoy')
  await nav('practica');await review('Práctica')
  await hit('duels');await review('Diálogo de contrastes');await hit('startDuel','c-sql-where-having')
  await review('Duelo de contraste');await hit('duelPick',0);await review('Corrección de contraste')
@@ -62,7 +67,7 @@ async function scan(width){
  await hit('pickRetry',2);await hit('markRetry');await review('Reintento corregido')
  await hit('go','cuaderno');await hit('openMisses');await review('Fallos INAP')
  await close()
- console.log('Revisados 37 estados de pantalla, incluidos siete en tema oscuro a '+width+' px')
+ console.log('Revisados '+reviewed+' estados de pantalla a '+width+' px')
 }
 try{
  await Promise.all([scan(1366),scan(360)])

@@ -233,7 +233,7 @@ export function standardWeek(data,p,day){
    }
    const due=allDue.filter(q=>wait(q).due<=d&&!done.has(q.id)).sort((a,b)=>urgency(b,d)-urgency(a,d))
    const nextCase=caseDays.get(i)
-   const share=deadline<=2?1:nextCase ? .45:.64
+   const share=deadline<=2?1:nextCase ? nextCase.reviewShare:.64
    for(const q of due){
      if(row.ms>=ceiling*share)break
      if(canAdd(q))add(q)
@@ -248,11 +248,11 @@ export function standardWeek(data,p,day){
     if(b){row.brief=b;row.ms+=b.ms}
    }
    if(nextCase){
-     const eligible=avail.filter(q=>data.cases?.[q.cs]?.route===nextCase&&!q.hold&&!wait(q)&&canAdd(q))
+     const eligible=avail.filter(q=>q.cs&&nextCase.accept(q)&&!q.hold&&!wait(q)&&canAdd(q))
      const id=eligible[0]?.cs
      if(id){
        row.cs=id
-       for(const q of eligible.filter(q=>q.cs===id).slice(0,7))if(canAdd(q))add(q)
+       for(const q of eligible.filter(q=>q.cs===id).slice(0,nextCase.limit))if(canAdd(q))add(q)
      }
    }
    if(!row.cs&&deadline>1){

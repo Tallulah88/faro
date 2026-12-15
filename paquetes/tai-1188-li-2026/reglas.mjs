@@ -15,13 +15,13 @@ function afterStudy(p,q,result){
 }
 function plan({data,p,s,day,avail,wait,days,work,sample,touched,topicKeys,cap}){
  const practical=p.history.filter(h=>h.scores[h.route])
- const count=k=>practical.filter(h=>h.route===k).length+avail.filter(q=>q.cs?.[0]===k&&wait(q)).length/(data.cfg.countP||20)
+ const count=k=>practical.filter(h=>h.route===k).length+avail.filter(q=>data.cases[q.cs]?.route===k&&wait(q)).length/(data.cfg.countP||20)
  const routes=Object.keys(data.cfg.routes).filter(k=>s.route==='0'||k===s.route).sort((a,b)=>count(a)-count(b))
  const lastPract=practical[0]?.day??-Infinity
  const lastFull=practical.find(h=>h.scores.T)?.day??-Infinity
  const canFull=s.minutes>=data.cfg.minutes&&day-lastFull>=14&&touched>=Math.ceil(.7*topicKeys.length)&&practical.length>=1&&
     avail.filter(q=>q.k==='q').length>=data.cfg.countT+data.cfg.reserves&&Object.keys(data.cfg.routes).every(k=>
-     Object.keys(data.cases).some(id=>id[0]===k&&avail.filter(q=>q.cs===id).length===data.cfg.countP+data.cfg.reserves))
+     Object.keys(data.cases).some(id=>data.cases[id].route===k&&avail.filter(q=>q.cs===id).length===data.cfg.countP+data.cfg.reserves))
  const slot=d=>days.indexOf(localWeekday(d))
  // Las posiciones se fijan en la semana natural para que una ventana móvil no aplace siempre el supuesto.
  const fullIndex=canFull?work.findIndex(r=>slot(r.d)===days.length-1&&cap-r.d>2):-1
@@ -35,6 +35,8 @@ function plan({data,p,s,day,avail,wait,days,work,sample,touched,topicKeys,cap}){
      caseDays.set(i,routes.find(k=>k!==prior)||routes[0])
    }
  }
+ // El núcleo solo recibe criterios de selección y el presupuesto de cada tanda.
+ for(const [i,route] of caseDays)caseDays.set(i,{accept:q=>data.cases[q.cs]?.route===route,limit:7,reviewShare:.45})
  return {fullIndex,caseDays}
 }
 function upgrade(p,changed){

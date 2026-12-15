@@ -138,7 +138,7 @@ export function principal(ctx){
   ${alert}
   <div class="workgrid">
   <div class="stack">
-   <article class="card lesson"><div class="between wrap mb"><div class="row">${tag('Síntesis didáctica','tint','BookOpen')}${btn(recite?'Mostrar síntesis':'Lectura activa','toggleRecite','',recite?'small main':'small',recite?'Eye':'EyeOff')}</div>${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
+   <article class="card lesson"><div class="between wrap mb"><div class="row">${btn('Modo foco','focusGuide',t,'small soft no-print','BookOpen')}${btn(recite?'Mostrar síntesis':'Lectura activa','toggleRecite','',recite?'small main':'small',recite?'Eye':'EyeOff')}</div>${cfg.programURL?external(cfg.programLabel||'Programa oficial',cfg.programURL,'link'):''}</div>
    ${recite?'<div class="note tint mb no-print small"><b>Método 3R (leer · recitar · revisar):</b> lee el título de cada apartado, explica la regla con tus palabras y despliega después para comprobar qué omitiste.</div>':''}
    ${concat(theme.notes,([k,v])=>recite?`<details class="recite-sec"><summary class="recite-sum"><span class="recite-title">${esc(k)}</span><span class="recite-hint no-print">Comprobar ${ic('ChevronDown',16)}</span></summary><p class="pre mt8">${esc(v)}</p></details>`:`<section><h3>${esc(k)}</h3><p class="pre">${esc(v)}</p></section>`)}
    <div class="row mt no-print">${btn(ctx.p.read[t]?'Leído':'Marcar como leído','read',t,ctx.p.read[t]?'soft':'',ctx.p.read[t]?'CircleCheck':'Check')}${btn('Hacer test','start','topic','main','Play',t)}</div></article>

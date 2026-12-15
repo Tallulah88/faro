@@ -68,7 +68,9 @@ export function adaptacion(ctx){
  hooks.application=t=>{
   const task=D.applications[t]
   return `<section class="card twist"><div class="eyebrow mb8 inline-flex">${ic('Shuffle',17)} Cambia una condición</div>
-  <h3>${esc(task.prompt)}</h3><details class="mt12"><summary>Comprobar mi razonamiento</summary>
+  <h3>${esc(task.prompt)}</h3>
+  <details class="mt12 no-print"><summary>Una pista</summary><p class="mt8">${esc(task.hint)}</p></details>
+  <details class="mt12"><summary>Comprobar mi razonamiento</summary>
   <p class="mt8">${esc(task.answer)}</p>${ctx.citation(task)}</details></section>`
  }
  hooks.historyTopic=t=>link('Ver práctica histórica','historyTopic',t,'History')

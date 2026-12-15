@@ -1,4 +1,4 @@
-FARO 1.2.0   ·   TAI, INGRESO LIBRE 2026
+FARO 1.3.0   ·   TAI, INGRESO LIBRE 2026
 Edición del 15 de diciembre de 2026   ·   Herramienta independiente
 
 ABRIR Y EMPEZAR
@@ -15,11 +15,16 @@ PRIMERA SESIÓN
    Prueba ambos supuestos si aún no has decidido. La fecha objetivo es personal.
 3. En «Temario», abre una guía sugerida. Lee una sección, ocúltala con «Lectura
    activa», explica la regla sin mirar y contrasta lo que te ha faltado.
-4. Resuelve el caso «Cambia una condición» al final de la síntesis. Explica
-   la solución antes de desplegarla. Usa el marcapáginas para volver a la guía.
+   En «Modo foco» puedes leer apartado a apartado y ampliar la letra.
+4. Resuelve el caso «Cambia una condición». Si te atascas, abre «Una pista»
+   antes de consultar la solución. Fija la guía para volver desde «Hoy».
 5. Anota en el «Cuaderno» por qué fallaste y qué dato cambiaría la solución.
    Al día siguiente, abre «Hoy». La agenda organiza repasos y material nuevo.
    Si te propone un refuerzo corto, ya está incluido en el tiempo previsto.
+
+Al terminar una práctica, «Segunda vuelta» te permite explicar los fallos
+y aciertos al azar sin ver la solución. Puedes repetir solo lo que te costó.
+Este ensayo no altera la puntuación ni la fecha de tus próximos repasos.
 
 ELEGIR PRÁCTICA
 • Para explicar una idea de memoria, elige tarjetas. Para recordar cifras,

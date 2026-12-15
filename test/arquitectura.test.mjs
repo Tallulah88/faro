@@ -14,7 +14,7 @@ test('Aislamiento · catálogo registrado, selección segura y nombres de ficher
  const pack=content()
  assert.equal(index.filename,'Faro.html')
  assert.deepEqual(Object.keys(pack.applications),Object.keys(pack.topics))
- assert.ok(Object.values(pack.applications).every(c=>c.prompt.length>32&&c.answer.length>60))
+ assert.ok(Object.values(pack.applications).every(c=>c.prompt.length>32&&c.answer.length>60&&c.hint.length>=20))
  assert.equal(new Set(Object.values(pack.applications).map(c=>c.prompt)).size,34)
  assert.equal(pack.cfg.id,index.defaultId)
  for(const bad of ['../test','..','__proto__','file:///c:/','Unknown','pack/test','constructor','c:']){
@@ -33,7 +33,7 @@ test('Aislamiento · catálogo registrado, selección segura y nombres de ficher
 test('Independencia · sin datos específicos ni dependencias de paquetes en el núcleo',()=>{
  for(const file of readdirSync('src').filter(x=>x.endsWith('.mjs'))){
   const code=readFileSync('src/'+file,'utf8')
-  assert.doesNotMatch(code,/\b(TAI|INAP|IPS|1188)\b|paquetes\/|\.countP\b|\.countT\b|\bgoal[TP]\b|\.routes\b|\.papers\b|q\.t\[0\]|stats\['weak'|penalización típica|25 %|1\/3/,file)
+  assert.doesNotMatch(code,/\b(TAI|INAP|IPS|1188)\b|paquetes\/|\.countP\b|\.countT\b|\bgoal[TP]\b|\.routes?\b|\.papers\b|q\.t\[0\]|stats\['weak'|penalización típica|25 %|1\/3/,file)
  }
 })
 test('Núcleo · temas alfanuméricos, bloques sin relación con el identificador, 2 o 6 alternativas, sin examen',()=>{

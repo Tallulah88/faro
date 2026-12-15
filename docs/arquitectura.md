@@ -40,10 +40,12 @@ Un paquete es código local de confianza sujeto a revisión. Su desarrollo exige
 | `validate(data,profile,helpers)` | Comprueba estado adicional, historial y exámenes, incluidos los que quedaron sin entregar. |
 | `boost(topic,profile)` | Ajusta la prioridad de un tema. |
 | `diagnostic(question)` y `grouped(question)` | Determinan qué entra en el diagnóstico y qué ejercicios conviene reservar para sesiones agrupadas. |
-| `plan(context)` | Reserva huecos para pruebas completas y casos dentro de la agenda común. |
+| `plan(context)` | Reserva huecos para pruebas completas y casos dentro de la agenda común. Cada valor de `caseDays` aporta `accept(actividad)`, el límite de preguntas `limit` y la fracción del tiempo destinada al repaso previo `reviewShare`. El paquete decide cómo elegir los casos. |
 | `weekPlan(data,profile,day)` y `queue(data,profile,options)` | Permiten sustituir la planificación o la selección de actividades si el programa necesita otra estrategia. |
 
 El esquema común incluye bloques ordenados a partir de uno, títulos, códigos de tema estables, referencias HTTPS, fragmentos de guía y un banco de práctica. El mecanismo de respuesta compartido admite tarjetas de recuperación y preguntas de elección única de dos a nueve opciones. El índice interno correcto es cero y la presentación se baraja. La hoja oficial de TAI respeta el orden original. Un formato diferente, como una prueba oral, precisaría su presentación y corrección en el paquete. No se presupone que todo ejercicio pueda adaptarse a una pregunta de test.
+
+El [modo foco](../src/foco.mjs) utiliza los apartados de cada tema y las respuestas de la última sesión. Su autoevaluación es transitoria. No escribe en el perfil, no cambia el modelo de memoria y no usa material de exámenes reservados.
 
 Las pantallas de extensión se integran en `ctx.views` y `ctx.navItems`. Las funciones de `ctx.hooks` permiten añadir controles a la práctica y al plan, detalles a las guías, bloques de progreso o reacciones al teclado, el reloj y el renderizado. [La adaptación de TAI](../paquetes/tai-1188-li-2026/vistas/adaptacion.mjs) permite localizar esos puntos. Al pasar texto de usuario a HTML se emplea `ctx.esc`. Los enlaces solo se generan con fuentes incluidas al compilar.
 
@@ -66,5 +68,5 @@ Checklist para incorporar una nueva oposición en el futuro:
 
 Los paquetes pueden aportar `Empezar.txt` junto al compilador. La compilación copia la guía del paquete predeterminado. Las actualizaciones del contenido se declaran por versión en `editions`. El núcleo vuelve a programar solo los identificadores afectados. Para TAI, `datos/ediciones.json` contiene las listas acumulativas de preguntas y retos. Mantener el índice correcto y el número de alternativas es necesario para reutilizar las hojas guardadas en esta migración. Un cambio incompatible requiere otra transformación explícita.
 
-La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_RECENT` y `FARO_LAST` permiten incluir dos referencias más. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
+La variable `FARO_PREVIOUS` activa una prueba adicional que crea notas, una sesión y un simulacro en una compilación anterior y restaura esos datos en la actual dentro de un navegador aislado. `FARO_RECENT`, `FARO_LAST` y `FARO_120` permiten incluir tres referencias más. `FARO_PDF` activa la verificación visual con el cuadernillo indicado en el README. Para una revisión editorial se vuelve a contrastar el contenido de las fuentes y las plantillas, además de ejecutar las pruebas.
 

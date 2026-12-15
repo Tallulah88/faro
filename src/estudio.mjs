@@ -221,6 +221,7 @@ export function estudio(ctx){
   <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(sessionMs),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
   <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
   ${challenge(r,true)}
+  ${a.some(v=>!v.previous&&(!v.win||v.conf===0))?`<div class="row mt12">${btn('Segunda vuelta','focusRetry','','soft','Repeat2')}<span class="hint grow">Intenta explicar tus fallos y aciertos al azar sin ver las opciones. No cambia tu puntuación ni los repasos.</span></div>`:''}
   ${breakNote}
   ${brief?`<section class="note sky mt"><h2>${ctx.briefName(brief)}</h2><p class="mt8">Tu última tarea de agenda · ${ctx.briefDetails(brief)}. Ya está incluida en el tiempo previsto.</p><div class="row mt12">${btn('Hacer el refuerzo','startBrief','','main','Play')}${link('Dejar para luego','go','hoy')}</div></section>`:''}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>

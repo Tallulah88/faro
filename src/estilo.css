@@ -118,6 +118,7 @@ main.narrow{max-width:980px}
 .btn.small,.chip{font-size:.865rem;padding:8px 13px;min-height:38px}
 .btn.large{padding:14px 21px;font-size:.99rem;min-height:49px}
 .chip{border-radius:40px}
+button.chip:not(:disabled){transition:box-shadow .16s,transform .16s}
 .link{display:inline-flex;align-items:center;gap:6px;line-height:1.35;color:var(--sea);font-weight:650;font-size:.92rem;min-height:32px;max-width:100%;text-decoration:none}
 .link:hover{text-decoration:underline;text-underline-offset:4px}
 .icon{padding:8px;width:42px;height:42px;min-height:0;vertical-align:middle;flex-shrink:0}
@@ -174,6 +175,14 @@ button.item:hover b,.item:hover>.arr{color:var(--sea)}
 .quest-track span{display:grid;place-items:center;min-height:25px;flex:1;background:var(--card);border-radius:9px;font-weight:700;font-size:.79rem}
 .quest-track .hit{background:var(--deep);color:#fff}
 .quest-track .miss{background:var(--card);color:var(--red)}
+.focus-deck{max-width:62ch;margin:auto;padding-block:4px 8px}
+.focus-deck h3{line-height:1.45;font-size:1.15rem}
+.focus-deck summary{font-weight:700;color:var(--sea)}
+.focus-text{padding:clamp(12px,2vw,22px);background:var(--light);border-radius:16px}
+.focus-text p{line-height:1.7;font-size:1.08rem}
+.focus-deck.enlarged :is(h3,.focus-text p,li,details p){font-size:1.32rem}
+.focus-deck ol{padding-left:1.6em}
+.focus-deck li+li{margin-top:8px}
 .twist .eyebrow{color:var(--teal)}
 .twist summary{color:var(--teal);font-weight:700}
 .twist details[open]{background:var(--card);padding:14px;border-radius:12px;color:var(--ink)}
