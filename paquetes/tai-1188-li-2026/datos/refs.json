@@ -4079,5 +4079,185 @@
  "METINT": {
   "label": "PAe · Métrica v.3, documentación e interfaces",
   "url": "https://administracionelectronica.gob.es/pae_Home/pae_Documentacion/pae_Metodolog/pae_Metrica_v3.html"
+ },
+ "DOCKCMD": {
+  "label": "Docker · Instrucciones del Dockerfile",
+  "url": "https://docs.docker.com/reference/dockerfile/"
+ },
+ "DOCKWHAT": {
+  "label": "Docker · Contenedor y máquina virtual",
+  "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/"
+ },
+ "KPROB": {
+  "label": "Kubernetes · Sondas de inicio, disponibilidad y actividad",
+  "url": "https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+ },
+ "KSEC": {
+  "label": "Kubernetes · Secrets",
+  "url": "https://kubernetes.io/docs/concepts/configuration/secret/"
+ },
+ "KMAP": {
+  "label": "Kubernetes · ConfigMaps",
+  "url": "https://kubernetes.io/docs/concepts/configuration/configmap/"
+ },
+ "PIPES": {
+  "label": "Microsoft · Canalización de PowerShell",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines"
+ },
+ "PSSTOP": {
+  "label": "Microsoft · Stop-Process",
+  "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/stop-process"
+ },
+ "VIRT2": {
+  "label": "Red Hat · Tipos de hipervisores",
+  "url": "https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor"
+ },
+ "VMSNAP": {
+  "label": "Broadcom · Instantáneas y copias independientes",
+  "url": "https://knowledge.broadcom.com/external/article/303399/understanding-snapshots-and-autoprotect.html"
+ },
+ "SCRIT": {
+  "label": "Microsoft · Responsabilidad compartida",
+  "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+ },
+ "SPF": {
+  "label": "RFC 7208 · SPF",
+  "url": "https://www.rfc-editor.org/rfc/rfc7208.html"
+ },
+ "DKIM": {
+  "label": "RFC 6376 · Firma DKIM",
+  "url": "https://www.rfc-editor.org/rfc/rfc6376.html"
+ },
+ "DMARC": {
+  "label": "RFC 9989 · DMARC, 2026",
+  "url": "https://www.rfc-editor.org/rfc/rfc9989.html"
+ },
+ "USM": {
+  "label": "RFC 3414 · Seguridad de SNMPv3",
+  "url": "https://www.rfc-editor.org/rfc/rfc3414.html"
+ },
+ "LDAPDN": {
+  "label": "RFC 4514 · Nombres distinguidos LDAP",
+  "url": "https://www.rfc-editor.org/rfc/rfc4514.html"
+ },
+ "OCSP": {
+  "label": "RFC 6960 · Estado de certificados",
+  "url": "https://www.rfc-editor.org/rfc/rfc6960.html"
+ },
+ "PKIX": {
+  "label": "RFC 5280 · Certificados y revocación",
+  "url": "https://www.rfc-editor.org/rfc/rfc5280.html"
+ },
+ "ADDC": {
+  "label": "Microsoft · Registros SRV de Active Directory",
+  "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created"
+ },
+ "ADKERB": {
+  "label": "Microsoft · Kerberos en Windows",
+  "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview"
+ },
+ "QOSP": {
+  "label": "Cisco · Policing y shaping",
+  "url": "https://www.cisco.com/c/en/us/support/docs/quality-of-service-qos/qos-policing/19645-policevsshape.pdf#page=3"
+ },
+ "THRM": {
+  "label": "US DOE · Gestión del flujo de aire en centros de datos",
+  "url": "https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=19"
+ },
+ "FIBER": {
+  "label": "FOA · Fibra óptica monomodo y multimodo",
+  "url": "https://thefoa.org/tech/ref/basic/fiber.html"
+ },
+ "TPAIR": {
+  "label": "Fluke · Diafonía entre pares trenzados",
+  "url": "https://www.flukenetworks.com/blog/cabling-chronicles/cable-testing-101-cross-talk-near-and-far"
+ },
+ "CABLEN": {
+  "label": "Fluke · Canal y enlace permanente",
+  "url": "https://www.flukenetworks.com/blog/cabling-chronicles/channel-permanent-link-patch-cords-mptl-e2e-oh-my"
+ },
+ "WDM": {
+  "label": "UIT-T G.694.1 · Rejilla espectral de DWDM",
+  "url": "https://www.itu.int/ITU-T/recommendations/rec.aspx?id=14498"
+ },
+ "RISKSH": {
+  "label": "NIST · Opciones de respuesta al riesgo",
+  "url": "https://csrc.nist.gov/glossary/term/risk_response"
+ },
+ "APTDEF": {
+  "label": "NIST · Amenaza persistente avanzada",
+  "url": "https://csrc.nist.gov/glossary/term/advanced_persistent_threats"
+ },
+ "CHANN": {
+  "label": "Universidad de Maine · Capacidad de Shannon",
+  "url": "https://web.eece.maine.edu/~vweaver/classes/ece435_2025s/ece435_lec23.pdf#page=11"
+ },
+ "MULTIX": {
+  "label": "Universidad de Illinois · TDM y FDM",
+  "url": "https://courses.grainger.illinois.edu/ece438/fa2019/Lectures/ECE438_FA19_1_Introduction.pdf#page=51"
+ },
+ "FIRECPD": {
+  "label": "BOE · RD 513/2017, protección contra incendios",
+  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-6606"
+ },
+ "TCPC": {
+  "label": "RFC 5681 · Control de congestión TCP",
+  "url": "https://www.rfc-editor.org/rfc/rfc5681.html"
+ },
+ "DHV": {
+  "label": "RFC 4862 · Autoconfiguración y DAD en IPv6",
+  "url": "https://www.rfc-editor.org/rfc/rfc4862.html"
+ },
+ "D6": {
+  "label": "RFC 3596 · Registros AAAA",
+  "url": "https://www.rfc-editor.org/rfc/rfc3596.html"
+ },
+ "EAPRAD": {
+  "label": "RFC 3579 · RADIUS y EAP",
+  "url": "https://www.rfc-editor.org/rfc/rfc3579.html"
+ },
+ "EAPPORT": {
+  "label": "RFC 3580 · IEEE 802.1X y RADIUS",
+  "url": "https://www.rfc-editor.org/rfc/rfc3580.html"
+ },
+ "MTUETH": {
+  "label": "RFC 894 · IP sobre Ethernet",
+  "url": "https://www.rfc-editor.org/rfc/rfc894.html"
+ },
+ "LACP": {
+  "label": "IEEE 802.1AX · Agregación de enlaces",
+  "url": "https://www.ieee802.org/1/pages/802.1AX-2014.html"
+ },
+ "LACPB": {
+  "label": "Cisco · Reparto de flujos en EtherChannel",
+  "url": "https://www.cisco.com/c/dam/en/us/td/docs/solutions/Enterprise/Small_Enterprise_Design_Profile/chap2sba.pdf#page=10"
+ },
+ "SSFT": {
+  "label": "OpenBSD · sftp sobre SSH",
+  "url": "https://man.openbsd.org/sftp.1"
+ },
+ "IDSIPS": {
+  "label": "NIST SP 800-94 · Sistemas de detección y prevención",
+  "url": "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-94.pdf#page=48"
+ },
+ "SAEP": {
+  "label": "Cisco · WPA3-Personal y SAE",
+  "url": "https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/wpa3-dg.pdf#page=4"
+ },
+ "WT": {
+  "label": "Microsoft · Cobertura y bandas wifi",
+  "url": "https://support.microsoft.com/en-gb/windows/experience/connectivity-networking/wi-fi-and-your-home-layout"
+ },
+ "OUI24": {
+  "label": "IEEE · Bloques de direcciones MAC y OUI",
+  "url": "https://standards.ieee.org/faqs/regauth/"
+ },
+ "BRIDGE": {
+  "label": "Cisco · Ethernet, colisiones y dúplex completo",
+  "url": "https://www.cisco.com/en/US/docs/internetworking/troubleshooting/guide/tr1904.html"
+ },
+ "RSTPC": {
+  "label": "Cisco · RSTP, roles y convergencia",
+  "url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9400_cg/configuring_multiple_spanning_tree_protocol.pdf#page=11"
  }
 }
