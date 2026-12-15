@@ -1,3 +1,4 @@
+import {remainingBrief} from './refuerzo.mjs'
 import {buildRun,dayOf,dayStat,localWeekday,studyWeekdays,topicStat,weekPlan} from './motor.mjs'
 
 export function semana(ctx){
@@ -7,7 +8,11 @@ export function semana(ctx){
   views
  }=ctx
  const namesOfDays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo']
+ const briefName=b=>b.kind==='drill'?'Memoria exacta':'Duelo de contraste'
+ const briefDetails=b=>quantity(b.keys.length,b.kind==='drill'?'dato sin opciones':'contraste',b.kind==='drill'?'datos sin opciones':'contrastes')+
+  (b.due?', con '+quantity(b.due,'repaso breve','repasos breves'):' de temas trabajados')
  function describePlan(r){
+  if(r.kind==='brief')return [briefName(r.brief),briefDetails(r.brief)]
   if(r.status==='rest')return ['Descanso flexible','Los repasos se guardan para tu siguiente sesión.']
   if(r.status==='end')return ['Objetivo personal','Ajusta tu fecha para ampliar la agenda.']
   if(r.kind==='full')return ['Simulacro completo',slot('fullDescription')]
@@ -27,13 +32,14 @@ export function semana(ctx){
     const focused=q.filter(it=>!ctx.p.seen[it.id]&&it.t===r.topic).length
     why.push(quantity(n,'actividad nueva','actividades nuevas')+(focused>0&&focused<n?', '+focused+' de este tema y el resto de otros temas':''))
   }
+  if(r.brief)why.push('Al final, '+briefDetails(r.brief))
   return [r.cs?'Supuesto · '+D.cases[r.cs].name:r.topic?topicLabel(r.topic):'Recuperación de memoria',why.join(' · ')]
  }
  function slotView(r,i){
   const [title,desc]=describePlan(r),today=i===0
   const isWork=r.status==='study'
   const more=isWork&&today&&!ctx.p.run&&!ctx.p.exam
-  const cta=r.kind==='full'?slot('fullCTA','main'):r.ids.length?btn(r.answers?'Seguir hoy':'Hacer la sesión','weekStart',r.d,'main','Play'):link('Abrir cuaderno','go','cuaderno')
+  const cta=r.kind==='full'?slot('fullCTA','main'):(r.ids.length||r.brief)?btn(r.answers?'Seguir hoy':'Hacer la sesión','weekStart',r.d,'main','Play'):link('Abrir cuaderno','go','cuaderno')
   const hints=[r.answers?quantity(r.answers,'respuesta hoy','respuestas hoy'):'',r.ms?'≈ '+Math.ceil(r.ms/60000)+' min':'',r.cs?D.cases[r.cs].name:'']
   return `<article class="plan-row ${today?'now':''} ${isWork?'':'off'}">
   <div class="plan-day"><b>${today?'Hoy':namesOfDays[localWeekday(r.d)]}</b><span class="dim">${prettyDay(r.d)}</span></div>
@@ -42,14 +48,30 @@ export function semana(ctx){
   ${more||r.topic?`<div class="row mt12">${more?cta:''}${r.topic?link('Preparar el tema','tema',r.topic,'BookOpen'):''}</div>`:''}
   </div></article>`
  }
+ actions.startBrief=()=>{
+  if(ctx.p.exam)return go('exam')
+  const b=remainingBrief(ctx.p,ctx.p.brief,dayOf())
+  if(!b){go('hoy');return toast('El refuerzo ya no está pendiente. Hemos actualizado la agenda.')}
+  if(b.kind==='drill')return actions.startDrill('agenda',b.keys)
+  return actions.startDuel('mixed','0',b.keys)
+ }
  actions.weekStart=d=>{
   const day=dayOf()
   if(day!==+d){render();return toast('Ha cambiado el día. Revisa la nueva sesión.')}
   if(ctx.p.exam)return go('exam')
   if(ctx.p.run)return go('study')
   const r=weekPlan(allData(),ctx.p,day).rows[0]
-  if(!r.ids.length)return go('semana')
-  ctx.runDraft=buildRun(r.ids.map(id=>ctx.qBy[id]),'Agenda · '+describePlan(r)[0])
+  if(!r.ids.length&&!r.brief)return go('semana')
+  const stat=dayStat(ctx.p,day)
+  stat.planned??=r.ids.length+(r.brief?.keys.length||0)
+  ctx.p.daily[day]=stat
+  if(!r.ids.length){
+   ctx.p.brief=r.brief
+   save()
+   return actions.startBrief()
+  }
+  ctx.runDraft=buildRun(r.ids.map(id=>ctx.qBy[id]),('Agenda · '+describePlan(r)[0]).slice(0,220))
+  if(r.brief)ctx.runDraft.brief=r.brief
   actions.launchRun()
  }
  function agendaWeekdays(){
@@ -85,7 +107,7 @@ export function semana(ctx){
   <section class="card"><div class="between wrap mb12"><h2>Próximos siete días</h2>${tag('≈ '+Math.ceil(plan.ms/60000)+' min previstos','sky','Clock')}</div>
   ${tips}
   ${concat(plan.rows.filter((r,i)=>r.status!=='end'||i===0||plan.rows[i-1].status!=='end'),slotView)}
-  <p class="dim mt12">Previsión aproximada. El tiempo combina tu ritmo y un margen de 10 a 30 segundos por corrección. La lectura de guías va aparte. Al estudiar, se recalcula lo pendiente. En los días sin sesión también puedes practicar desde Hoy.</p>
+  <p class="dim mt12">Previsión aproximada. El tiempo combina tu ritmo y un margen de 10 a 30 segundos por corrección. Un refuerzo de hasta cuatro datos o contrastes ocupa parte de ese tiempo y es opcional. La lectura de guías va aparte. Al estudiar, se recalcula lo pendiente. En los días sin sesión también puedes practicar desde Hoy.</p>
   </section>
   <div class="stack">
   <section class="card"><h2>Tu siguiente hito</h2><p class="hint mt12">${needed===topicIds.length?'Comprueba lo que recuerdas al volver otro día, cuando haya vencido el primer repaso.':needed?'Recupera de memoria una pregunta en otro día, al vencer su repaso, en los temas que te quedan.':'Ya has vuelto a practicar todos los temas en otro día. Comprueba ahora si puedes aplicar las ideas a un caso nuevo.'}</p>
@@ -100,6 +122,6 @@ export function semana(ctx){
   </div></div>`
  }
  Object.assign(ctx,{
-  describePlan
+  describePlan,briefName,briefDetails
  })
 }

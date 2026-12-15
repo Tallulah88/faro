@@ -1,3 +1,4 @@
+import {remainingBrief} from './refuerzo.mjs'
 import {dayISO,dayOf,dayStat,diagnostic,getDue,isoDay,priorityTopics,statusOf,topicMastery,topicStat,weekPlan} from './motor.mjs'
 
 export function principal(ctx){
@@ -19,13 +20,14 @@ export function principal(ctx){
   const n=days.filter(active).length
   const todayStat=dayStat(ctx.p,day)
   const todayAns=todayStat.n+todayStat.official+todayStat.labs+(todayStat.retried||0)+(todayStat.duels||0)+(todayStat.drills||0)
-  const goalAns=Math.max(8,Math.round(ctx.p.settings.minutes*0.5))
-  const todayPct=Math.min(100,Math.max(todayStat.ms?Math.round(todayStat.ms*100/(ctx.p.settings.minutes*60000)):0,Math.round(todayAns*100/goalAns)))
+  const goalAns=todayStat.planned||Math.max(3,Math.round(ctx.p.settings.minutes*.5))
+  const todayPct=Math.min(100,Math.floor(todayAns*100/goalAns))
   const todayDone=todayPct>=100
   return `<div class="card">
     ${sectionHead('Esta semana',link('Ver agenda','go','semana','CalendarDays'))}
     <div class="week mb">${concat(days,(d,i)=>`<div class="${day===d?'today':''} ${active(d)?'done':''}"><span>${['L','M','X','J','V','S','D'][i]}</span><b role="img" title="${prettyDay(d)}" aria-label="${prettyDay(d)}${active(d)?', estudiado':''}">${active(d)?ic('Check',17):+dayISO(d).slice(-2)}</b></div>`)}</div>
-    <div class="between small mb8"><b>Meta de hoy</b>${todayDone?tag('Cumplida','tint','CircleCheck'):`<span class="muted">${quantity(todayAns,'respuesta','respuestas')} · ${todayPct} %</span>`}</div>${bar(todayPct,100)}
+    <div class="between small mb8"><b>Meta de hoy</b>${todayDone?tag('Cumplida','tint','CircleCheck'):`<span class="muted">${todayAns} de ${goalAns} respuestas · ${todayPct} %</span>`}</div>${bar(todayPct,100)}
+    <p class="dim mt8">${todayStat.planned?'Referencia de la agenda':'Referencia flexible'} · ${goalAns} respuestas. ${todayDone?'Puedes parar aquí.':'Las sesiones breves también cuentan.'}</p>
     <div class="between small mb8 mt12"><b>${n} de ${ctx.p.settings.days} días</b><span class="muted">Meta semanal</span></div>${bar(n,ctx.p.settings.days)}
     <p class="hint mt12">${esc(ctx.p.settings.cue||(n>=ctx.p.settings.days?'Objetivo semanal cumplido. Elige un repaso corto o descansa.':n?'Suma días a tu ritmo. Un descanso conserva todo lo que has estudiado.':'Elige un momento fijo para empezar. Una sesión breve también cuenta.'))}</p>
   </div>`
@@ -51,13 +53,15 @@ export function principal(ctx){
   const run=ctx.p.run
   const top=priorityTopics(D,ctx.p,()=>0)[0]
   const date=ctx.p.settings.date?isoDay(ctx.p.settings.date)-day:null
-  const plan=!run?weekPlan(allData(),ctx.p,day).rows[0]:null
-  const ready=!!plan?.ids.length
+  const waiting=!run&&!ctx.p.exam&&remainingBrief(ctx.p,ctx.p.brief,day)
+  const plan=waiting?{brief:waiting,ids:[],kind:'brief',status:'study'}:!run?weekPlan(allData(),ctx.p,day).rows[0]:null
+  const briefOnly=plan?.kind==='brief'
+  const ready=!!plan?.ids.length||briefOnly
   const full=plan?.kind==='full'
-  const initial=first&&(!plan?.kind||plan.kind==='diagnostic')
+  const initial=first&&(!plan?.kind||plan.kind==='diagnostic')&&plan?.status!=='end'
   const starter=initial&&(ready?plan.ids.length:diagnostic(allData(),ctx.p,day).length)
-  const headline=run?'Continúa tu sesión':initial?'Descubre tu punto de partida':full?'Practica el ejercicio completo':plan?.cs?'Aplica lo aprendido':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
-  const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':initial?'Responde '+starter+' preguntas del programa. Con tus aciertos y dudas prepararemos la siguiente sesión.':full?slot('fullDescription'):ready?(plan.cs?D.cases[plan.cs].name+' · ':plan.topic?'Hoy reforzamos '+topicLabel(plan.topic)+'. ':'')+ctx.describePlan(plan)[1]+'.':plan?.kind==='light'||plan?.status==='end'?'Puedes revisar una nota, practicar algo breve o descansar. Tu agenda guarda los repasos pendientes.':'Si quieres estudiar hoy, tu sesión de '+ctx.p.settings.minutes+' minutos da prioridad a los repasos y a los temas menos practicados.'
+  const headline=run?'Continúa tu sesión':briefOnly?'Termina tu refuerzo':initial?'Descubre tu punto de partida':full?'Practica el ejercicio completo':plan?.cs?'Aplica lo aprendido':due.length?'Recupera lo aprendido':'Avanza con material nuevo'
+  const heroText=run?run.name+' · '+run.answers.length+' de '+run.ids.length+' respuestas guardadas.':initial?'Responde '+starter+' preguntas del programa. Con tus aciertos y dudas prepararemos la siguiente sesión.':full?slot('fullDescription'):ready?(briefOnly?ctx.briefName(plan.brief)+' · ':plan.cs?D.cases[plan.cs].name+' · ':plan.topic?'Hoy reforzamos '+topicLabel(plan.topic)+'. ':'')+ctx.describePlan(plan)[1]+'.':plan?.kind==='light'||plan?.status==='end'?'Puedes revisar una nota, practicar algo breve o descansar. Tu agenda guarda los repasos pendientes.':'Si quieres estudiar hoy, tu sesión de '+ctx.p.settings.minutes+' minutos da prioridad a los repasos y a los temas menos practicados.'
   const learnt=Object.values(ctx.p.seen).filter(m=>statusOf(m,day)==='firm').length
   const days=Object.values(ctx.p.daily),dueTest=addUp(days,x=>x.due),dueHits=addUp(days,x=>x.remembered)
   const needsBackup=(Object.keys(ctx.p.seen).length>=25||ctx.p.history.length>=2)&&(!ctx.p.lastBackup||day-ctx.p.lastBackup>=7)
@@ -67,7 +71,7 @@ export function principal(ctx){
   <div class="eyebrow mb12">${run?'Sesión guardada':first?'Diagnóstico inicial':'Sesión recomendada'}</div>
   <h2>${esc(headline)}</h2>
   <p class="mt12">${esc(heroText)}</p>
-  <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):full?slot('fullCTA','sun large'):initial?btn('Empezar diagnóstico','start','diagnostic','sun large','Play'):ready?btn('Empezar sesión','weekStart',day,'sun large','Play'):plan?.kind==='light'||plan?.status==='end'?btn('Revisar cuaderno','go','cuaderno','sun large','BookOpen'):btn('Empezar sesión','start',todo,'sun large','Play')}
+  <div class="row mt">${run?btn('Continuar','go','study','sun large','Play'):full?slot('fullCTA','sun large'):initial?btn('Empezar diagnóstico','start','diagnostic','sun large','Play'):ready?btn(briefOnly?'Hacer el refuerzo':'Empezar sesión',waiting?'startBrief':'weekStart',day,'sun large','Play'):plan?.kind==='light'||plan?.status==='end'?btn('Revisar cuaderno','go','cuaderno','sun large','BookOpen'):btn('Empezar sesión','start',todo,'sun large','Play')}
   ${initial?`<span class="inline-flex small">${ic('Clock',17)} ${ready?'≈ '+Math.ceil(plan.ms/60000)+' min':quantity(starter,'actividad','actividades')}</span>`:link('Solo 5 preguntas','start','short','ArrowRight')}</div></div></section>
   <div class="statbox">
   ${plusStat('BookOpen','',tested,' / '+topicIds.length,'Temas practicados')}
@@ -79,9 +83,7 @@ export function principal(ctx){
   ${due.length?item('Repeat2','Repasar lo pendiente',quantity(due.length,'actividad','actividades')+' para volver a intentar','start','due','sand'):item('BookOpen',first?'Explorar el temario':topicLabel(top.id),first?topicIds.length+' temas con ejemplos, fuentes y tarjetas':top.exposure?'Refuerza este tema con una explicación y un test.':'Abre un tema nuevo y prueba a recordarlo.',first?'go':'tema',first?'temario':top.id)}
   ${slot('homeErrors',day)}
   ${pending()?item('NotebookPen','Corregir los fallos abiertos',quantity(pending(),'actividad pendiente','actividades pendientes')+' de recuperar','go','cuaderno','sand'):slot('homeAlternative')}
-  ${ctx.duelHomeItem?.()||''}
-  ${ctx.drillHomeItem?.()||''}
-  ${slot('homeMore')}
+  ${!due.length&&!pending()&&!slot('homeErrors',day)?slot('homeMore'):''}
   </div></div>
   ${weekView(day)}</div>
   ${backupBanner}
@@ -98,7 +100,7 @@ export function principal(ctx){
     return `<section class="card block"><div class="flex">${deco(blockIcon[i]||'BookOpen',blockClass[i])}<div class="grow"><div class="eyebrow">Bloque ${roman[i]}</div><h2 style="font-size:1.13rem">${esc(b)}</h2></div>${tag(sampled+' / '+n)}</div>${bar(sampled,n)}
      <div class="list">${concat(visible,t=>{
        const s=topicStat(ctx.p,t),due=getDue(ctx.bank.filter(q=>q.t===t),ctx.p).length
-       return `<button class="item" ${act('tema',t)}><span class="topic-num">${tid(t)}</span><span class="grow"><b>${esc(titleOf(t))}</b><span class="dim">${ctx.p.read[t]?'Leído · ':''}${s.n+s.official?accurate(s.correct+s.officialHits,s.n+s.official)+' aciertos':'Sin practicar'}${due?' · '+due+' por repasar':''}</span></span>${ic('ChevronRight',18)}</button>`
+       return `<button class="item" ${act('tema',t)}><span class="topic-num">${tid(t)}</span><span class="grow"><b>${esc(titleOf(t))}</b><span class="dim">${ctx.p.read[t]?'Leído · ':''}${s.n+s.official?accurate(s.correct+s.officialHits-(s.excludedHits||0),s.n+s.official-(s.excluded||0))+' aciertos':'Sin practicar'}${due?' · '+due+' por repasar':''}</span></span>${ic('ChevronRight',18)}</button>`
      })}</div>
      <div class="between">${link('Practicar bloque','start','block','Play',String(i+1))}${tag(n+' temas')}</div></section>`
   }).join('')
@@ -115,8 +117,8 @@ export function principal(ctx){
   const t=ctx.arg,theme=D.topics[t],s=topicStat(ctx.p,t),idx=topicIds.indexOf(t),prev=topicIds[idx-1],next=topicIds[idx+1]
   const due=getDue(ctx.bank.filter(q=>q.t===t),ctx.p).length
   const m=topicMastery(allData(),ctx.p)[t]
-  const mBadge={solid:['Consolidado','tint'],progress:['En práctica','sky'],risk:['Con fallos abiertos','sand'],untouched:['Sin explorar','']}[m.state]
-  const alert=ctx.changedRefs(theme.refs.concat(D.bank.filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
+  const mBadge={solid:['Recuerdo estable','tint'],progress:['En práctica','sky'],risk:['Conviene repasar','sand'],untouched:['Sin explorar','']}[m.state]
+  const alert=ctx.changedRefs(theme.refs.concat([...D.bank,...(D.drills||[]),...(D.contrasts||[])].filter(q=>q.t===t&&q.src).flatMap(q=>q.src.split(' ')[0].split(','))))
   const recite=!!ctx.filters.recite
   const drills=ctx.topicDrills?.(t)||[]
   return `<div class="mb12 between wrap g6 no-print"><div class="row">${link('Temario','go','temario','ChevronLeft')}${prev?link('Anterior · '+tid(prev),'tema',prev,'ArrowLeft'):''}</div><div class="row">${btn('Imprimir guía','printPage','','small','Printer')}${next?link('Siguiente · '+tid(next),'tema',next,'ArrowRight'):''}</div></div>`+

@@ -1,3 +1,4 @@
+import {remainingBrief} from './refuerzo.mjs'
 import {buildRun,dayOf,dayStat,getDue,makeQueue,priorityTopics,record,weekPlan} from './motor.mjs'
 
 export function estudio(ctx){
@@ -36,14 +37,18 @@ export function estudio(ctx){
   stopMeasure();ctx.p.run=ctx.runDraft;ctx.runDraft=null;save();go('study')
  }
  actions.start=(type,t)=>{
+  if(type==='daily'&&!ctx.p.run&&!ctx.p.exam){
+   const plan=weekPlan(allData(),ctx.p).rows[0]
+   if(plan.ids.length||plan.brief)return actions.weekStart(dayOf())
+  }
   if(type==='diagnostic'&&ctx.page==='hoy'&&!ctx.p.run&&weekPlan(allData(),ctx.p).rows[0].kind==='diagnostic')return actions.weekStart(dayOf())
   const config={
-   diagnostic:[{type,count:cfg.diagnostic??12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Cinco preguntas'],
+   diagnostic:[{type,count:cfg.diagnostic??12},'Diagnóstico inicial'],daily:[{type},'Sesión de hoy'],short:[{type:'daily',count:5},'Hasta cinco actividades'],
    due:[{type,count:25},'Repasos pendientes'],errors:[{type,count:15},'Recuperación de fallos'],stars:[{type,count:18},'Guardadas'],
    topic:[{type,topic:t,kind:'q',count:20},t?'Test · '+topicLabel(t):'Test'],flash:[{type:'topic',topic:t,kind:'f',count:10},t?'Tarjetas · '+topicLabel(t):'Recuerdo libre'],
    block:[{type:'custom',block:t,count:15,kind:'q'},'Test · Bloque '+roman[+t-1]],dueTopic:[{type:'due',topic:t,count:20},'Repaso del tema'],
    recent:[{type:'recent',count:12,kind:'q'},'Refuerzo tras exámenes'],
-   urgent:[{type:'urgent',count:15},'Fallos de hipercorrección'],
+   urgent:[{type:'urgent',count:15},'Errores con alta confianza'],
    unseen:[{type:'unseen',count:15,kind:'q'},'Preguntas inéditas']
   }
   const [opts,name]=config[type];startSet(opts,name)
@@ -56,20 +61,20 @@ export function estudio(ctx){
   return heading('Práctica','Elige la tarea según el tiempo y lo que quieras recuperar.',btn('Sesión de hoy','start','daily','main','Play'))+continueExam()+activeRun()+`
   <div class="thirds mb">
   ${actionCard('Repasos de hoy',due?due+' actividades pendientes. Hasta 25 por tanda.':'Sin repasos vencidos. Puedes adelantar con un test a medida.','Repeat2',due?'start':'filterCustom',due?'due':'','',due?'Repasar':'Elegir temas')}
-  ${actionCard('Recuerdo libre','Responde sin pistas y contrasta tu respuesta con la explicación.','Brain','start','flash','sky')}
+  ${actionCard('Recuerdo libre','Explica una idea en voz alta. Compara con la tarjeta y valora qué faltó.','Brain','start','flash','sky')}
   ${ctx.duelCard?.()||''}
   ${ctx.drillCard?.()||''}
   ${slot('challenge')}
   ${actionCard('Mis errores',pending()?pending()+' actividades para volver a intentar.':'Aquí se reunirán los fallos para practicarlos de nuevo.','NotebookPen',pending()?'start':'go',pending()?'errors':'cuaderno','sand',pending()?'Corregir':'Ver cuaderno')}
   ${slot('examPractice')}
-  ${actionCard('Sesión breve','Hasta cinco preguntas de tu cola adaptativa.','Coffee','start','short','sky','Tengo 5 minutos')}
-  ${urgentCount?actionCard('Fallos de hipercorrección',urgentCount+' '+(urgentCount===1?'error cometido':'errores cometidos')+' estando seguro. Corregirlos aporta el mayor retorno de memoria.','CircleAlert','start','urgent','rose','Corregir ahora'):actionCard('Explorar inéditas',unseenCount?unseenCount+' preguntas de test aún sin explorar del banco activo.':'Ya has explorado todas las preguntas de test activas.','Compass',unseenCount?'start':'filterCustom',unseenCount?'unseen':'','',unseenCount?'Probar nuevas':'Elegir filtro')}
+  ${actionCard('Sesión breve','Hasta cinco actividades según tu avance.','Coffee','start','short','sky','Práctica breve')}
+  ${urgentCount?actionCard('Errores con alta confianza',urgentCount+' '+(urgentCount===1?'error cometido':'errores cometidos')+' al marcar «Lo sé». Comprueba qué regla confundiste.','CircleAlert','start','urgent','rose','Corregir ahora'):actionCard('Explorar inéditas',unseenCount?unseenCount+' preguntas de test aún sin explorar del banco activo.':'Ya has explorado todas las preguntas de test activas.','Compass',unseenCount?'start':'filterCustom',unseenCount?'unseen':'','',unseenCount?'Probar nuevas':'Elegir filtro')}
   </div>
   <section class="card" id="custom">${sectionHead('Práctica a medida')}
   <form id="personalizar" class="stack g16"><div class="split g16">
   ${select('scope','Contenido',{'all':'Todo el temario',...Object.fromEntries(Object.entries(blocks()).map(([k,v])=>['b'+k,v])),...Object.fromEntries(topicIds.map(k=>['t'+k,topicLabel(k)]))},'all')}
   ${select('kind','Formato',{q:'Preguntas de test',f:'Tarjetas de recuerdo',both:'Combinar test y tarjetas'},'q')}
-  ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',unseen:'Solo preguntas inéditas',due:'Solo vencidas',errors:'Solo fallos abiertos',urgent:'Fallos con alta confianza (hipercorrección)',stars:'Guardadas',recent:'Temas a reforzar tras exámenes'},'custom')}
+  ${select('filter','Selección',{custom:'Priorizar pendientes y nuevas',unseen:'Solo preguntas inéditas',due:'Solo vencidas',errors:'Solo fallos abiertos',urgent:'Fallos con alta confianza',stars:'Guardadas',recent:'Temas a reforzar tras exámenes'},'custom')}
   ${select('count','Máximo de preguntas',{5:'5 preguntas',10:'10 preguntas',15:'15 preguntas',20:'20 preguntas',30:'30 preguntas',50:'50 preguntas'},10)}</div>
   <div class="row">${submit('Crear sesión','Play')}<span class="hint grow">Si hay menos actividades disponibles se usará la selección completa. ${D.bank.some(q=>q.hold)?'Conservamos una parte inédita para simulacros.':''}</span></div></form></section>`
  }
@@ -173,7 +178,10 @@ export function estudio(ctx){
  actions.quitRun=()=>{stopMeasure();save();go('hoy');if(!ctx.saveError)toast('Puedes continuar desde Hoy.')}
  actions.endRun=()=>confirmBox('¿Terminar aquí?','Se conservarán todos los intentos corregidos. Las preguntas que queden sin ver volverán a estar disponibles.','Terminar','finishRun')
  function finishRun(){
-  stopMeasure();ctx.lastRun=ctx.p.run;ctx.p.run=null;save();go(ctx.lastRun.answers.length?'done':'hoy')
+  stopMeasure();ctx.lastRun=ctx.p.run;ctx.p.run=null
+  const r=ctx.lastRun
+  if(r.brief&&r.answers.length===r.ids.length)ctx.p.brief=remainingBrief(ctx.p,r.brief,dayOf())
+  save();go(ctx.lastRun.answers.length?'done':'hoy')
  }
  actions.finishRun=finishRun
  views.done=()=>{
@@ -183,14 +191,16 @@ export function estudio(ctx){
   const next=missed[0]||priorityTopics(D,ctx.p,()=>0)[0].id
   const delayed=a.filter(v=>v.eligible)
   const sessionMs=addUp(a,x=>x.ms),dayMs=dayStat(ctx.p,dayOf()).ms||0
-  const breakNote=(sessionMs>=1200000||dayMs>=1500000)?`<div class="note sky mt12"><b>Microdescanso recomendado</b><p class="small mt8">Llevas ${itime(Math.max(sessionMs,dayMs))} de trabajo activo hoy. Una pausa breve de 3 a 5 minutos lejos de la pantalla ayuda a sostener la atención antes de empezar otra tanda.</p></div>`:''
+  const brief=remainingBrief(ctx.p,ctx.p.brief,dayOf())
+  const breakNote=(sessionMs>=1200000||dayMs>=1500000)?`<div class="note sky mt12"><b>Microdescanso recomendado</b><p class="small mt8">Llevas ${itime(Math.max(sessionMs,dayMs))} de trabajo activo hoy. Si lo necesitas, haz una pausa breve antes de empezar otra tanda.</p></div>`:''
   return `<div class="studyhead">${identity()}${btn('Volver a Hoy','go','hoy','','House')}</div>
   <div class="card studycard"><div class="eyebrow mb8">${esc(r.name)}</div><h1>${w===n?'¡Pleno en esta sesión!':repairs?'Has recuperado '+repairs+' '+(repairs===1?'idea':'ideas'):'Sesión terminada'}</h1>
   <div class="statbox mb">${plusStat('Check','',''+w,' / '+n,'Aciertos')}${plusStat('Clock','sky',itime(sessionMs),'','Tiempo activo')}${plusStat('Repeat2','sand',repairs,'','Fallos recuperados')}</div>
   <p class="hint">${delayed.length?accurate(delayed.filter(v=>v.win&&v.conf>0).length,delayed.length)+' repasos vencidos recordados.':'La retención se comprobará al volver en otro día.'} Esta muestra orienta el siguiente paso. No estima una nota de examen.</p>
   ${breakNote}
+  ${brief?`<section class="note sky mt"><h2>${ctx.briefName(brief)}</h2><p class="mt8">Tu última tarea de agenda · ${ctx.briefDetails(brief)}. Ya está incluida en el tiempo previsto.</p><div class="row mt12">${btn('Hacer el refuerzo','startBrief','','main','Play')}${link('Dejar para luego','go','hoy')}</div></section>`:''}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
-  <div class="row mt12">${btn('Abrir guía','tema',next,'main','BookOpen')}${ctx.topicDuelLink?.(next)||''}${ctx.topicDrillLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
+  <div class="row mt12">${btn('Abrir guía','tema',next,brief?'':'main','BookOpen')}${brief?'':ctx.topicDuelLink?.(next)||ctx.topicDrillLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
   ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
   </div>`
  }

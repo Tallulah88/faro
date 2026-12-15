@@ -29,7 +29,7 @@ test('Aislamiento · catálogo registrado, selección segura y nombres de ficher
 test('Independencia · sin datos específicos ni dependencias de paquetes en el núcleo',()=>{
  for(const file of readdirSync('src').filter(x=>x.endsWith('.mjs'))){
   const code=readFileSync('src/'+file,'utf8')
-  assert.doesNotMatch(code,/\b(TAI|INAP|IPS|1188)\b|paquetes\/|\.countP\b|\.countT\b|\bgoal[TP]\b|\.routes\b|\.papers\b|q\.t\[0\]/,file)
+  assert.doesNotMatch(code,/\b(TAI|INAP|IPS|1188)\b|paquetes\/|\.countP\b|\.countT\b|\bgoal[TP]\b|\.routes\b|\.papers\b|q\.t\[0\]|penalización típica|25 %|1\/3/,file)
  }
 })
 test('Núcleo · temas alfanuméricos, bloques sin relación con el identificador, 2 o 6 alternativas, sin examen',()=>{
@@ -84,12 +84,15 @@ test('Núcleo · contrastes opcionales, mapa de dominio e hitos sin depender del
  assert.equal(m0.a.state,'untouched')
  assert.ok(learningMilestones(data,p,21000).some(x=>x.id==='duels'))
  assert.ok(!learningMilestones(sample('sin-duelos'),p,21000).some(x=>x.id==='duels'))
- // Simula consolidación real en tema 'a' con 3 recuerdos diferidos sin fallos abiertos
+ // Tres respuestas recuperadas una vez al día siguiente aún son evidencia escasa.
  for(const q of data.bank.filter(x=>x.t==='a').slice(0,3)){
   record(p,q,0,2,10000,21000)
   record(p,q,0,2,10000,21001)
  }
- assert.equal(topicMastery(data,p,21001).a.state,'solid')
+ assert.equal(topicMastery(data,p,21001).a.state,'progress')
+ for(const q of data.bank.filter(x=>x.t==='a').slice(0,3))record(p,q,0,2,10000,21004)
+ assert.equal(topicMastery(data,p,21004).a.state,'solid')
+ assert.equal(topicMastery(data,p,21013).a.state,'progress')
  p.duels={mixed:{n:8,w:7,rounds:1,goodRounds:1,bestMs:22000},par1:{n:4,w:4,rounds:1,goodRounds:1}}
  p.daily[21001].duels=12
  assert.deepEqual(parseBackup(data,JSON.stringify(db)),db)

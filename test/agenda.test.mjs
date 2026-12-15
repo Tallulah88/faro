@@ -82,3 +82,37 @@ test('Un simulacro queda condicionado por experiencia, fecha, duración y la dis
  for(const q of D.bank.filter(q=>q.cs?.startsWith('3')))p.marks[q.id]={paused:true}
  assert.ok(!weekPlan(D,p,day).rows.some(r=>r.kind==='full'))
 })
+
+test('La agenda integra un solo formato breve, reserva tiempo y no repite preguntas sin evidencia nueva',()=>{
+ const db=initDB(D),p=db.users[0].state
+ const key='c-tutela-ce:3'
+ p.duels={mixed:{n:1,w:0,rounds:0,goodRounds:0}}
+ p.duelItems={[key]:{n:1,w:0,open:true,last:day-1,due:day,gap:1,streak:0}}
+ record(p,D.bank[0],1,2,30000,day-1)
+ const before=JSON.stringify(db)
+ const {rows}=weekPlan(D,p,day)
+ assert.equal(JSON.stringify(db),before)
+ const [today]=rows
+ assert.equal(today.brief.kind,'duel')
+ assert.equal(today.brief.keys[0],key)
+ assert.equal(today.ids[0],D.bank[0].id)
+ const keys=rows.flatMap(r=>r.brief?.keys||[])
+ assert.equal(keys.length,new Set(keys).size)
+ assert.ok(rows.every(r=>r.ms<=p.settings.minutes*60000&&(!r.brief||r.status==='study'&&!r.cs&&r.brief.ms<=r.ms*.4)))
+ p.brief=today.brief
+ assert.equal(weekPlan(D,p,day).rows[0].kind,'brief')
+ assert.deepEqual(parseBackup(D,JSON.stringify(db)),db)
+ p.brief.keys=['c-tutela-ce:77']
+ assert.throws(()=>parseBackup(D,JSON.stringify(db)))
+})
+test('Con el día de estudio al límite se conserva el control del horario y de los fallos',()=>{
+ const p=profile(D)
+ for(const q of D.bank.slice(0,10))record(p,q,1,2,54000,day-1)
+ for(const minutes of [5,8,15,20,45,75,120]){
+  Object.assign(p.settings,{days:7,minutes,date:dayISO(day+4)})
+  for(const r of weekPlan(D,p,day).rows){
+   assert.ok(r.ms<=minutes*60000)
+   if(r.d>=day+3)assert.ok(!r.brief)
+  }
+ }
+})

@@ -197,7 +197,6 @@ export function rapido(ctx){
   const due=dueDrills().length
   return actionCard('Memoria exacta · Reto del día',due?quantity(due,'dato pendiente','datos pendientes')+'. Repasa o prueba el reto de hoy.':dailyDone()?'Reto diario completado. También puedes elegir una categoría.':'Escribe un dato breve sin ver las opciones. Las pistas se cuentan aparte.','Sparkles','drills','','sand',due?'Repasar ('+due+')':dailyDone()?'Ver categorías':'Reto de hoy')
  }
- const drillHomeItem=()=>list().length?item(dailyDone()?'CircleCheck':'Sparkles','Reto del día · Memoria exacta',dailyDone()?'Completado hoy · '+ctx.p.drills.daily[dayOf()]+'/'+dailySize()+' aciertos':quantity(dailySize(),'dato sin opciones','datos sin opciones'),'startDrill','daily',dailyDone()?'':'sand'):''
  const topicDrillLink=t=>{
   const n=topicDrills(t).length
   return n?btn('Memoria exacta ('+n+')','startDrill','topic:'+t,'soft','Sparkles'):''
@@ -217,6 +216,6 @@ export function rapido(ctx){
   return false
  }
  Object.assign(ctx,{
-  drillCard,drillHomeItem,drillKey,drillProgress,drillState,topicDrillLink,topicDrills
+  drillCard,drillKey,drillProgress,drillState,topicDrillLink,topicDrills
  })
 }

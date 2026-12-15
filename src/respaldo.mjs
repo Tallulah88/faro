@@ -64,7 +64,7 @@ export function validDB(data,db){
     assert(all.has(id)&&object(m)&&['n','correct','streak','gap','due','last','err','delayed','hits','repairs'].every(k=>integer(m[k])))
     assert(m.due<=100000&&m.last<=100000&&m.n===m.correct+m.err&&m.hits<=m.delayed&&m.delayed<=m.n&&integer(m.conf,2)&&answer(m.ans,all.get(id))&&typeof m.open==='boolean')
   }
-  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,d.duels??0,d.drills??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
+  for(const [k,d] of Object.entries(p.daily))assert(/^\d+$/.test(k)&&object(d)&&integer(d.planned??0,2000)&&Array.isArray(d.confidence)&&Array.isArray(d.right)&&d.confidence.length===3&&d.right.length===3&&+k<100000&&[d.n,d.ok,d.ms,d.due,d.remembered,d.official,d.labs,d.retried??0,d.duels??0,d.drills??0,...d.confidence,...d.right].every(n=>integer(n,1e12)))
   for(const [k,t] of Object.entries(p.topics))assert((Object.hasOwn(data.topics,k)||cfg.extraTopics?.includes(k))&&object(t)&&['n','correct','delayed','hits','blanks','high','ms','pn','pc','first','fc','official','officialHits'].every(j=>integer(t[j],1e13)))
   for(const t of Object.values(p.topics)){
    assert(integer(t.excluded??0,t.official)&&integer(t.excludedHits??0,Math.min(t.officialHits,t.excluded??0)))
@@ -73,13 +73,14 @@ export function validDB(data,db){
   for(const [k,a] of Object.entries(p.marks))assert(all.has(k)&&object(a)&&Object.entries(a).every(([key,v])=>['star','paused'].includes(key)&&typeof v==='boolean'))
   for(const a of Object.values(p.mistakes))assert(text(a,50))
   const order=(o,q)=>Array.isArray(o)&&o.length===q.a.length&&o.every(n=>integer(n,q.a.length-1))&&new Set(o).size===o.length
-  if(p.run){
-   const r=p.run
-   if(r.brief!==undefined){
-    const b=r.brief
+  for(const b of [p.brief,p.run?.brief]){
+   if(b!==undefined&&b!==null){
     assert(object(b)&&['drill','duel'].includes(b.kind)&&integer(b.d,100000)&&Array.isArray(b.keys)&&b.keys.length>0&&b.keys.length<=4)
     assert(new Set(b.keys).size===b.keys.length&&b.keys.every(k=>briefIds[b.kind].has(k))&&integer(b.due,b.keys.length)&&integer(b.ms,600000))
    }
+  }
+  if(p.run){
+   const r=p.run
    assert(Array.isArray(r.ids)&&r.ids.length&&r.ids.length<2000&&integer(r.i,r.ids.length-1)&&Array.isArray(r.orders)&&Array.isArray(r.answers)&&text(r.name,220))
    assert(integer(r.elapsed,1e14)&&integer(r.conf,2)&&(r.choice===null||integer(r.choice,(all.get(r.ids[r.i])?.a.length??0)-1))&&r.ids.length===r.orders.length&&new Set(r.ids).size===r.ids.length)
    r.ids.forEach((id,j)=>assert(all.has(id)&&order(r.orders[j],all.get(id))))

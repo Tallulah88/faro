@@ -4,7 +4,7 @@ export function seguimiento(ctx){
  const {
   D,accurate,actions,addUp,bar,blockStatus,btn,causeView,cfg,chip,citation,concat,confLabels,
   confirmBox,continueExam,dialog,empty,esc,get,glyph,heading,ic,item,itime,link,markTools,noteAt,pct,plusStat,
-  prettyDay,render,roman,sectionHead,select,slot,tag,topicIds,topicLabel,topicsOptions,
+  prettyDay,quantity,render,roman,sectionHead,select,slot,tag,topicIds,topicLabel,topicsOptions,
   views
  }=ctx
  const normal=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -66,7 +66,7 @@ export function seguimiento(ctx){
   return heading('Cuaderno','Los fallos siguen abiertos hasta que recuperes la respuesta en otro día, sin marcarla al azar.',`<div class="row no-print">${btn('Imprimir','printPage','','','Printer')}${btn('Crear tarjeta','newCard','','main','Plus')}</div>`)+
   `<div class="row mb no-print">${concat(Object.entries(tabs),([id,title])=>chip(title+' · '+(sets[id].length+(id==='notes'?topicNotes.length:0)),'bookFilter',id,id===k))}</div>
   ${k==='errors'?slot('bookErrors'):''}
-  ${['errors','stars'].includes(k)&&sets[k].length?`<div class="row mb12 no-print">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}${k==='errors'&&sets.errors.some(q=>ctx.p.seen[q.id]?.urgent)?btn('Solo hipercorrección ('+sets.errors.filter(q=>ctx.p.seen[q.id]?.urgent).length+')','start','urgent','soft','CircleAlert'):''}</div>`:''}
+  ${['errors','stars'].includes(k)&&sets[k].length?`<div class="row mb12 no-print">${btn(k==='errors'?'Practicar errores':'Practicar guardadas','start',k,'main','Play')}${k==='errors'&&sets.errors.some(q=>ctx.p.seen[q.id]?.urgent)?btn('Solo alta confianza ('+sets.errors.filter(q=>ctx.p.seen[q.id]?.urgent).length+')','start','urgent','soft','CircleAlert'):''}</div>`:''}
   ${k==='cards'?`<div class="row mb12 no-print">${btn('Importar en lote','importCards','','soft','FileUp')}${sets.cards.length?btn('Exportar TSV (Anki)','exportCards','','','Download'):''}</div>`:''}
   ${hasAny?`<div class="split g12 mb12 no-print"><div class="search"><label class="sr" for="bookSearch">Buscar en el cuaderno</label>${ic('Search')}<input type="search" id="bookSearch" placeholder="Filtrar por texto o nota…" value="${esc(ctx.filters.bookQ||'')}"></div><div><label class="sr" for="bookTopicSel">Filtrar por tema</label><select id="bookTopicSel" name="bookTopic"><option value="">Todos los temas</option>${concat(topicIds,t=>`<option value="${esc(t)}" ${bookTopic===t?'selected':''}>${esc(topicLabel(t))}</option>`)}</select></div></div>`:''}
   <div class="stack" id="book-list">${renderBookList()}</div>`
@@ -112,7 +112,7 @@ export function seguimiento(ctx){
    'Confundí opciones':['Alternar conceptos parecidos afila el criterio frente a distractores.',D.contrasts?.length?link('Entrenar duelos de contraste','duels','','ArrowLeftRight'):link('Ir a práctica','go','practica','Layers')],
    'Leí mal':['Activa «Pensar antes de mostrar las opciones» en Mi plan para frenar la lectura impulsiva.',link('Ajustar en Mi plan','go','ajustes','SlidersHorizontal')],
    'Cálculo':['Anota unidades y pasos intermedios antes de responder y practica con datos variables.',link('Ir a práctica','go','practica','Zap')],
-   'Falta de tiempo':['Controlar el ritmo por bloques y dejar en blanco dudas largas evita perder netas.',link('Ver agenda','go','semana','CalendarDays')],
+   'Falta de tiempo':['Reserva tiempo para volver a las dudas largas. Decide cómo responder según las reglas de puntuación.',link('Ver agenda','go','semana','CalendarDays')],
    'Norma o versión':['Comprueba el artículo consolidado o la versión exacta antes de memorizar.',link('Revisar fuentes','go','fuentes','Library')]
   }
   const top=rows[0]?.[0],tip=advice[top]
@@ -130,7 +130,7 @@ export function seguimiento(ctx){
   const areas=by.filter(v=>v.exposure>0).slice(0,3)
   const day=dayOf(),mastery=topicMastery(ctx.allData(),ctx.p,day),milestones=learningMilestones(ctx.allData(),ctx.p,day)
   const doneMilestones=milestones.filter(m=>m.done).length
-  const mState={solid:'Consolidado',progress:'En práctica',risk:'Con fallos abiertos',untouched:'Sin explorar'}
+  const mState={solid:'Recuerdo estable',progress:'En práctica',risk:'Conviene repasar',untouched:'Sin explorar'}
   const mCss={solid:'solid',progress:'working',risk:'risk',untouched:'untouched'}
   const mMark={solid:'✓',progress:'•',risk:'!',untouched:'—'}
   const mCounts={solid:0,progress:0,risk:0,untouched:0}
@@ -138,12 +138,12 @@ export function seguimiento(ctx){
 
   return heading('Progreso','Cuenta qué recuerdas cuando vuelves y cómo rindes al aplicar lo aprendido.',`<div class="row no-print">${btn('Imprimir informe','printPage','','','Printer')}${btn('Descargar copia','backup','','','Download')}</div>`)+
   `<div class="statbox mb">${plusStat('Target','',pct(fc,first),'','Primer intento · '+first)}${plusStat('Repeat2','sky',pct(good,late),'','Recuerdo diferido · '+late)}${plusStat('CheckCheck','sand',repairs,'','Recuperaciones')}</div>
-  <section class="card mb">${sectionHead('Mapa de dominio',tag(mCounts.solid+' / '+by.length+' consolidados','tint'))}
-  <p class="dim mb12">Cada casilla refleja tu estado real en ese tema según práctica, fallos abiertos y recuerdo diferido. Pulsa cualquier tema para abrir su guía.</p>
+  <section class="card mb">${sectionHead('Mapa de dominio',tag(mCounts.solid+' / '+by.length+' con recuerdo estable','tint'))}
+  <p class="dim mb12">El mapa resume la práctica del banco activo. Cada casilla abre la guía del tema.</p>
   <div class="row mb12 small">
-   <span class="mleg solid"><b>✓</b> Consolidado · ${mCounts.solid}</span>
+   <span class="mleg solid"><b>✓</b> Estable · ${mCounts.solid}</span>
    <span class="mleg working"><b>•</b> En práctica · ${mCounts.progress}</span>
-   <span class="mleg risk"><b>!</b> Con fallos · ${mCounts.risk}</span>
+   <span class="mleg risk"><b>!</b> Repasar · ${mCounts.risk}</span>
    <span class="mleg untouched"><b>—</b> Sin explorar · ${mCounts.untouched}</span>
   </div>
   <div class="stack g16">${concat(cfg.blocks,(n,i)=>{
@@ -152,13 +152,13 @@ export function seguimiento(ctx){
     const m=mastery[t]
     return `<button class="mcell ${mCss[m.state]}" ${ctx.act('tema',t)} title="${esc(topicLabel(t)+' · '+mState[m.state])}" aria-label="${esc(topicLabel(t)+', '+mState[m.state])}"><span class="mcode">${esc(ctx.tid(t))}</span><span class="mstate" aria-hidden="true">${mMark[m.state]}</span></button>`
    })}</div></div>`
-  })}</div></section>
+  })}</div><details class="mt12"><summary>Cómo se interpreta el mapa</summary><p class="dim mt8">El recuerdo estable es una señal orientativa. Exige tener afianzada al menos la mitad de las actividades activas (mínimo tres o todas si hay menos), un 80 % de recuerdo en al menos seis repasos diferidos (dos por actividad si hay menos de tres), sin fallos abiertos ni vencimientos. No acredita conocer todo el temario. Un fallo abierto o menos del 65 % tras cinco repasos sugiere volver al tema.</p></details></section>
   <div class="note mb">Las cifras de estudio incluyen test, autoevaluación de tarjetas y simulaciones propias. Un intento diferido se registra al volver otro día con el repaso vencido. Para contar como recuerdo debe ser un acierto sin marcar al azar. ${slot('extraProgress')}</div>
   <div class="split">
   <section class="card">${sectionHead('Dónde insistir',link('Estudiar','start','daily'))}
   ${areas.length?`<p class="dim mb">La recomendación combina pocos datos, errores, repasos a largo plazo y las prioridades de estudio.</p><div class="list">${concat(areas,a=>{
    const s=topicStat(ctx.p,a.id)
-   return item('',topicLabel(a.id),accurate(s.correct+s.officialHits,a.exposure)+' aciertos · '+s.high+' fallos con alta confianza','tema',a.id)
+   return item('',topicLabel(a.id),accurate(s.correct+s.officialHits-(s.excludedHits||0),a.exposure)+' aciertos · '+s.high+' fallos con alta confianza','tema',a.id)
   })}</div>`:empty('Haz el diagnóstico para empezar a detectar lagunas.',link('Empezar','start','diagnostic'))}</section>
   <section class="card">${sectionHead('Repasos previstos')}${progressForecast()}<p class="dim mt12">Hoy incluye atrasos. El resto de fechas puede cambiar en función de tus respuestas.</p>
   <div class="mt row">${link('Ajustar el plan','go','ajustes','SlidersHorizontal')}</div></section>
@@ -167,14 +167,11 @@ export function seguimiento(ctx){
    const ns=confLabels.map((_,i)=>addUp(all,d=>d.confidence[i]))
    const hs=confLabels.map((_,i)=>addUp(all,d=>d.right[i]))
    const urgentCount=ctx.bank.filter(q=>ctx.p.seen[q.id]?.urgent&&!ctx.p.marks[q.id]?.paused).length
-   let diag='<p class="dim mt12">Solo test de práctica con respuesta marcada. A partir de 5 respuestas por nivel verás aquí un diagnóstico de calibración bajo riesgo.</p>'
-   if(ns[2]>=5&&hs[2]/ns[2]<0.8){
-    diag=`<div class="note rose mt12 small"><b>Alerta de exceso de confianza:</b> cuando marcas «Lo sé» aciertas el ${pct(hs[2],ns[2])}. Conviene revisar la regla antes de arriesgar en el examen.${urgentCount?`<div class="mt8">${link('Practicar '+urgentCount+' fallos de hipercorrección','start','urgent','ArrowRight')}</div>`:''}</div>`
+   let diag='<p class="dim mt12">Solo intentos de práctica con respuesta marcada. Las repeticiones también cuentan. Compara los niveles a medida que acumules ejemplos.</p>'
+   if(urgentCount){
+    diag+=`<div class="note sand mt12 small"><b>Errores al marcar «Lo sé»</b><p class="mt8">Explica la regla y vuelve a comprobarla otro día. Un acierto inmediato todavía no cierra un error.</p><div class="mt8">${link('Revisar '+quantity(urgentCount,'error','errores'),'start','urgent','ArrowRight')}</div></div>`
    }else if(ns[1]>=5){
-    const acc1=hs[1]/ns[1]
-    diag=acc1>=0.45?`<div class="note tint mt12 small"><b>Calibración útil bajo duda:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}, con margen amplio sobre el equilibrio del 25 % de una penalización típica de 1/3.</div>`:
-     acc1<0.3?`<div class="note sand mt12 small"><b>Precaución bajo duda:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}. Descarta al menos dos opciones antes de arriesgar o déjala en blanco.</div>`:
-     `<div class="note mt12 small"><b>Calibración ajustada:</b> cuando marcas «Con dudas» aciertas el ${pct(hs[1],ns[1])}. Tachar distractores antes de elegir consolidará tu ventaja sobre el 25 %.</div>`
+    diag+=`<p class="dim mt8">Con dudas acertaste ${hs[1]} de ${ns[1]}. Revisa las alternativas que descartaste y explica por qué. ${ns[2]>=5&&hs[2]/ns[2]<=hs[1]/ns[1]?'En tu muestra «Lo sé» no supera a «Con dudas». Revisa en qué basas tu seguridad.':''}</p>`
    }
    return concat(confLabels,(name,i)=>`<div class="between mb8 mt12"><b>${name}</b><span class="dim">${accurate(hs[i],ns[i])} · ${pct(hs[i],ns[i])}</span></div>${bar(hs[i],ns[i],i===2&&hs[i]<ns[i]?'warn':'')}`)+diag
   })()}</section>
@@ -183,7 +180,7 @@ export function seguimiento(ctx){
   ${slot('compare')}
   </div>
   <section class="card mt">${sectionHead('Hitos de aprendizaje',tag(doneMilestones+' / '+milestones.length,doneMilestones?'tint':''))}
-  <p class="dim mb12">Metas basadas en evidencias de estudio real: recuerdo diferido, recuperación tras fallo y constancia sin penalizar descansos.</p>
+  <p class="dim mb12">Las metas valoran el recuerdo diferido, la recuperación tras un fallo y la constancia. Puedes descansar sin perder lo conseguido.</p>
   <div class="milestones">${concat(milestones,m=>`<article class="milestone ${m.done?'done':''}">
    <div class="between wrap g6"><b>${esc(m.title)}</b>${tag(m.done?'Conseguido':m.now+' / '+m.goal,m.done?'tint':'')}</div>
    <p class="dim mt8">${esc(m.desc)}</p>

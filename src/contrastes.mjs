@@ -56,7 +56,7 @@ export function contrastes(ctx){
    const key=norm(q).trim()
    const visible=key?items.filter(c=>norm([c.title,topicLabel(c.t),...c.options].join(' ')).includes(key)):items
    if(!visible.length)return empty('No hay duelos que coincidan con «'+q.trim()+'».')
-   return `${!topic&&!key&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos'+(stats.mixed.perfectMs?' · mejor '+itime(stats.mixed.perfectMs):''):'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
+   return `${!topic&&!key&&all.length>1?item('Shuffle','Mezcla de confundibles',stats.mixed?accurate(stats.mixed.w,stats.mixed.n)+' aciertos en mezclas y agenda':'Hasta 8 preguntas de distintos temas','startDuel','mixed','sand'):''}
    ${concat(visible,c=>{
     const s=stats[c.id]
     const sub=s?accurate(s.w,s.n)+' aciertos'+(s.perfectMs?' · mejor '+itime(s.perfectMs):''):c.options.join(' vs ')+' · '+quantity(c.items.length,'caso','casos')
@@ -171,7 +171,6 @@ export function contrastes(ctx){
   return false
  }
  const duelCard=()=>list().length?actionCard('Duelos de contraste','Compara situaciones parecidas y detecta qué detalle cambia la respuesta.','ArrowLeftRight','duels','','sky','Elegir duelo'):''
- const duelHomeItem=()=>list().length?item('ArrowLeftRight','Duelo de confundibles','Distingue qué regla se aplica a cada caso','duels','','sky'):''
  const topicDuelLink=t=>list().some(c=>c.t===t)?btn('Entrenar confundibles','duels',t,'soft','ArrowLeftRight'):''
  function duelProgress(){
   const entries=Object.entries(ctx.p.duels||{}).filter(([,s])=>s.n>0)
@@ -187,6 +186,6 @@ export function contrastes(ctx){
   })}</details></section>`
  }
  Object.assign(ctx,{
-  duelCard,duelHomeItem,duelKey,duelProgress,topicDuelLink
+  duelCard,duelKey,duelProgress,topicDuelLink
  })
 }

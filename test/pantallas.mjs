@@ -74,7 +74,8 @@ async function diagnostic(width){
  assert.ok((await body()).includes('Actividad · últimas 4 semanas'))
  assert.ok((await body()).includes('Patrón de errores'))
  assert.ok((await body()).includes('Concepto'))
- assert.ok((await body()).includes('Calibración útil bajo duda'))
+ assert.ok((await body()).includes('Errores al marcar «Lo sé»'))
+ assert.ok(!(await body()).includes('penalización típica'))
  await nav('practica')
  assert.equal(await loc('.action-card').count(),9)
  await snap('practica')
@@ -422,9 +423,12 @@ async function labProfile(width){
  }
  assert.equal((await state()).duels['c-sql-where-having'].n,4)
  assert.equal((await state()).duels['c-sql-where-having'].rounds,1)
+ assert.equal(Object.keys((await state()).duelItems).length,4)
  await hit('go','practica')
  await hit('drills');await hit('startDrill','daily')
+ await loc('#drillInput').fill('borrador')
  await hit('drillHint')
+ assert.equal(await loc('#drillInput').inputValue(),'borrador')
  await loc('#drillInput').fill('respuesta_prueba')
  await submit('solveDrill')
  await check('memoria exacta')
@@ -437,6 +441,7 @@ async function labProfile(width){
  await hit('go','practica')
  await hit('drills')
  assert.ok((await body()).includes('Repasar datos pendientes (8)'))
+ assert.ok((await body()).includes('Completado hoy (0 / 8)'))
  await hit('startDrill','due')
  await hit('go','practica')
  await nav('ajustes')
@@ -546,6 +551,30 @@ async function planning(width){
  await hit('go','semana');await check('agenda con texto aumentado')
  assert.match(await body(),/Se refuerza II \+ III/)
  await snap('agenda-ampliada')
+ await reload()
+ const recommended=(await state()).run
+ assert.ok(recommended.brief&&recommended.brief.keys.length===1)
+ await hit('go','study')
+ for(let i=0;i<recommended.ids.length;i++){
+  await hit('choose',recommended.orders[i].indexOf(0));await hit('answer');await hit('next')
+ }
+ assert.equal((await state()).brief.kind,recommended.brief.kind)
+ await check('cierre con refuerzo')
+ await reload()
+ assert.match(await body(),/Termina tu refuerzo/)
+ await hit('startBrief')
+ if(recommended.brief.kind==='drill'){
+  await hit('drillHint')
+  const target=D.drills.find(d=>d.id===recommended.brief.keys[0])
+  await loc('#drillInput').fill(target.answers[0]);await submit('solveDrill');await hit('drillNext')
+  assert.deepEqual((await state()).drills.measured,{n:1,solo:0,helped:1})
+ }else{
+  await hit('duelPick',0);await hit('duelNext')
+  assert.equal(Object.keys((await state()).duelItems).length,1)
+  assert.equal((await state()).duels.mixed.goodRounds,0)
+ }
+ await hit('go','hoy')
+ assert.doesNotMatch(await body(),/Termina tu refuerzo/)
  await close()
  console.log('✓ Agenda, días elegidos, ajuste de minutos, repaso del día siguiente y reanudación',width)
 }

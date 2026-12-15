@@ -70,3 +70,13 @@ export function briefBatch(lists,p,day,{topics=[],used=new Set(),budget=0,review
  for(const key of keys)used.add(key)
  return {kind,keys,d:day,ms:cost*items.length,due:items.filter(i=>i.pending).length}
 }
+
+// Guardamos solo claves verificables y el día civil. Al cruzar medianoche se vuelve
+// a elegir por vencimiento. También cuenta si se respondió por otra vía.
+export function remainingBrief(p,b,day){
+ if(!b||b.d!==day)return null
+ const keys=b.keys.filter(k=>memoryFor(p,b.kind,k)?.last!==day)
+ if(!keys.length)return null
+ const due=keys.filter(k=>memoryFor(p,b.kind,k)?.due<=day).length
+ return {...b,keys,due,ms:keys.length*(b.kind==='drill'?40000:30000)}
+}

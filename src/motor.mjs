@@ -1,3 +1,5 @@
+import {briefLists,briefBatch,remainingBrief} from './refuerzo.mjs'
+
 // La aritmética de agenda usa días civiles locales. El reloj del examen usa tiempo absoluto.
 export function dayOf(at=Date.now()){
  const d=new Date(at)
@@ -95,8 +97,8 @@ export function recallScore(p,t){
 export function priorityTopics(data,p,random=Math.random){
  return Object.values(data.topics).map(t=>{
    const s=topicStat(p,t.id),r=recallScore(p,t.id)
-   const exposure=s.n+s.official
-   const eligible=exposure-(s.excluded||0)
+   const exposure=s.n+s.official-(s.excluded||0)
+   const eligible=exposure
    const boost=data.rules?.boost?.(t,p)??0
    const score=1-r+0.38/Math.sqrt(1+eligible)+boost+(p.stats['weak'+t.id]||0)*0.07+random()*.045
    return {id:t.id,score,exposure,r}
@@ -121,9 +123,9 @@ export function makeQueue(data,p,{type='daily',topic='',block='',kind='',count=0
   const m=p.seen[q.id],mark=p.marks[q.id]
   if(mark?.paused||topic&&q.t!==topic||block&&data.topics[q.t].block!==block||kind&&q.k!==kind)continue
   if(q.hold&&!m&&!p.exposed?.[q.id])continue
-  if(type==='errors'&&!m?.open||type==='urgent'&&(!m?.open||!m?.urgent)||type==='unseen'&&m||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
+  if(type==='errors'&&!m?.open||type==='urgent'&&(!m?.open||!m?.urgent)||type==='unseen'&&(m||p.exposed?.[q.id]||q.hold)||type==='stars'&&!mark?.star||type==='recent'&&!p.stats['weak'+q.t])continue
   if(type==='due'&&(!m||m.due>day))continue
-  if(type==='diagnostic'&&(m||!(data.rules?.diagnostic?.(q)??q.k==='q')))continue
+  if(type==='diagnostic'&&(m||p.exposed?.[q.id]||q.hold||!(data.rules?.diagnostic?.(q)??q.k==='q')))continue
   if(!m&&kind!==q.k&&data.rules?.grouped?.(q))continue
   if(!manual&&m&&m.due>day)continue
   const w=(topics[q.t]||.6)+random()*.18+(q.k==='f'?-.07:0)
@@ -185,6 +187,7 @@ export function standardWeek(data,p,day){
  })
  const work=rows.filter(v=>v.status==='study')
  const done=new Set(),focus=new Set(),blocks={}
+ const briefBank=briefLists(data),scheduled=new Set()
  const avail=data.bank.filter(q=>!p.marks[q.id]?.paused)
  const allDue=avail.filter(q=>p.seen[q.id]?.due<=Math.min(day+6,cap-1))
  const wait=q=>p.seen[q.id]
@@ -200,6 +203,12 @@ export function standardWeek(data,p,day){
  }
  for(const [i,row] of work.entries()){
    const d=row.d,deadline=cap-d
+   const waiting=remainingBrief(p,p.brief,d)
+   if(waiting&&waiting.ms<=s.minutes*60000){
+    row.kind='brief';row.brief=waiting;row.ms=waiting.ms
+    for(const k of waiting.keys)scheduled.add(k)
+    continue
+   }
    if(i===fullIndex){row.kind='full';row.ms=data.cfg.minutes*60000;continue}
    const ceiling=Math.min(s.minutes,deadline<=1?20:240)*60000
    const cost=q=>expectedMs(p,q,i===0&&sample)
@@ -211,7 +220,7 @@ export function standardWeek(data,p,day){
    if(i===0&&sample&&deadline>1){
      const diagnosticPool=diagnostic(data,p,d,()=>.5)
      for(const q of diagnosticPool){if(canAdd(q))add(q)}
-     if(row.ids.length>=4){
+     if(row.ids.length>=Math.min(4,diagnosticPool.length)&&row.ids.length){
       row.kind='diagnostic'
       continue
      }
@@ -222,6 +231,15 @@ export function standardWeek(data,p,day){
    for(const q of due){
      if(row.ms>=ceiling*share)break
      if(canAdd(q))add(q)
+   }
+   // Las actividades breves caben en la sesión. No desplazan simulacros, diagnóstico ni casos.
+   if(!nextCase&&!p.daily[d]?.planned&&!data.rules?.skipBrief?.(p,d)){
+    const topics=[...new Set(due.map(q=>q.t).concat(topicKeys.filter(t=>{
+     const x=topicStat(p,t)
+     return p.read[t]||x.n+x.official-(x.excluded||0)>0
+    }).sort((a,b)=>rank[b]-rank[a])))].slice(0,4)
+    const b=briefBatch(briefBank,p,d,{topics,used:scheduled,budget:Math.min(ceiling-row.ms,ceiling*.20),reviewOnly:deadline<=1})
+    if(b){row.brief=b;row.ms+=b.ms}
    }
    if(nextCase){
      const eligible=avail.filter(q=>data.cases?.[q.cs]?.route===nextCase&&!q.hold&&!wait(q)&&canAdd(q))
@@ -251,7 +269,7 @@ export function standardWeek(data,p,day){
        add(q);count[q.t]=(count[q.t]||0)+1
      }
    }
-   row.kind=row.cs?'case':row.topic?'focus':row.due?'review':row.ids.length?'mix':'light'
+   row.kind=row.cs?'case':row.topic?'focus':row.due?'review':row.ids.length?'mix':row.brief?'brief':'light'
  }
  const outstanding=allDue.filter(q=>!done.has(q.id))
  return {rows,days,until,touched,known:allDue.length,unplanned:outstanding.length,ms:work.reduce((n,r)=>n+r.ms,0)}
@@ -265,7 +283,7 @@ export function topicMastery(data,p,day=dayOf()){
  for(const id of Object.keys(data.topics))byTopic[id]={id,total:0,firm:0,open:0,due:0}
  for(const q of data.bank){
   const slot=byTopic[q.t]
-  if(!slot||p.marks[q.id]?.paused)continue
+  if(!slot||p.marks[q.id]?.paused||q.hold&&!p.seen[q.id]&&!p.exposed?.[q.id])continue
   slot.total++
   const m=p.seen[q.id]
   if(!m)continue
@@ -276,12 +294,13 @@ export function topicMastery(data,p,day=dayOf()){
  }
  for(const [id,row] of Object.entries(byTopic)){
   const s=topicStat(p,id)
-  row.exposure=s.n+s.official
+  row.exposure=s.n+s.official-(s.excluded||0)
   row.delayed=s.delayed
   row.hits=s.hits
+  const evidence=row.total>0&&row.firm>=Math.min(row.total,Math.max(3,Math.ceil(row.total/2)))&&
+   row.delayed>=Math.min(6,row.total*2)&&row.hits/row.delayed>=.8&&row.due===0
   row.state=row.exposure===0?'untouched':
-   (row.open>0||(row.delayed>0&&row.hits/row.delayed<0.65))?'risk':
-   (row.firm>=3||(row.delayed>=3&&row.hits/row.delayed>=0.8))?'solid':'progress'
+   (row.open>0||(row.delayed>=5&&row.hits/row.delayed<.65))?'risk':evidence?'solid':'progress'
  }
  return byTopic
 }
@@ -295,7 +314,7 @@ export function learningMilestones(data,p,day=dayOf()){
  const solidTopics=mastery.filter(x=>x.state==='solid').length
  const probedTopics=mastery.filter(x=>x.exposure>0).length
  const totalTopics=mastery.length
- const ownWork=Object.keys(p.notes).length+p.own.length
+ const ownWork=Object.values(p.notes).filter(x=>x.trim()).length+p.own.length
  const duelGood=Object.values(p.duels||{}).reduce((a,s)=>a+(s.goodRounds||0),0)
  const list=[
   {id:'start',title:'Punto de partida',desc:'Completa tus primeras 12 actividades distintas.',done:seenCount>=12,now:Math.min(seenCount,12),goal:12},
@@ -303,7 +322,7 @@ export function learningMilestones(data,p,day=dayOf()){
   {id:'delayed',title:'Recuerdo que perdura',desc:'Logra 10 aciertos diferidos al vencer el repaso, sin marcar al azar.',done:delayedHits>=10,now:Math.min(delayedHits,10),goal:10},
   {id:'repair',title:'Errores superados',desc:'Recupera 3 fallos en días posteriores al error.',done:repairs>=3,now:Math.min(repairs,3),goal:3},
   {id:'notes',title:'Elaboración propia',desc:'Guarda 3 notas o tarjetas redactadas con tus palabras.',done:ownWork>=3,now:Math.min(ownWork,3),goal:3},
-  {id:'solid',title:'Primer tema consolidado',desc:'Consolida un tema completo en el mapa de dominio.',done:solidTopics>=1,now:Math.min(solidTopics,1),goal:1},
+  {id:'solid',title:'Recuerdo estable en un tema',desc:'Alcanza la señal de recuerdo estable en el banco activo de un tema.',done:solidTopics>=1,now:Math.min(solidTopics,1),goal:1},
   {id:'coverage',title:'Programa recorrido',desc:'Practica al menos una actividad en cada tema del programa.',done:totalTopics>0&&probedTopics>=totalTopics,now:probedTopics,goal:totalTopics}
  ]
  if(data.contrasts?.length){
