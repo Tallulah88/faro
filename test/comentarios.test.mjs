@@ -75,6 +75,8 @@ test('Archivo completo · cinco bases, 675 posiciones y 663 explicaciones indepe
  assert.deepEqual(Object.keys(notes).sort(),[...new Set(Object.values(papers).map(h=>h.base))].sort())
  const set=new Set(Object.values(notes).flatMap(rows=>Object.values(rows).map(q=>q.why)))
  assert.equal(set.size,663)
+ assert.equal(notes['22A'][12].notice,'cambio')
+ assert.match(notes['22A'][12].why,/23 de octubre de 2026/)
  assert.equal(notes['22A'][92].notice,'discrepancia')
  assert.ok(notes['22A'][121].why.includes((5-2)*6+' TB'))
  assert.match(notes['22A'][52].why,/tres para aplicaciones/)

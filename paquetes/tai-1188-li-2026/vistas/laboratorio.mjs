@@ -12,8 +12,8 @@ export function laboratorio(ctx){
  actions.lab=()=>{
   const kinds=Object.entries(labKinds)
   dialog('Laboratorio de cálculo',`<p class="hint mb12">Cinco problemas por ronda, sin opciones ni penalización. Cambian los datos, se mantiene el razonamiento. Escribe valores enteros sin separador de miles.</p>
-  <div class="mb">${tick('labTimed','Modo contrarreloj (medir tiempo y marca personal con 5/5 o 4/5)',labTimed)}</div>
-  <div class="list">${concat(kinds,([id,k])=>item(id==='mixed'?'Zap':'Calculator',k,ctx.p.lab[id]?accurate(ctx.p.lab[id].w,ctx.p.lab[id].n)+' aciertos'+(ctx.p.lab[id].bestMs?' · mejor '+itime(ctx.p.lab[id].bestMs):''):'5 ejercicios','startLab',id,id==='mixed'?'sand':''))}</div>`)
+  <div class="mb">${tick('labTimed','Modo contrarreloj (marca personal solo con 5/5)',labTimed)}</div>
+  <div class="list">${concat(kinds,([id,k])=>item(id==='mixed'?'Zap':'Calculator',k,ctx.p.lab[id]?accurate(ctx.p.lab[id].w,ctx.p.lab[id].n)+' aciertos'+(ctx.p.lab[id].perfectMs?' · mejor '+itime(ctx.p.lab[id].perfectMs):''):'5 ejercicios','startLab',id,id==='mixed'?'sand':''))}</div>`)
  }
  document.addEventListener('change',e=>{if(e.target.name==='labTimed')labTimed=e.target.checked})
  actions.startLab=(kind,forceTimed='')=>{
@@ -32,7 +32,7 @@ export function laboratorio(ctx){
   ${cur?`<h2 class="stem mt mb">${esc(cur.q)}</h2>
   ${v?`<div class="feedback"><h3 class="${v.ok?'good':'bad'}">${v.ok?'Correcto':'Tu respuesta fue '+v.given} · Solución ${cur.answer}</h3>
   <p class="mt8">${esc(cur.why)}</p>${citation(cur)}</div><div class="row mt">${btn(i===4?'Terminar ronda':'Siguiente reto','labNext','','main','ArrowRight')}</div>`:`<form id="solve" class="stack"><label class="field">Respuesta entera, sin unidades<input type="text" name="value" aria-label="Respuesta numérica" inputmode="text" autocomplete="off" required maxlength="15" pattern="(-|[+]|−)?[0-9]+" placeholder="Ej. 256"></label><div>${submit('Comprobar')}</div></form>`}`:
-  `<h2 class="mt">${w===n?'¡Cinco de cinco!':'Has resuelto '+w+' de cinco'}</h2><p class="hint mt8">${lab.timed?'Tiempo total: '+itime(lab.totalMs)+' ('+itime(Math.round(lab.totalMs/n))+' por cálculo). '+(w>=4?'Precisión válida para marca personal.':'Hace falta al menos 4/5 para registrar marca.'):w===n?'Prueba con otros datos para comprobar si el método se mantiene.':'Repasa el paso que cambió el resultado y prueba con datos nuevos.'}</p>
+  `<h2 class="mt">${w===n?'¡Cinco de cinco!':'Has resuelto '+w+' de cinco'}</h2><p class="hint mt8">${lab.timed?'Tiempo total: '+itime(lab.totalMs)+' ('+itime(Math.round(lab.totalMs/n))+' por cálculo). '+(w===n?'Ronda exacta.':'Solo las rondas sin errores registran marca.'):w===n?'Prueba con otros datos para comprobar si el método se mantiene.':'Repasa el paso que cambió el resultado y prueba con datos nuevos.'}</p>
   ${concat(lab.round,(problem,j)=>`<details class="mt12"><summary>${lab.answers[j].ok?'Acierto':'Revisar'} · ${esc(labKinds[problem.kind])} · ${problem.answer}</summary><p class="pre">${esc(problem.q)}</p><p class="mt8">${esc(problem.why)}</p>${link('Estudiar el tema','tema',problem.t)}</details>`)}
   <div class="row mt">${btn('Otra ronda','startLab',lab.kind,'main','RotateCcw',lab.timed?'1':'0')}${btn('Cambiar reto','lab','','','Zap')}</div>`}</div>`
  }
@@ -45,8 +45,8 @@ export function laboratorio(ctx){
   lab.totalMs+=ms
   lab.answers.push({given,ok,ms})
   const s=ctx.p.lab[lab.kind]??={n:0,w:0};s.n++;s.w+=+ok
-  if(lab.answers.length===lab.round.length&&lab.timed&&lab.answers.filter(x=>x.ok).length>=4&&(!s.bestMs||lab.totalMs<s.bestMs)){
-   s.bestMs=lab.totalMs
+  if(lab.answers.length===lab.round.length&&lab.timed&&lab.answers.every(x=>x.ok)&&(!s.perfectMs||lab.totalMs<s.perfectMs)){
+   s.perfectMs=lab.totalMs
    lab.newRecord=true
   }
   const d=dayStat(ctx.p,dayOf());d.labs++;ctx.p.daily[dayOf()]=d

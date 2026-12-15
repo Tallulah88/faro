@@ -87,18 +87,18 @@ export function resultados(ctx){
   if(!risk.answered&&!risk.flagged.total)return ''
   const f=risk.flagged,fAns=f.right+f.wrong
   const accPct=risk.accuracy!==null?Math.round(risk.accuracy*100):0
-  const flagHint=!f.total?'':!fAns?'Dejaste en blanco todas las preguntas señaladas; revisa en el desglose cuáles podías haber resuelto descartando dos opciones.':f.net>0?'Responder las dudas señaladas aportó +'+num(f.net)+' netas en esta prueba.':f.net<0?'Responder las dudas señaladas restó '+num(Math.abs(f.net))+' netas. Ante dudas sin descarte claro conviene dejar en blanco.':'Las dudas señaladas quedaron en equilibrio exacto (0,00 netas).'
+  const flagHint=!f.total?'':!fAns?'Dejaste todas las señaladas en blanco. Revisa qué alternativas podías descartar con fundamento.':f.net>0?'Responder las dudas señaladas aportó +'+num(f.net)+' netas en esta prueba.':f.net<0?'Responder las dudas señaladas restó '+num(Math.abs(f.net))+' netas. Explica por qué descartaste cada opción antes de cambiar de estrategia.':'Las dudas señaladas quedaron en equilibrio exacto (0,00 netas).'
   return `<section class="card mt" id="risk-analysis">
   ${sectionHead('Estrategia de respuesta y penalización',tag(risk.answered?accPct+' % sobre contestadas':'Solo blancos',risk.accuracy!==null&&risk.accuracy<0.5?'sand':'tint'))}
   <div class="split g16">
    <div>
-    <p class="small"><b>Contestadas:</b> ${risk.answered} (${quantity(risk.right,'acierto','aciertos')} · ${quantity(risk.wrong,'fallo','fallos')}) · <b>Blancos:</b> ${risk.blank}</p>
-    <p class="dim mt8">La penalización por fallos ha restado <b>${num(risk.penaltyCost)} netas</b>. Con descuento de −1/${D.cfg.penalty}, el punto de equilibrio es acertar más del ${Math.round(risk.breakEven*100)} % de lo que contestas.</p>
+    <p class="small"><b>Contestadas</b> ${risk.answered} (${quantity(risk.right,'acierto','aciertos')} · ${quantity(risk.wrong,'fallo','fallos')}) · <b>Blancos</b> ${risk.blank}</p>
+    <p class="dim mt8">La penalización por fallos ha restado <b>${num(risk.penaltyCost)} netas</b>. Con descuento de −1/${D.cfg.penalty}, el equilibrio se produce al acertar el ${Math.round(risk.breakEven*100)} % de las contestadas. Por encima, el saldo es positivo. Cada parte tiene su propio mínimo y una sola prueba no basta para decidir qué riesgos asumir.</p>
     ${list.length>1?`<div class="row mt8 small">${concat(list,k=>{const p=risk.byPart[k];return tag(sideName(k)+': '+(p.answered?Math.round(p.accuracy*100)+'% acierto':'sin contestar'))})}</div>`:''}
    </div>
    <div>
-    ${f.total?`<p class="small"><b>Preguntas señaladas con duda (${f.total}):</b> ${quantity(f.right,'acierto','aciertos')}, ${quantity(f.wrong,'fallo','fallos')}, ${quantity(f.blank,'blanco','blancos')} · saldo <b>${f.net>0?'+':''}${num(f.net)} netas</b>.</p><p class="dim mt8">${esc(flagHint)}</p>`:
-    `<p class="small"><b>Dudas señaladas:</b> ninguna en esta prueba.</p><p class="dim mt8">Usa la bandera (o la tecla M) en el próximo simulacro para medir si arriesgar en tus dudas suma o resta puntos netos.</p>`}
+    ${f.total?`<p class="small"><b>Preguntas señaladas con duda (${f.total})</b> ${quantity(f.right,'acierto','aciertos')}, ${quantity(f.wrong,'fallo','fallos')}, ${quantity(f.blank,'blanco','blancos')} · saldo <b>${f.net>0?'+':''}${num(f.net)} netas</b>.</p><p class="dim mt8">${esc(flagHint)}</p>`:
+    `<p class="small"><b>Dudas señaladas</b> ninguna en esta prueba.</p><p class="dim mt8">Usa la bandera (o la tecla M) en el próximo simulacro para medir si arriesgar en tus dudas suma o resta puntos netos.</p>`}
    </div>
   </div></section>`
  }

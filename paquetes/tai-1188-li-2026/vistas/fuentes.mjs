@@ -31,7 +31,7 @@ export function fuentes(ctx){
   ctx.p.audit={when:obj.when,items:obj.items.map(({id,result})=>({id,result}))}
   save();go('fuentes');get('monitor')?.scrollIntoView()
  }
- views.fuentes=()=>heading('Fuentes y método','Revisión editorial del 14 de diciembre de 2026 · TAI, ingreso libre.')+`
+ views.fuentes=()=>heading('Fuentes y método','Revisión editorial del 15 de diciembre de 2026 · TAI, ingreso libre.')+`
   <div class="split mb">
   ${actionCard('Convocatoria y trámites','Plazo de inscripción, plazas, reglas y novedades del anexo V.','FileCheck2','go','convocatoria','','Consultar')}
   ${actionCard('Exámenes anteriores','Qué cambió en la corrección y qué se pregunta en cada bloque.','History','go','historia','sky','Ver análisis')}
@@ -48,6 +48,7 @@ export function fuentes(ctx){
   <aside class="card"><h2 class="mb">Accesos oficiales</h2>${busyLinks()}<hr><p class="hint">El BOE y las publicaciones de la CPS contienen las reglas. Las guías, ejercicios, asignación de temas y metas de Faro son material independiente. Los originales se consultan en el INAP.</p></aside></div>`
  const stepsIPS={req:'He comprobado requisitos, turno, provincia y adaptaciones.',ips:'He registrado la solicitud y conservado el justificante de IPS.',lists:'He verificado mi inclusión en las listas provisionales y la subsanación, si procede.',site:'He comprobado las listas definitivas, la fecha, la hora y mi sede.'}
  function renderSimValues(minT,rawT,minP,rawP){
+  if(![minT,minP,rawT,rawP].every(Number.isFinite)||minT<24||minT>=80||minP<6||minP>=20||rawT< -80/3||rawT>80||rawP< -20/3||rawP>20)return '<p class="note sand mt12">Completa las cuatro cifras. Los mínimos deben estar entre el 30 % y menos del 100 % del máximo. Comprueba también las directas introducidas.</p>'
   const t=transformedScore(rawT,80,minT),p=transformedScore(rawP,20,minP)
   const ratio=p.perPoint/t.perPoint
   const total=t.pass&&p.pass?t.score+p.score:0
@@ -55,37 +56,35 @@ export function fuentes(ctx){
    <div class="note ${t.pass?'tint':'sand'}"><b>Teoría (/50)</b><div class="metric mt8">${t.pass?num(t.score):'No apto'}</div><p class="dim mt8">${t.pass?'Supera el mínimo hipotético ('+num(t.min)+'). +'+num(t.perPoint)+' pts/neta.':'Por debajo del mínimo hipotético ('+num(t.min)+'). Con estas bases no se corrige el práctico.'}</p></div>
    <div class="note ${t.pass&&p.pass?'tint':'sand'}"><b>Práctico (/50)</b><div class="metric mt8">${!t.pass?'Sin corregir':p.pass?num(p.score):'No apto'}</div><p class="dim mt8">${!t.pass?'Requiere superar primero la teoría.':p.pass?'Supera el mínimo hipotético ('+num(p.min)+'). +'+num(p.perPoint)+' pts/neta.':'Por debajo del mínimo hipotético ('+num(p.min)+').'}</p></div>
   </div>
-  <div class="note mt12"><b>Total transformado hipotético: ${t.pass&&p.pass?num(total)+' / 100 puntos':'No supera ambas partes'}</b><p class="dim mt8">Con estos mínimos hipotéticos, 1 neta adicional en el práctico equivale a <b>${num(ratio)} netas</b> en teoría. La CPS fija los mínimos reales tras el ejercicio; esta calculadora es únicamente didáctica.</p></div>`
+  <div class="note mt12"><b>Total hipotético · ${t.pass&&p.pass?num(total)+' / 100 puntos':'No supera ambas partes'}</b><p class="dim mt8">En el tramo superior a ambos mínimos y con esta hipótesis, 1 neta adicional en el práctico equivale a <b>${num(ratio)} netas</b> en teoría. La CPS establece los mínimos y la transformación aplicables.</p></div>`
  }
  function scoreSimulator(){
-  const lastT=ctx.p.history.find(h=>h.scores.T)?.scores.T.raw
-  const lastP=ctx.p.history.find(h=>h.scores[h.route])?.scores
-  const defRawT=lastT!==undefined?Math.max(0,Math.round(lastT*10)/10):48
-  const defRawP=lastP?Math.max(0,Math.round((lastP['3']?.raw??lastP['4']?.raw??12)*10)/10):12
-  const defMinT=ctx.simState?.minT??40,defMinP=ctx.simState?.minP??10
-  const rT=ctx.simState?.rawT??defRawT,rP=ctx.simState?.rawP??defRawP
-  return `<section class="card" id="score-sim"><div class="between wrap mb8"><h2>Simulador de nota transformada (hipótesis)</h2>${tag('Fórmula Anexo V','sky')}</div>
-  <p class="hint mb12">Explora cómo convierte el tribunal las directas (0–80 y 0–20) en puntuación transformada (25–50 por parte) según los mínimos que elijas como hipótesis.</p>
+  const defRawT=48,defRawP=12
+  const defMinT=ctx.p===ctx.simOwner&&ctx.simState?ctx.simState.minT:40,defMinP=ctx.p===ctx.simOwner&&ctx.simState?ctx.simState.minP:10
+  const rT=ctx.p===ctx.simOwner&&ctx.simState?ctx.simState.rawT:defRawT,rP=ctx.p===ctx.simOwner&&ctx.simState?ctx.simState.rawP:defRawP
+  return `<section class="card" id="score-sim"><div class="between wrap mb8"><h2>Simulador de nota transformada (hipótesis)</h2>${tag('Estimación de Faro','sky')}</div>
+  <p class="hint mb12">El anexo V fija los extremos. Cada mínimo equivale a 25 puntos y el máximo a 50. Para explorar escenarios, Faro supone una relación lineal entre esos dos puntos. La fórmula intermedia y las cifras iniciales son ejemplos didácticos. No predicen el corte ni la calificación oficial.</p>
   <div class="split g12">
-   <label class="field">Mínimo hipotético teoría (24–75)<input type="number" id="simMinT" min="24" max="75" step="0.5" value="${defMinT}"></label>
-   <label class="field">Tu directa de teoría (0–80)<input type="number" id="simRawT" min="0" max="80" step="0.33" value="${rT}"></label>
-   <label class="field">Mínimo hipotético práctico (6–18)<input type="number" id="simMinP" min="6" max="18" step="0.5" value="${defMinP}"></label>
-   <label class="field">Tu directa de práctico (0–20)<input type="number" id="simRawP" min="0" max="20" step="0.33" value="${rP}"></label>
+   <label class="field">Mínimo hipotético teoría (24 a menos de 80)<input type="number" id="simMinT" min="24" max="80" step="any" value="${defMinT}"></label>
+   <label class="field">Tu directa de teoría (máximo 80)<input type="number" id="simRawT" max="80" step="any" value="${rT}"></label>
+   <label class="field">Mínimo hipotético práctico (6 a menos de 20)<input type="number" id="simMinP" min="6" max="20" step="any" value="${defMinP}"></label>
+   <label class="field">Tu directa de práctico (máximo 20)<input type="number" id="simRawP" max="20" step="any" value="${rP}"></label>
   </div>
   <div id="simOutput" aria-live="polite">${renderSimValues(defMinT,rT,defMinP,rP)}</div></section>`
  }
  document.addEventListener('input',e=>{
   if(!['simMinT','simRawT','simMinP','simRawP'].includes(e.target.id))return
-  const minT=Number(get('simMinT')?.value||40),rawT=Number(get('simRawT')?.value||0)
-  const minP=Number(get('simMinP')?.value||10),rawP=Number(get('simRawP')?.value||0)
-  ctx.simState={minT,rawT,minP,rawP}
+  const [minT,rawT,minP,rawP]=['simMinT','simRawT','simMinP','simRawP'].map(id=>get(id).valueAsNumber)
+  if([minT,rawT,minP,rawP].every(Number.isFinite)){
+   ctx.simOwner=ctx.p;ctx.simState={minT,rawT,minP,rawP}
+  }
   const box=get('simOutput')
   if(box)box.innerHTML=renderSimValues(minT,rawT,minP,rawP)
  })
  views.convocatoria=()=>returnLink()+heading('TAI · Ingreso libre 2026',cfg.name,external('Abrir la sede del INAP',D.sources.sede,'btn main'),'C1 · código 1188')+`
   <div class="workgrid"><div class="stack">
   <section class="card"><div class="eyebrow mb8">Inscripción</div><h2>Del 27 de noviembre al 29 de diciembre de 2026</h2>
-  <p class="mt12">Ambos incluidos. Es el plazo de solicitudes. En la ficha específica revisada el 14/12/2026 no figura aún un día de examen. Comprueba el cronograma orientativo y la resolución provisional de admitidos conforme a las bases 7.2 y 5.1.</p>
+  <p class="mt12">Ambos incluidos. Es el plazo de solicitudes. En la ficha específica revisada el 15/12/2026 no figura aún un día de examen. Comprueba el cronograma orientativo y la resolución provisional de admitidos conforme a las bases 7.2 y 5.1.</p>
   <div class="row mt12">${external('Ir a IPS',D.sources.ips,'btn main')}${special('guide')}</div><hr>
   <div class="note sand mb"><b>Nota de la CPS del 14 de diciembre de 2026</b><p class="mt8">Para el cupo de discapacidad se exige el reconocimiento autonómico de un grado del 33 % o superior. La pensión por incapacidad permanente, por sí sola, no lo acredita a estos efectos. La nota aclara la exención de la tasa y cómo subsanar si se figura entre las personas excluidas por este motivo con los códigos F, F1 o F5.</p><div class="mt8">${special('cupo')}</div></div>
   <h3>1.103 plazas de ingreso libre</h3><div class="scroll mt12" tabindex="0" role="region" aria-label="Plazas por oferta y turno"><table><thead><tr><th>OEP</th><th>General</th><th>Discapacidad</th><th>Total</th></tr></thead><tbody>${concat([['2024',0,31,31],['2025',0,72,72],['2026',920,80,'1.000'],['Total',920,183,'1.103']],row=>`<tr>${concat(row,x=>`<td>${x}</td>`)}</tr>`)}</tbody></table></div>

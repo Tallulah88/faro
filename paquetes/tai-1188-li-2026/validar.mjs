@@ -16,7 +16,7 @@ export function validate(data,p,{object,text,integer,assert,one,ids,order}){
      assert(m.attempt!=='abcd'.indexOf(h.key[ix])&&(m.lastAnswer===undefined||one(m.lastAnswer,[-1,0,1,2,3])))
    }
   }
-  assert(Object.entries(p.lab).every(([k,v])=>['ip','num','disks','net','sched','sql','ai','sec','web','flow','mixed'].includes(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&(v.bestMs===undefined||v.bestMs===null||integer(v.bestMs,1e10))))
+  assert(Object.entries(p.lab).every(([k,v])=>['ip','num','disks','net','sched','sql','ai','sec','web','flow','mixed'].includes(k)&&object(v)&&integer(v.n)&&integer(v.w,v.n)&&(v.perfectMs===undefined||integer(v.perfectMs,1e10))&&(v.bestMs===undefined||v.bestMs===null||integer(v.bestMs,1e10))))
   assert(Object.entries(p.stats).every(([k,v])=>/^weak(?:[1-4]\d|X0)$/.test(k)&&integer(v,4)))
   assert(Number.isFinite(s.goalP)&&s.goalP>=0&&s.goalP<=cfg.countP&&Number.isFinite(s.goalT)&&s.goalT>=0&&s.goalT<=cfg.countT)
   const routes=Object.keys(cfg.routes),allSides=['T',...routes]

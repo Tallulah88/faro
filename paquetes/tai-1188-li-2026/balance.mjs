@@ -70,7 +70,8 @@ export function riskProfile(data,e,parts){
  }
 }
 export function transformedScore(raw,max,min){
- const safeMin=Math.max(max*.3,Math.min(max-1,Number(min)||max*.3))
+ if(![raw,max,min].every(Number.isFinite)||max<=0||min>=max)throw Error('Escenario fuera del intervalo de la simulación.')
+ const safeMin=Math.max(max*.3,min)
  const perPoint=25/(max-safeMin)
  if(raw<safeMin)return {pass:false,score:0,min:safeMin,perPoint}
  const clamped=Math.min(max,Number(raw)||0)

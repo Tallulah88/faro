@@ -34,7 +34,7 @@ function recompute(kind,i,q){
    if(i===0){const [,rate,kb]=q.match(/de (\d+) Mbit\/s transmite (\d+) KB/).map(Number);return (kb*8000)/(rate*1000)}
    if(i===1){const dist=Number(q.match(/fibra de (\d+) km/)[1]);return (2*dist)/200}
    if(i===2){const [,bw,rtt]=q.match(/banda de (\d+) Mbit\/s y un RTT de (\d+) ms/).map(Number);return (bw*1000*rtt)/8000}
-   if(i===3){const [,payload,mtu]=q.match(/lleva (\d+) bytes de carga útil.*MTU de (\d+) bytes/).map(Number);const max=Math.floor((mtu-20)/8)*8;return Math.ceil(payload/max)}
+   if(i===3){const [,payload,mtu]=q.match(/lleva (\d+) bytes de carga útil.*MTU de (\d+) bytes/).map(Number);let left=payload,total=1;while(left+20>mtu){left-=(mtu-20)&~7;total++}return total}
    const [,cap,stream]=q.match(/dispone de (\d+) Mbit\/s útiles y cada videollamada consume (\d+) kbit\/s/).map(Number)
    return Math.floor((cap*1000)/stream)
  }
@@ -87,7 +87,7 @@ function recompute(kind,i,q){
    return Math.floor(Math.log2(ns[0]))+1
  }
  if(kind==='web'){
-   if(i===0){const bytes=Number(q.match(/codifican (\d+) bytes/)[1]);return Math.ceil(bytes/3)*4}
+   if(i===0){const bytes=Number(q.match(/codifican (\d+) bytes/)[1]);return Buffer.alloc(bytes).toString('base64').length}
    if(i===1){const str=q.match(/«([^»]+)»/)[1];return Buffer.byteLength(str,'utf8')}
    if(i===2){
      const hex=q.match(/#([0-9A-F]{6})/)[1]
@@ -108,7 +108,12 @@ function recompute(kind,i,q){
    return s
  }
 }
-for(const name of ['num','ip','sql','disks','net','sched','ai','sec','web','flow'])test(name+' · 2500 variantes recalculadas desde el enunciado',()=>{
+test('IPv4 · el último fragmento admite bytes fuera del múltiplo de ocho',()=>{
+ const forPayload=n=>{const values=[.2,(n-1200+.1)/4001];return labProblem('net',3,()=>values.shift())}
+ assert.equal(forPayload(1660).answer,3) // 552 + 552 + 556 con MTU 576
+ assert.equal(forPayload(1661).answer,4)
+})
+for(const name of ['num','ip','sql','disks','net','sched','ai','sec','web','flow'])test(name+' · 2500 muestras recalculadas desde el enunciado',()=>{
  for(let z=0;z<2500;z++){
    const i=z%5,q=labProblem(name,i,rng)
    assert(Number.isSafeInteger(q.answer))

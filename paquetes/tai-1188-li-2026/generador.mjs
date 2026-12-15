@@ -36,7 +36,7 @@ export function labProblem(kind,i,rng=Math.random){
   t='46';src='NETS tiempo de transmisión'
   if(v===0){
    const rate=[10,20,40,50,100,200][int(0,5)],m=int(1,15),kb=(rate/2)*m
-   q='Un enlace de '+rate+' Mbit/s transmite '+kb+' KB decimales (1 KB = 1.000 bytes) sin sobrecarga. ¿Cuántos milisegundos tarda el tiempo de transmisión?'
+   q='Un enlace de '+rate+' Mbit/s transmite '+kb+' KB decimales (1 KB = 1.000 bytes) sin sobrecarga. ¿Cuántos milisegundos dura la transmisión?'
    answer=4*m;why=kb+' KB decimales son '+(kb*8)+' kbit. A '+rate+' kbit/ms ('+rate+' Mbit/s), '+(kb*8)+' / '+rate+' = '+answer+' ms.'
   }else if(v===1){
    const dist=100*int(2,35)
@@ -44,12 +44,16 @@ export function labProblem(kind,i,rng=Math.random){
    answer=dist/100;why='La distancia de ida y vuelta es '+(2*dist)+' km. A 200 km/ms, el RTT de propagación es '+(2*dist)+' / 200 = '+answer+' ms.';src='NETS retardo de propagación'
   }else if(v===2){
    const bw=[10,20,40,50,80,100][int(0,5)],rtt=4*int(1,15)
-   q='Un enlace TCP tiene un ancho de banda de '+bw+' Mbit/s y un RTT de '+rtt+' ms. ¿Cuántos KB decimales (1 KB = 1.000 bytes) corresponden al producto ancho de banda por retardo (BDP)?'
-   answer=(bw*rtt)/8;why='En vuelo caben '+bw+' Mbit/s × '+rtt+' ms = '+(bw*rtt)+' kbit. Al dividir entre 8 bits por byte resultan '+answer+' KB decimales.';src='TCP ventana y BDP'
+   q='Una conexión TCP dispone de un ancho de banda de '+bw+' Mbit/s y un RTT de '+rtt+' ms. ¿Cuántos KB decimales (1 KB = 1.000 bytes) corresponden al producto ancho de banda por retardo (BDP)?'
+   answer=(bw*rtt)/8;why='En vuelo caben '+bw+' Mbit/s × '+rtt+' ms = '+(bw*rtt)+' kbit. Al dividir entre 8 bits por byte resultan '+answer+' KB decimales.';src='BDP producto de la tasa por el RTT'
   }else if(v===3){
    const mtu=[500,576,620,1000,1400,1500][int(0,5)],max=Math.floor((mtu-20)/8)*8,payload=int(1200,5200)
-   q='Un datagrama IPv4 lleva '+payload+' bytes de carga útil (cabecera estándar de 20 bytes) y atraviesa un enlace con MTU de '+mtu+' bytes. ¿En cuántos fragmentos IPv4 se divide?'
-   answer=Math.ceil(payload/max);why='Descontando 20 bytes de cabecera quedan '+(mtu-20)+' bytes; ajustando al múltiplo de 8 bytes exigido por IPv4 caben '+max+' bytes de datos por fragmento. ceil('+payload+' / '+max+') = '+answer+'.';t='47';src='IP fragmentación'
+   q='Un datagrama IPv4 lleva '+payload+' bytes de carga útil (cabecera estándar de 20 bytes) y atraviesa un enlace con MTU de '+mtu+' bytes. Se permite fragmentar (DF = 0), sin opciones. ¿Cuántos datagramas saldrán como mínimo? Cuenta uno si cabe entero.'
+   const room=mtu-20
+   answer=1+Math.ceil(Math.max(0,payload-room)/max)
+   why=payload<=room?'Los '+payload+' bytes de datos y los 20 de cabecera caben en la MTU. Sale un datagrama sin fragmentar.':
+    'Cada fragmento salvo el último lleva un múltiplo de 8 bytes de datos, hasta '+max+'. El último admite hasta '+room+'. Con '+(answer-1)+' fragmentos de '+max+' bytes de carga quedan '+(payload-(answer-1)*max)+' para el último. Total, '+answer+'.'
+   t='47';src='IP apartado 3.2 · fragmentación'
   }else{
    const cap=int(6,80),stream=[250,400,500,800,1200,1500,2000][int(0,6)]
    q='Un enlace dispone de '+cap+' Mbit/s útiles y cada videollamada consume '+stream+' kbit/s (1 Mbit/s = 1.000 kbit/s). ¿Cuántas videollamadas completas caben a la vez?'
@@ -59,7 +63,7 @@ export function labProblem(kind,i,rng=Math.random){
   t='24';src='ARCH paginación'
   if(v===0){
    const bits=[24,32,36,48][int(0,3)],k=int(0,5),pg=2**k
-   q='Un sistema usa direcciones virtuales de '+bits+' bits y páginas de '+pg+' KiB. ¿Cuántos bits se dedican al número de página virtual (VPN)?'
+   q='Un sistema direccionable por bytes usa direcciones virtuales de '+bits+' bits y páginas de '+pg+' KiB. ¿Cuántos bits se dedican al número de página virtual (VPN)?'
    answer=bits-(10+k);why=pg+' KiB = 2^'+(10+k)+' bytes, así que el desplazamiento consume '+(10+k)+' bits. Restándolos a '+bits+' quedan '+answer+' bits de VPN.'
   }else if(v===1){
    const ram=int(2,32),pg=2**int(1,5)
@@ -116,7 +120,7 @@ export function labProblem(kind,i,rng=Math.random){
   t='45';src='GUARD cifrado simétrico'
   if(v===0){
    const n=int(4,24)
-   q='Para cifrar de forma simétrica e independiente todos los pares de nodos de una red de '+n+' servidores, ¿cuántas claves simétricas distintas hacen falta?'
+   q='Una red de '+n+' servidores usa una única clave simétrica exclusiva por pareja, válida en ambos sentidos. ¿Cuántas claves distintas hacen falta?'
    answer=(n*(n-1))/2;why='En cifrado simétrico por parejas hacen falta n × (n − 1) / 2 claves: '+n+' × '+(n-1)+' / 2 = '+answer+'.'
   }else if(v===1){
    const n=int(5,40)
@@ -128,15 +132,15 @@ export function labProblem(kind,i,rng=Math.random){
    answer=bits/4;why='Cada dígito hexadecimal codifica 4 bits. Divide '+bits+' entre 4: '+answer+' caracteres.';src='HASH longitud de resumen'
   }else if(v===3){
    const bits=[128,192,256,384,512,1024,2048,4096][int(0,7)]
-   q='Una clave criptográfica tiene una longitud de '+bits+' bits. ¿Cuántos bytes completos ocupa en formato binario crudo?'
-   answer=bits/8;why='Cada byte contiene 8 bits. Divide '+bits+' entre 8: '+answer+' bytes.';src='AESN tamaño de clave'
+   q='La secuencia de bits de una clave mide '+bits+' bits. ¿Cuántos bytes completos ocupa en formato binario crudo?'
+   answer=bits/8;why='Cada byte contiene 8 bits. Divide '+bits+' entre 8: '+answer+' bytes.';src='BASE64 apartado 4 · octetos de ocho bits'
   }else{
    const k=int(4,14),m=2**k-1
-   q='Sobre un vector ordenado de '+m+' elementos, ¿cuántas comparaciones como máximo realiza una búsqueda binaria en el peor caso?'
-   answer=k;why='La búsqueda binaria realiza como máximo ⌊log₂(n)⌋ + 1 comparaciones. Como '+m+' = 2^'+k+' − 1, el máximo es '+k+'.';t='23';src='ALG búsqueda binaria'
+   q='Sobre un vector ordenado de '+m+' elementos, una búsqueda binaria compara la clave con el elemento central y descarta la mitad que no interesa. Cuenta una comparación de tres resultados por iteración. ¿Cuántas realiza como máximo?'
+   answer=k;why='La búsqueda binaria realiza como máximo ⌊log₂(n)⌋ + 1 comparaciones. Como '+m+' = 2^'+k+' − 1, el máximo es '+k+'.';t='23';src='SEARCHBIN búsqueda binaria'
   }
  }else if(kind==='web'){
-  t='37';src='WEB codificación Base64'
+  t='37';src='BASE64 apartado 4'
   if(v===0){
    const bytes=int(4,90)
    q='Se codifican '+bytes+' bytes binarios en Base64 estándar (con relleno = cuando procede y sin saltos de línea). ¿Cuántos caracteres ASCII produce el resultado?'
@@ -146,23 +150,23 @@ export function labProblem(kind,i,rng=Math.random){
    const w2=['año','día','redacción','técnico','código','gestión','módulo','sesión'][int(0,7)]
    const euro=int(0,1),str=w1+'-'+w2+(euro?'€':'')
    const chars=[...str],two=chars.filter(c=>c.codePointAt(0)>127&&c.codePointAt(0)<2048).length,three=chars.filter(c=>c.codePointAt(0)>=2048).length,ascii=chars.length-two-three
-   q='¿Cuántos bytes ocupa exactamente la cadena «'+str+'» codificada en UTF-8 (sin BOM ni salto de línea)?'
-   answer=ascii+two*2+three*3;why='En UTF-8 los caracteres ASCII ocupan 1 byte ('+ascii+'), las tildes y la ñ ocupan 2 bytes ('+two+' × 2 = '+(two*2)+')'+(three?' y el símbolo € ocupa 3 bytes':'')+'. Total: '+answer+' bytes.';t='21';src='UTF codificación UTF-8'
+   q='¿Cuántos bytes ocupa exactamente la cadena «'+str+'» codificada en UTF-8 (letras precompuestas, sin BOM ni salto de línea)?'
+   answer=ascii+two*2+three*3;why='En UTF-8 los caracteres ASCII ocupan 1 byte ('+ascii+'), las vocales acentuadas y la ñ de este ejemplo ocupan 2 bytes ('+two+' × 2 = '+(two*2)+')'+(three?' y el símbolo € ocupa 3 bytes':'')+'. Total: '+answer+' bytes.';t='21';src='UTF codificación UTF-8'
   }else if(v===2){
    const r=int(16,255),g=int(16,255),b=int(16,255),ch=int(0,2)
    const hex='#'+[r,g,b].map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join('')
    const cname=['rojo (R)','verde (G)','azul (B)'][ch],val=[r,g,b][ch],pair=hex.slice(1+ch*2,3+ch*2)
    q='En CSS, el color hexadecimal '+hex+' representa tres canales RGB de 8 bits. ¿Qué valor decimal (0 a 255) corresponde al canal '+cname+'?'
-   answer=val;why='El canal '+cname+' corresponde al par hexadecimal '+pair+': '+Math.floor(val/16)+' × 16 + '+(val%16)+' = '+val+'.';src='MDWEB colores RGB'
+   answer=val;why='El canal '+cname+' corresponde al par hexadecimal '+pair+': '+Math.floor(val/16)+' × 16 + '+(val%16)+' = '+val+'.';src='CSSRGB apartado 5.2'
   }else if(v===3){
    const w=[256,512,640,1024,1280][int(0,4)],h=[128,256,384,512,768][int(0,4)],bpp=[8,16,24,32][int(0,3)]
-   q='Una imagen raster sin compresión ni cabecera mide '+w+' × '+h+' píxeles con una profundidad de color de '+bpp+' bits por píxel. ¿Cuántos KiB ocupa exactamente (1 KiB = 1.024 bytes)?'
+   q='Un mapa de píxeles sin compresión, paleta, relleno ni cabecera mide '+w+' × '+h+' píxeles con una profundidad de color de '+bpp+' bits por píxel. ¿Cuántos KiB ocupa exactamente (1 KiB = 1.024 bytes)?'
    answer=(w*h*(bpp/8))/1024;why='Son '+(w*h)+' píxeles × '+(bpp/8)+' bytes/píxel = '+(w*h*(bpp/8))+' bytes. Dividiendo entre 1.024 bytes/KiB resultan '+answer+' KiB.';t='22';src='IMAGE imagen sin compresión'
   }else{
    const id=int(10,9999),ok=int(0,1)?'true':'false',code=['OK','NO','ERR','RUN','FIN'][int(0,4)]
    const payload='{"id":'+id+',"ok":'+ok+',"st":"'+code+'"}'
-   q='Una API HTTP devuelve este cuerpo JSON exacto en ASCII sin espacios ni salto de línea final:\\n'+payload+'\\n\\n¿Qué valor entero corresponde a la cabecera Content-Length (en bytes)?'
-   answer=payload.length;why='En ASCII cada carácter (incluidas llaves, comillas, comas y dos puntos) ocupa 1 byte. La cadena tiene '+answer+' caracteres, luego Content-Length es '+answer+'.';src='JSON longitud en bytes'
+   q='Una API responde a un GET con 200 y este cuerpo JSON sin comprimir en ASCII sin espacios ni salto de línea final:\\n'+payload+'\\n\\n¿Qué valor entero corresponde a la cabecera Content-Length (en bytes)?'
+   answer=payload.length;why='En ASCII cada carácter (incluidas llaves, comillas, comas y dos puntos) ocupa 1 byte. La cadena tiene '+answer+' caracteres, luego Content-Length es '+answer+'.';src='HTTP apartado 8.6 · Content-Length'
   }
  }else{
   t='32';src='PY control del flujo'
