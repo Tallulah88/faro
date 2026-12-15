@@ -153,6 +153,7 @@ test('Asistente IA · LEFT JOIN, CTE WITH, ROW_NUMBER, NOT EXISTS, COALESCE, con
  assert.equal(String([120,180,240,90,150,300,110].filter(x=>x<=150).length),solution('p3f-12'))
  assert.deepEqual(values(db,sql('p3f-21')),[['M1']])
  assert.equal(solution('p3f-21'),'Solo M1')
+ assert.deepEqual(JSON.parse(solution('p3f-23')),{modelo:'M2',umbral:values(db,"SELECT umbral FROM Modelo WHERE id='M2'")[0][0]})
  assert.deepEqual(getQ('p3f-23').a.map(x=>{try{JSON.parse(x);return true}catch{return false}}),[true,false,false,false])
  db.close()
 })
