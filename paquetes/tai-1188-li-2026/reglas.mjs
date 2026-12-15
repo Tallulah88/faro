@@ -33,4 +33,15 @@ function plan({data,p,s,day,avail,wait,days,work,sample,touched,topicKeys,cap}){
  }
  return {fullIndex,caseDays}
 }
-export const rules={defaults,boost,plan,grouped:q=>q.k==='p',validate,activate:initArchive}
+function upgrade(p,changed){
+ // El índice de la clave didáctica se mantiene. Solo la letra pertenece a la versión que se contestó.
+ for(const e of [...p.log,p.exam]){
+  if(!e||e.paper)continue
+  for(const [side,list] of Object.entries(e.parts)){
+   list.forEach((it,i)=>{
+    if(changed.has(it.id)&&(e!==p.exam||e.answers[side][i]>=0))it.previous=true
+   })
+  }
+ }
+}
+export const rules={defaults,upgrade,boost,plan,grouped:q=>q.k==='p',validate,activate:initArchive}

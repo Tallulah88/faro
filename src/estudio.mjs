@@ -132,7 +132,7 @@ export function estudio(ctx){
  views.study=()=>{
   const r=ctx.p.run,q=ctx.qBy[r.ids[r.i]],a=r.answers[r.i],flash=q.k==='f',n=r.ids.length
   const due=ctx.p.seen[q.id]?.due<=dayOf()
-  const reveal=!flash&&(!ctx.p.settings.hide||r.expanded||a)
+  const reveal=!a?.previous&&!flash&&(!ctx.p.settings.hide||r.expanded||a)
   const pips=`<div class="pips" role="progressbar" aria-valuenow="${r.answers.length}" aria-valuemin="0" aria-valuemax="${n}" aria-label="Progreso de la sesión">${concat(r.ids,(_,idx)=>{
    const ans=r.answers[idx]
    const cls=ans?(ans.win?'pip-ok':'pip-bad'):idx===r.i?'pip-now':''
@@ -141,9 +141,10 @@ export function estudio(ctx){
   return `<div class="studyhead">${identity()}<span class="small grow">${esc(r.name)}</span>${btn('Guardar y salir','quitRun','','small','Pause')}</div>
   <div class="between small mb8"><b>Pregunta ${r.i+1} de ${n}</b><span class="dim">${flash?'Recuerdo libre':'Material didáctico'} · ${a?'Corregida':due?'Repaso':'Práctica'}</span></div>${pips}
   <article class="card studycard"><div class="between wrap mb">${tag(topicLabel(q.t),'tint')}${markTools(q)}</div>
+  ${r.updated||a?.previous||ctx.p.seen[q.id]?.revised?'<div class="note sand mb12">Actividad revisada. El texto y las opciones actuales pueden diferir de los que viste. El historial anterior se conserva.</div>':''}
   ${contextFor(q)}<h1 class="stem mt12 mb">${esc(q.q)}</h1>
   ${flash?(!a?(!r.revealed?`<p class="hint mb">Intenta explicarlo sin mirar. Después comprueba si has recordado todos los elementos importantes.</p>${btn('Ver respuesta','flip','','main','Eye')}`:`<div class="note tint pre">${esc(q.a[0])}</div><h3 class="mt mb12">¿Qué recordaste antes de mirar?</h3><div class="row">${btn('Me faltó la idea','rate','0','','Repeat2')}${btn('Lo esencial','rate','1','soft')}${btn('Todo con claridad','rate','2','main','Check')}</div>`):''):reveal?choices(q,r.orders[r.i],r.choice,a,'choose',r.strikes):`<div class="note mb">Piensa primero en la solución y después contrástala con las opciones.</div>${btn('Mostrar opciones','expand','','main','Eye')}`}
-  ${a?correction(q,r,a):''}
+  ${a?.previous?`<div class="feedback mt" id="feedback"><b>Resultado anterior · ${a.win?'Acierto':a.ans===-1?'En blanco':'Fallo'}</b><p class="mt8">Solución de la edición actual · ${esc(q.a[0])}</p>${citation(q)}</div>`:a?correction(q,r,a):''}
   ${!a&&reveal?`<div class="mt"><div class="row"><b class="small">Confianza</b>${concat(confLabels,(c,i)=>chip(c,'conf',i,r.conf===i))}</div>
   <div class="between wrap mt">${link('Dejar en blanco','blank','','ChevronRight')}${btn('Comprobar','answer','','main large','Check','',r.choice===null)}</div></div>`:''}
   ${a?`<div class="between mt wrap"><span class="hint">${a.win?'¿Podrías justificarlo sin mirar?':'Identifica el dato que cambia la solución.'}</span>${btn(r.i===n-1?'Ver resumen':'Siguiente','next','','main large','ArrowRight')}</div>`:''}
@@ -174,7 +175,7 @@ export function estudio(ctx){
  actions.next=()=>{
   const r=ctx.p.run
   if(!r?.answers[r.i])return
-  delete r.strikes
+  delete r.strikes;delete r.updated
   if(r.i===r.ids.length-1)return finishRun()
   r.i++;r.conf=1;r.choice=null;r.expanded=false;r.revealed=false;r.elapsed=0
   save();render(true)
@@ -205,7 +206,7 @@ export function estudio(ctx){
   ${brief?`<section class="note sky mt"><h2>${ctx.briefName(brief)}</h2><p class="mt8">Tu última tarea de agenda · ${ctx.briefDetails(brief)}. Ya está incluida en el tiempo previsto.</p><div class="row mt12">${btn('Hacer el refuerzo','startBrief','','main','Play')}${link('Dejar para luego','go','hoy')}</div></section>`:''}
   <div class="note tint mt"><b>${missed.length?'Refuerza primero':'Siguiente tema sugerido'}</b><h2 class="mt8">${esc(topicLabel(next))}</h2><p class="mt8">${esc(D.topics[next].scope)}</p>
   <div class="row mt12">${btn('Abrir guía','tema',next,brief?'':'main','BookOpen')}${brief?'':ctx.topicDuelLink?.(next)||ctx.topicDrillLink?.(next)||''}${btn('Ver progreso','go','progreso','','ChartColumn')}</div></div>
-  ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
+  ${a.some(v=>!v.win)?`<h2 class="mt mb12">Para volver a pensar</h2>${concat(a.filter(v=>!v.win),v=>`<details class="reviewrow"><summary>${v.previous?'Versión revisada · ':''}${esc(ctx.qBy[v.id].q)}</summary><b>${esc(ctx.qBy[v.id].a[0])}</b><p>${esc(ctx.qBy[v.id].why)}</p>${citation(ctx.qBy[v.id])}${link('Ver tema','tema',ctx.qBy[v.id].t,'ArrowRight')}</details>`)}` :''}
   </div>`
  }
  Object.assign(ctx,{

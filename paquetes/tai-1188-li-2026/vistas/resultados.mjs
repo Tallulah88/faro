@@ -62,14 +62,15 @@ export function resultados(ctx){
   const src=h?`<div class="row">${external('Original · pág. '+h.pg[ix],questionSource(h,e.paper,ix),'link')}${external('Plantilla definitiva',h.k.url,'link')}</div>`:''
   return `<article class="reviewrow">
   <div class="row mb8"><b>${sideName(side)} · ${prompt}</b>${tag(status[row.state],row.state==='wrong'?'rose':row.state==='right'?'tint':'sand')}${flag?tag('Señalada','sand','Flag'):''}${tag(topicLabel(t))}</div>
+  ${it.previous?'<p class="dim mb8">Resultado de una edición anterior. Se conserva la letra original. El enunciado y la explicación siguientes pertenecen a la revisión actual.</p>':''}
   ${q?`<p class="pre"><b>${esc(q.q)}</b></p>`:''}
-  <p>Tu respuesta · ${result}${q&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
-  ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
+  <p>Tu respuesta · ${result}${q&&!it.previous&&chosen>=0?' · '+esc(q.a[it.order[chosen]]):''}</p>
+  ${row.state==='void'?'<p class="hint">No puntúa. La corrección recurre a la siguiente reserva válida si procede.</p>':`<p class="good"><b>Clave ${letters[key]}${it.previous?' · Solución actual · '+esc(q.a[0]):q?' · '+esc(q.a[0]):' · INAP'}</b></p>`}
   ${q?`<p class="pre">${esc(q.why)}</p>${citation(q)}`:src}
   ${h?ctx.paperNote(h,ix):''}
   ${retriable&&ctx.p.archive[retriable]&&!ctx.p.archive[retriable].parked?`<div class="row mt12">${btn('Volver a resolver','retryOfficial',retriable,'small soft','Repeat2',ctx.arg)}${tag(ctx.paperProgress(ctx.p.archive[retriable]))}</div>`:''}
   <div class="between wrap mt8">${lesson}${q?markTools(q):row.scored&&t!=='X0'?link('Anotar el motivo','note','t'+t,'PencilLine'):''}</div>
-  ${q&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
+  ${q&&!it.previous&&row.scored&&row.state!=='right'?causeView(q.id):''}${q?noteAt(q.id):''}
   </article>`
  }
  function scoreExplanation(e,parts,h){

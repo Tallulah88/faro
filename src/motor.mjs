@@ -18,7 +18,7 @@ export function shuffled(list,random=Math.random){
 export function profile(data){
  const defaults=data.rules?.defaults?.()??{}
  const settings={minutes:25,days:5,date:'',cue:'',hide:false,scale:100,dim:false,...defaults.settings}
- return {seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},duels:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},audit:null,...defaults,settings}
+ return {...(data.editions?.length?{edition:data.editions.length}:{}),seen:{},exposed:{},daily:{},topics:{},marks:{},notes:{},mistakes:{},stats:{},duels:{},history:[],run:null,exam:null,log:[],read:{},own:[],check:{},audit:null,...defaults,settings}
 }
 export const storageKey=id=>'faro.'+id+'.v1'
 export function initDB(data){

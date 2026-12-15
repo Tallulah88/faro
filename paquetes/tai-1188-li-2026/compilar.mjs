@@ -134,7 +134,10 @@ export function compile(){
    drills.push({id,cat,t,src,prompt,answers,hint,why,...(match?{match}:{})})
   })
  }
- return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,drills,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
+ const editions=json('ediciones')
+ const dIds=new Set(drills.map(x=>x.id))
+ for(const e of editions)assert(e.bank.every(id=>memo.has(id))&&e.drills.every(id=>dIds.has(id)),'Revisión editorial sin correspondencia')
+ return {cfg,refs,sources,papers,topics,bank,cases,notes,contrasts,drills,editions,watched,previousAudits:[watched.filter(k=>!['cupo','L56'].includes(k))],recheck:['sede']}
 }
 
 export function monitor(D){

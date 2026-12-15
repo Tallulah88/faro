@@ -104,7 +104,7 @@ export function examen(ctx){
  actions.setRoute=k=>{
   const e=ctx.p.exam
   examTime(e)
-  if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={};for(const it of e.parts[e.route])delete it.strikes}
+  if(e.route&&e.route!==k){e.answers[e.route].fill(-1);e.flags[e.route]={};for(const it of e.parts[e.route]){delete it.strikes;delete it.previous}}
   e.route=k;e.side=k;e.pos=0;ctx.filters.sheet='all';close();save();render(true)
  }
  actions.sheetFilter=v=>{ctx.filters.sheet=v;render()}
@@ -137,13 +137,14 @@ export function examen(ctx){
   return `<section class="card">
   <div class="between wrap mb12"><h2>${isR?'Reserva ':'Pregunta '}${atExam(cfg,k,i)} <span class="dim">· ${sideName(k)}</span></h2>
   ${btn(flag?'Señalada':'Revisar después','flagExam','',flag?'small soft':'small','Flag')}</div>
+  ${it.previous?`<div class="note sand mb12">Esta pregunta se ha revisado. Se conserva la letra ${letters[chosen]} de la edición anterior para la nota. Marca de nuevo la opción que corresponda al texto actual para incluirla en el repaso.</div>`:''}
   ${k!=='T'&&!h?`<details class="note mb" ${e.collapse?'':'open'} id="caseContext"><summary>Enunciado del caso</summary>${contextText(e,k)}</details>`:''}
   ${h?`<div class="note ${reading?'in-reader':''}"><p><b>Cuadernillo INAP · pág. ${pg}</b></p>${reading?'<p class="small">Si has movido el PDF, vuelve con el botón de pregunta del visor.</p>':`<p class="small mt8">Responde la pregunta ${atExam(cfg,k,i)} de ${sideName(k).toLowerCase()} en el documento original. Puedes trabajar con ambas ventanas en paralelo.</p>
   <div class="row mt12">${external(ctx.localBook?.id===e.paper?'Ver PDF local':'Ver PDF del INAP',url+'#page='+pg,'btn')}${ctx.localBook?.id===e.paper?(desk.matches?link('Mostrar visor','embed','on','BookOpen'):''):link('Usar copia local','addBook','','Paperclip')}</div>`}</div>
   <div class="row mt mb">${concat([...letters.slice(0,4)],(x,j)=>`<button class="option ans ${chosen===j?'active':''}" ${act('examPick',j)} aria-pressed="${chosen===j}">${x}</button>`)}</div>
   ${tick('autoNext','Avanzar tras marcar una letra',e.autoNext)}`:
-  `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,chosen,false,'examPick',it.strikes)}`}
-  <div class="row mt12">${link('Dejar en blanco','emptyExam','','Eraser')}<span class="dim">${chosen<0?'Sin marcar':'Marcada la '+letters[chosen]}</span></div>
+  `<h3 class="stem mb">${esc(q.q)}</h3>${choices(q,it.order,it.previous?-1:chosen,false,'examPick',it.strikes)}`}
+  <div class="row mt12">${link('Dejar en blanco','emptyExam','','Eraser')}<span class="dim">${it.previous?'Anterior · '+letters[chosen]:chosen<0?'Sin marcar':'Marcada la '+letters[chosen]}</span></div>
   <div class="between mt wrap">${btn('Anterior','examStep','-1','','ChevronLeft','',i===0)}${i<n-1?btn('Siguiente','examStep','1','main','ArrowRight'):k==='T'?btn(e.route?'Ir al supuesto':'Elegir supuesto',e.route?'examSide':'compare',e.route,'main','ArrowRight'):btn('Revisar entrega','sendExam','','main','ListChecks')}</div>
   </section>`
  }
@@ -165,21 +166,23 @@ export function examen(ctx){
  actions.examSide=k=>{const e=ctx.p.exam;examTime(e);e.last??={};e.last[e.side]=e.pos;e.side=k;e.pos=e.last[k]||0;ctx.filters.sheet='all';save();render(true)}
  actions.jump=i=>{const e=ctx.p.exam;e.pos=+i;save();render(true)}
  actions.examStep=delta=>{const e=ctx.p.exam;actions.jump(Math.max(0,Math.min(e.pos+Number(delta),e.parts[e.side].length-1)))}
- actions.emptyExam=()=>{const e=ctx.p.exam;e.answers[e.side][e.pos]=-1;save();render()}
+ actions.emptyExam=()=>{const e=ctx.p.exam;delete e.parts[e.side][e.pos].previous;e.answers[e.side][e.pos]=-1;save();render()}
  ctx.hooks.strikeChoice=(id,idx)=>{
   const e=ctx.p.exam
   if(ctx.page!=='exam'||!e||e.paper)return
   const entry=e.parts[e.side][e.pos]
   if(entry.id===id)return {entry,clear:()=>{
-   if(e.answers[e.side][e.pos]===idx)e.answers[e.side][e.pos]=-1
+   if(e.answers[e.side][e.pos]===idx){e.answers[e.side][e.pos]=-1;delete entry.previous}
   }}
  }
  actions.examPick=i=>{
   const idx=+i
   if(!Number.isInteger(idx)||idx<0||idx>=4)return
   const e=ctx.p.exam,a=e.answers[e.side]
-  ctx.restoreChoice(e.parts[e.side][e.pos],idx)
-  a[e.pos]=a[e.pos]===idx?-1:idx
+  const it=e.parts[e.side][e.pos]
+  ctx.restoreChoice(it,idx)
+  a[e.pos]=a[e.pos]===idx&&!it.previous?-1:idx
+  delete it.previous
   if(e.autoNext&&a[e.pos]>=0&&e.pos<a.length-1)return actions.examStep(1)
   save();render()
  }
@@ -198,8 +201,8 @@ export function examen(ctx){
   const e=ctx.p.exam
   const rows=['T',e.route].filter(k=>k&&e.parts[k])
   dialog('Revisión de la entrega',`<div class="stack g16">${concat(rows,k=>{
-   const n=k==='T'?80:20,a=e.answers[k]
-   return `<div class="note"><b>${sideName(k)}</b><p>${a.slice(0,n).filter(x=>x>=0).length} de ${n} principales · ${a.slice(n).filter(x=>x>=0).length} de 5 reservas · ${flaggedCount(e,k)} señaladas</p></div>`
+   const n=k==='T'?80:20,a=e.answers[k],prior=e.parts[k].flatMap((it,i)=>it.previous?[atExam(cfg,k,i)]:[])
+   return `<div class="note"><b>${sideName(k)}</b><p>${a.slice(0,n).filter(x=>x>=0).length} de ${n} principales · ${a.slice(n).filter(x=>x>=0).length} de 5 reservas · ${flaggedCount(e,k)} señaladas</p>${prior.length?`<p>Se conservan letras previas a la revisión en ${prior.join(', ')}. Puntuarán sin asociarse a las nuevas opciones.</p>`:''}</div>`
   })}${e.route?'':'<p class="note rose">No has marcado un supuesto. En el examen real la segunda parte quedaría sin corregir. Elige una de las dos opciones antes de entregar.</p>'}
   <div class="row">${btn('Volver','close')}${e.route?btn('Entregar y corregir','finishExam','','main','CheckCheck'):btn('Elegir supuesto','compare','','main','Check')}</div></div>`)
  }
@@ -223,7 +226,7 @@ export function examen(ctx){
    const pace=get('paceInfo')
    if(pace){
     const pendingT=e.parts.T?e.answers.T.slice(0,cfg.countT).filter(x=>x<0).length:0
-    const pendingP=e.route&&e.parts[e.route]?e.answers[e.route].slice(0,cfg.countP).filter(x=>x<0).length:(e.mode==='full'?cfg.countP:0)
+    const pendingP=e.route&&e.parts[e.route]?e.answers[e.route].slice(0,cfg.countP).filter(x=>x<0).length:(e.parts.T?cfg.countP:0)
     const left=pendingT+pendingP
     pace.textContent=left?`Ritmo orientativo: ≈ ${Math.floor(time/left)} s por principal sin marcar (${left}).`:'Todas las preguntas principales tienen respuesta marcada.'
    }

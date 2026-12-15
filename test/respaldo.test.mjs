@@ -127,3 +127,32 @@ test('Las respuestas oficiales se cotejan con la plantilla y las reservas y la r
  h.scores.T.n=-1
  assert.throws(()=>parseBackup(D,JSON.stringify(db)))
 })
+
+
+test('Una edición nueva conserva el resultado original y exige otro intento para evaluar las opciones revisadas',()=>{
+ const db=initDB(D),p=db.users[0].state
+ delete p.edition
+ const e=examSet(D,p,{full:false,route:'3',cs:'3f'})
+ e.answers['3'][0]=2
+ applyExam(D,p,e,20800,51000)
+ const before=structuredClone(p.history)
+ p.exam=examSet(D,p,{full:false,route:'4',cs:'4e'})
+ p.exam.answers['4'][0]=1
+ const q=D.bank.find(q=>q.id==='q11-14')
+ const same=D.bank.find(q=>q.id==='q11-13')
+ record(p,same,0,2,1000,20800)
+ p.run=buildRun([q])
+ p.run.answers=[{...record(p,q,0,2,1000,20800),id:q.id,ms:1000,ans:0,conf:2}]
+ const updated=parseBackup(D,JSON.stringify(db)),m=updated.users[0].state
+ assert.equal(m.log[0].parts['3'][0].previous,true)
+ assert.equal(m.exam.parts['4'][0].previous,true)
+ assert.equal(m.exam.answers['4'][0],1)
+ assert.deepEqual(m.seen[same.id],p.seen[same.id])
+ assert.equal(m.seen[q.id].revised,true)
+ assert.equal(m.run.answers[0].previous,true)
+ assert.deepEqual(m.history,before)
+ assert.deepEqual(parseBackup(D,JSON.stringify(updated)),updated)
+ assert.equal(record(m,q,0,2,1000,20810).eligible,false)
+ assert.equal(m.seen[q.id].revised,undefined)
+ assert.equal(m.seen[q.id].correct,2)
+})

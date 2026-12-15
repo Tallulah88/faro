@@ -1,3 +1,4 @@
+import {resetRecall} from './motor.mjs'
 import {briefLists} from './refuerzo.mjs'
 
 // Se mide como cadena en memoria. Cada unidad UTF-16 ocupa como máximo tres bytes en UTF-8.
@@ -11,6 +12,29 @@ const civilDay=k=>/^(0|[1-9]\d{0,4})$/.test(k)
 const bool=v=>typeof v==='boolean'
 const flags=(o,keys)=>keys.every(k=>o[k]===undefined||bool(o[k]))
 const count=xs=>xs.reduce((a,b)=>a+b,0)
+// Las ediciones son acumulativas. El paquete identifica los ítems cuya redacción u opciones variaron.
+// Al cargar una copia antigua conservamos el intento y exigimos una medición nueva del recuerdo.
+function upgrade(data,p){
+ const editions=data.editions||[]
+ if(!editions.length||p.edition===editions.length)return
+ const updates=editions.slice(p.edition||0)
+ const changed=new Set(updates.flatMap(e=>e.bank))
+ for(const id of changed)if(p.seen[id])p.seen[id]=resetRecall(p.seen[id])
+ for(const id of updates.flatMap(e=>e.drills||[])){
+  const item=p.drills?.items?.[id]
+  if(item)Object.assign(item,{streak:0,gap:1,due:item.last})
+ }
+ const r=p.run
+ if(r){
+  for(const a of r.answers)if(changed.has(a.id))a.previous=true
+  if(changed.has(r.ids[r.i])){
+   r.choice=null;r.conf=1;r.revealed=false;delete r.strikes
+   if(!r.answers[r.i])r.updated=true
+  }
+ }
+ data.rules?.upgrade?.(p,changed)
+ p.edition=editions.length
+}
 // Validación estricta de campos usados para seleccionar y puntuar. Ninguna URL se lee de una copia.
 export function validAudit(data,report){
  const items=report?.items
@@ -37,7 +61,7 @@ export function validDB(data,db){
   assert(object(u)&&typeof u.id==='string'&&/^u[0-9]{1,24}$/.test(u.id)&&!names.has(u.id)&&text(u.name,45)&&u.name.trim())
   names.add(u.id)
   const p=u.state
-  assert(object(p))
+  assert(object(p)&&(p.edition===undefined||integer(p.edition,data.editions?.length??0)))
   for(const k of ['settings','seen','daily','topics','marks','notes','mistakes','stats','read','check'])assert(object(p[k]))
   for(const k of ['history','log','own'])assert(Array.isArray(p[k]))
   assert(p.history.length<=250&&p.log.length<=20&&p.own.length<=4000)
@@ -105,7 +129,7 @@ export function validDB(data,db){
   }
   if(p.run!=null){
    const r=p.run
-   assert(object(r)&&bool(r.expanded)&&bool(r.revealed))
+   assert(object(r)&&bool(r.expanded)&&bool(r.revealed)&&flags(r,['updated']))
    assert(Array.isArray(r.ids)&&r.ids.length&&r.ids.length<2000&&integer(r.i,r.ids.length-1)&&Array.isArray(r.orders)&&Array.isArray(r.answers)&&text(r.name,220))
    assert(integer(r.elapsed,1e14)&&integer(r.conf,2)&&(r.choice===null||integer(r.choice,(all.get(r.ids[r.i])?.a.length??0)-1))&&r.ids.length===r.orders.length&&new Set(r.ids).size===r.ids.length)
    r.ids.forEach((id,j)=>assert(all.has(id)&&order(r.orders[j],all.get(id))))
@@ -130,6 +154,7 @@ export function validDB(data,db){
     assert(validAudit(data,p.audit))
   }
  }
+ for(const u of db.users)upgrade(data,u.state)
  return db
 }
 export function parseBackup(data,s){

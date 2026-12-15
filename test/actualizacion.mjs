@@ -7,8 +7,7 @@ import {D,windowTest,launch,file} from './interfaz.mjs'
 import {parseBackup} from '../src/respaldo.mjs'
 import {storageKey} from '../src/motor.mjs'
 
-const previous=process.env.FARO_PREVIOUS
-if(previous){
+for(const previous of new Set([process.env.FARO_PREVIOUS,process.env.FARO_RECENT].filter(Boolean))){
  const browser=await launch()
  try{
   const {p,hit,db,fill,submit,nav,start,check,state,upload,close}=await windowTest(browser)
@@ -34,7 +33,7 @@ if(previous){
   await p.goto(file)
   const shared=await db()
   if(shared){
-   assert.deepEqual(shared.users,prior.users)
+   assert.deepEqual(parseBackup(D,JSON.stringify(shared)).users,prior.users)
    await p.evaluate(key=>localStorage.removeItem(key),storageKey(D.cfg.id))
    await p.reload()
   }
@@ -48,13 +47,14 @@ if(previous){
   await p.evaluate(([key,raw])=>localStorage.setItem(key,raw),[storageKey(D.cfg.id),json])
   await p.reload()
   await check('actualización en la misma ruta')
-  const after=await state()
+  assert.equal((await p.locator('#storage [role=alert]').count()),0)
+  const after=parseBackup(D,JSON.stringify(await db())).users[0].state
   assert.deepEqual(after.seen,st.seen)
   assert.deepEqual(after.notes,st.notes)
   assert.deepEqual(after.run,st.run)
   assert.deepEqual(after.exam.answers,st.exam.answers)
   await close()
-  console.log('✓ Copia y almacenamiento de la versión anterior · notas, sesión y simulacro abiertos')
+  console.log('✓ Copia y almacenamiento de la versión anterior · notas, sesión y simulacro abiertos',previous.split(/[\\/]/).at(-1))
  }finally{await browser.close()}
 }
 

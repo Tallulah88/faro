@@ -112,6 +112,7 @@ export function applyExam(data,p,e,day,spent){
      }else{
        const it=e.parts[side][i],q=items[it.id]
        const ms=e.time?.[side]===undefined?spent/Math.max(1,total):e.time[side]/Math.max(1,part.n)
+       if(it.previous)return
        record(p,q,it.order[row.chosen]??-1,1,ms,day,'exam')
      }
    })
